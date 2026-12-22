@@ -58,15 +58,6 @@ class Pair:
         return X @ self.R.T + self.t
 
 
-def matches_that_fit(pair: Pair, matches: np.ndarray, near: float = 0.04) -> np.ndarray:
-    """Which matched points land where the 3D placement says they should, within 4% of the photo's width. A check on the placement
-    from a completely separate method."""
-    if not len(matches):
-        return np.zeros(0, bool)
-    landed = pair.b.project(pair.carry(pair.a.lift(matches[:, :2])))
-    return np.linalg.norm(landed - matches[:, 2:], axis=1) < near * pair.b.depth.shape[1]
-
-
 def depths_agree(pair: Pair, step: int = 6, slack: float = 0.08) -> tuple[float, float]:
     """(share of a's points that b should see, share of those where b sees a surface at that distance or something in front of it).
     If b looks straight through a surface that a says is there, the placement is wrong."""

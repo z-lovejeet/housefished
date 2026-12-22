@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from engine.agree import Box, Pair, View, depths_agree, landing, matches_that_fit, overlap, stands_out
+from engine.agree import Box, Pair, View, depths_agree, landing, overlap, stands_out
 
 H, W, F = 378, 504, 250.0
 WALL = 3.0                                                 # a flat wall 3 m in front of camera a
@@ -64,16 +64,6 @@ def test_a_window_out_of_frame_is_not_expected():
 def test_going_there_and_back_changes_nothing():
     p, X = pair(), np.random.default_rng(1).normal(size=(20, 3))
     assert np.allclose(p.flipped().carry(p.carry(X)), X)
-
-
-def test_matched_points_confirm_a_right_placement_and_reject_a_wrong_one():
-    p, rng = pair(), np.random.default_rng(2)
-    a = np.stack([rng.uniform(150, 400, 200), rng.uniform(80, 300, 200)], 1)
-    b = p.b.project(p.carry(p.a.lift(a)))
-    assert matches_that_fit(p, np.concatenate([a, b], 1)).mean() > 0.95
-    wrong = Pair(p.a, p.b, turned(50), p.t)
-    assert matches_that_fit(wrong, np.concatenate([a, b], 1)).mean() < 0.05
-    assert not len(matches_that_fit(p, np.zeros((0, 4))))
 
 
 def test_depths_notice_a_wall_that_is_not_there():

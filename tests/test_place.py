@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 
 from engine.agree import Pair
-from engine.place import Evidence, choose, from_points, from_walls, nudge, room_of
+from engine.place import Details, Evidence, choose, from_points, from_walls, lookalikes, nudge, room_of, slide_test
 
 H, W, F = 189, 252, 120.0
 ROOM = np.array([3.0, 2.5, 4.0])                            # width, height (y points down), length
@@ -88,19 +88,51 @@ def test_matched_points_place_two_photos_and_nudging_improves_a_rough_guess():
     assert np.linalg.norm(better.t - t) < 0.1
 
 
+def details(points: np.ndarray, shuffled: bool = False, common: bool = False) -> tuple[Details, Details]:
+    """Every shared spot gets its own look, slightly different in the second photo. Each photo also has details the other one doesn't."""
+    rng = np.random.default_rng(3)
+    unit = lambda x: x / np.linalg.norm(x, axis=1, keepdims=True)
+    looks = unit(rng.normal(size=(len(points), 128)))
+    other = unit(looks + 0.05 * rng.normal(size=looks.shape))
+    both = []
+    for xy, look in ((points[:, :2], looks), (points[:, 2:], rng.permutation(other) if shuffled else other)):
+        extra = rng.uniform(5, [W - 5, H - 5], (200, 2))
+        both.append(Details(np.concatenate([xy, extra]), np.concatenate([look, unit(rng.normal(size=(200, 128)))]), np.full(len(xy) + 200, common)))
+    return both[0], both[1]
+
+
+def test_details_line_up_at_the_right_place_and_not_when_slid():
+    p, q = SAME_WAY
+    pair = Pair(room_of(see(*p)[0], F).view, room_of(see(*q)[0], F).view, *truth(p, q))
+    points = shared_points(p, q)
+    mine = details(points)
+    lined_up, slid = slide_test(pair, *mine, lookalikes(*mine))
+    assert lined_up > 0.8 * len(points) and slid < 3
+    turned = Pair(pair.a, pair.b, pair.R @ see_turn(12), pair.t)
+    assert slide_test(turned, *mine, lookalikes(*mine))[0] < 0.1 * len(points)
+
+
+def see_turn(degrees: float) -> np.ndarray:
+    c = np.radians(degrees)
+    return np.array([[np.cos(c), 0, -np.sin(c)], [0, 1, 0], [np.sin(c), 0, np.cos(c)]])
+
+
 def test_a_right_placement_is_accepted_and_different_rooms_are_not():
     p, q = SAME_WAY
     (raw_a, photo_a), (raw_b, photo_b) = see(*p), see(*q)
     a, b = room_of(raw_a, F), room_of(raw_b, F)
     points = shared_points(p, q)
-    pair, evidence = choose(from_walls(a, b), points, photo_a, photo_b)
+    pair, evidence = choose(from_walls(a, b), points, (photo_a, photo_b), details(points))
     assert pair is not None and evidence.good
-    shuffled = np.concatenate([points[:, :2], np.random.default_rng(1).permutation(points[:, 2:])], 1)
-    assert choose(from_walls(a, b), shuffled, photo_a, photo_b)[0] is None
+    # nothing looks the same
+    assert choose(from_walls(a, b), points, (photo_a, photo_b), details(points, shuffled=True))[0] is None
+    # only windows, doors and radiators look the same
+    assert choose(from_walls(a, b), points, (photo_a, photo_b), details(points, common=True))[0] is None
+    # the walls have other colours
     repainted = photo_b[..., ::-1] // 2 + np.random.default_rng(2).integers(0, 120, photo_b.shape, dtype=np.uint8)
-    assert choose(from_walls(a, b), points, photo_a, repainted)[0] is None
+    assert choose(from_walls(a, b), points, (photo_a, repainted), details(points))[0] is None
 
 
 def test_nothing_to_go_on_means_not_placed():
-    photo = np.zeros((H, W, 3), np.uint8)
-    assert choose([], np.zeros((0, 4)), photo, photo) == (None, Evidence(0, 0, 0, 0, 0, 0))
+    photo, none = np.zeros((H, W, 3), np.uint8), Details(np.zeros((0, 2)), np.zeros((0, 128)), np.zeros(0, bool))
+    assert choose([], np.zeros((0, 4)), (photo, photo), (none, none)) == (None, Evidence(0, 0.0, 0.0, 0.0, 0.0))

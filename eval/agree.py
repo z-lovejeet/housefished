@@ -1,5 +1,5 @@
 """How often do we wrongly say two honest photos disagree, and how often do we catch an edited one?
-Run: node tools/draw/draw_pairs.mjs 401 412 && python -m eval.agree   Writes eval/agree.json
+Run: node tools/draw/draw_pairs.mjs 501 512 && python -m eval.agree   Writes eval/agree.json
 
 Three kinds of pairs, all computer-drawn, so the answer is known: honest pairs, pairs where the window was removed from the second photo,
 and pairs from two different rooms, which must not be compared at all. These are drawings, not real photos.
@@ -39,5 +39,5 @@ def main(first: int, last: int, name: str) -> None:
 
 
 if __name__ == "__main__":
-    span = [int(x) for x in sys.argv[1:3]] or [401, 412]
-    main(*span, "agree" if span == [401, 412] else f"agree_{span[0]}_{span[1]}")
+    span = [int(x) for x in sys.argv[1:3]] or [501, 512]
+    main(*span, "agree" if span == [501, 512] else f"agree_{span[0]}_{span[1]}")

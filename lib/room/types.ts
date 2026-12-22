@@ -51,8 +51,9 @@ export interface PhotoPair {
   photos: [number, number];
   /** False when the two photos don't show enough of the same place. Then nothing was compared. */
   compared: boolean;
-  /** Points matched between the photos that also line up in 3D. */
-  matchingPoints: number;
+  /** Small details that line up between the photos, and how many still do when one photo is slid a little. */
+  linedUp: number;
+  slid: number;
   findings: Finding[];
 }
 

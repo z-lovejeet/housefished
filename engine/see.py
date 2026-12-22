@@ -6,9 +6,10 @@ import torch
 
 from engine.agree import Box, Pair, View
 from engine.depth import MEAN, ROOT, STD, best_device, load_model, predict, to_model_size
-from engine.place import Evidence, choose, from_points, from_walls, room_of
+from engine.place import Details, Evidence, choose, from_points, from_walls, room_of
 
 MODELS = ROOT / "models"
+MOST_DETAILS, MATCHED = 4096, 2048                        # details found per photo, and how many of the clearest go to the matcher
 THINGS = ("window", "door", "radiator", "fireplace")      # built in, so they can't move between two photos
 
 
@@ -41,7 +42,7 @@ def _matcher():
     torch.hub.set_dir(str(folder.parent))
     from lightglue.aliked import ALIKED
     from lightglue.lightglue import LightGlue
-    return ALIKED(max_num_keypoints=2048, detection_threshold=0.05).eval(), LightGlue(features="aliked").eval()
+    return ALIKED(max_num_keypoints=MOST_DETAILS, detection_threshold=0.01).eval(), LightGlue(features="aliked").eval()
 
 
 class Shot:
@@ -67,16 +68,26 @@ class Shot:
         with torch.inference_mode():
             return _matcher()[0].extract(torch.from_numpy(self.image.copy()).permute(2, 0, 1).float() / 255)
 
+    @cached_property
+    def details(self) -> Details:
+        size = np.array(self.small.shape[1::-1]) / np.array(self.image.shape[1::-1])
+        xy, common = self.points["keypoints"][0].numpy() * size, np.zeros(len(self.points["keypoints"][0]), bool)
+        for thing in self.things:
+            box, edge = thing.scaled(*size), 6
+            common |= (xy[:, 0] > box.x0 - edge) & (xy[:, 0] < box.x1 + edge) & (xy[:, 1] > box.y0 - edge) & (xy[:, 1] < box.y1 + edge)
+        return Details(xy, self.points["descriptors"][0].numpy(), common)
+
+    @cached_property
+    def clearest(self) -> np.ndarray:
+        return np.sort(np.argsort(-self.points["keypoint_scores"][0].numpy(), kind="stable")[:MATCHED])
+
 
 def match_points(a: Shot, b: Shot) -> np.ndarray:
     """N x 4: the same spot in photo a (x, y) and photo b (x, y), in pixels of the small copies the 3D model sees."""
+    chosen = {name: {**s.points, **{k: s.points[k][:, torch.from_numpy(s.clearest)] for k in ("keypoints", "descriptors", "keypoint_scores")}} for name, s in (("image0", a), ("image1", b))}
     with torch.inference_mode():
-        pairs = _matcher()[1]({"image0": a.points, "image1": b.points})["matches"][0].numpy()
-    ends = []
-    for shot, column in ((a, 0), (b, 1)):
-        size = np.array(shot.small.shape[1::-1]) / np.array(shot.image.shape[1::-1])
-        ends.append(shot.points["keypoints"][0].numpy()[pairs[:, column]] * size)
-    return np.concatenate(ends, 1)
+        pairs = _matcher()[1](chosen)["matches"][0].numpy()
+    return np.concatenate([s.details.points[s.clearest[pairs[:, k]]] for k, s in enumerate((a, b))], 1)
 
 
 def together(a: Shot, b: Shot) -> Pair:
@@ -95,9 +106,9 @@ def together(a: Shot, b: Shot) -> Pair:
 def place(a: Shot, b: Shot) -> tuple[Pair | None, Evidence]:
     """Where both cameras stood, or None if the photos can't be placed together with confidence."""
     if a.small.shape != b.small.shape:
-        return None, choose([], np.zeros((0, 4)), a.small, b.small)[1]
+        return choose([], np.zeros((0, 4)), (a.small, b.small), (a.details, b.details))
     matches, joint = match_points(a, b), together(a, b)
     rooms = [room_of(s.raw, v.focal) for s, v in ((a, joint.a), (b, joint.b))]
     plain = [View(v.focal * s.raw / 300, v.focal, v.cx, v.cy) for s, v in ((a, joint.a), (b, joint.b))]
     proposals = [joint, *from_walls(*rooms), *from_points(*plain, matches), *(p.flipped() for p in from_points(plain[1], plain[0], matches[:, [2, 3, 0, 1]]))]
-    return choose(proposals, matches, a.small, b.small)
+    return choose(proposals, matches, (a.small, b.small), (a.details, b.details))

@@ -42,7 +42,7 @@ def compare_all(shots: list[Shot]) -> list[dict]:
             share = lambda corners, shot: (np.asarray(corners) / shot.image.shape[1::-1]).round(4).tolist()
             findings.append({"state": f.state, "thing": f.thing, "shownIn": shown, "other": other, "why": f.why,
                              "here": share(f.box.corners(), shots[shown]), "there": None if f.spot is None else share(f.spot, shots[other])})
-        pairs.append({"photos": [i, j], "compared": c.placed, "matchingPoints": c.evidence.points, "findings": findings})
+        pairs.append({"photos": [i, j], "compared": c.placed, "linedUp": c.evidence.lined_up, "slid": round(c.evidence.slid), "findings": findings})
         print(f"photos {i + 1} and {j + 1}: compared {c.placed} {c.evidence}", *(f"\n   {f['state']}: {f['thing']} shown in photo {f['shownIn'] + 1}, {f['why']}" for f in findings))
     return pairs
 

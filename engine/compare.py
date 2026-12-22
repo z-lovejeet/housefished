@@ -1,6 +1,6 @@
 """Compares two photos of a home and says where they don't agree.
 
-The limits below were chosen on drawn rooms 201 to 212 and 301 to 312, and committed before rooms 401 to 412 were drawn.
+The limits below were chosen on drawn rooms 201 to 212, 301 to 312 and 401 to 412, and committed before rooms 501 to 512 were drawn.
 Don't tune them on test rooms.
 """
 from dataclasses import dataclass, field
@@ -12,8 +12,7 @@ from engine.agree import Box, landing, overlap, stands_out
 from engine.place import Evidence
 from engine.see import Shot, find_things, place
 
-SURE = 0.5                                                     # how sure the detector must be that the thing is there at all
-SEEN = 0.4                                                     # how sure it must be to call it seen in the other photo, or in a close-up
+SURE, MAYBE = 0.5, 0.35                                        # how sure the detector must be that a thing is there. "Maybe" needs a close-up that is sure
 SAME = 0.3                                                     # overlap that makes it the same thing in both photos
 PLAIN_WALL, NOT_PLAIN = 0.2, 0.6                               # share of a spot that looks different from the wall around it
 WORTH_AN_ALARM = ("window", "door", "fireplace")               # a pale radiator can blend into a pale wall, so it never raises one
@@ -45,7 +44,7 @@ def compare(first: Shot, second: Shot) -> Comparison:
     if pair is None:
         return Comparison(False, evidence)
     findings = [check(way, here, there, box, here is first)
-                for way, here, there in ((pair, first, second), (pair.flipped(), second, first)) for box in here.things if box.score >= SURE]
+                for way, here, there in ((pair, first, second), (pair.flipped(), second, first)) for box in here.things if box.score >= SURE or box.score >= MAYBE and close_up(here.image, box) >= SURE]
     return Comparison(True, evidence, [f for f in findings if f])
 
 
@@ -62,13 +61,13 @@ def check(pair, here: Shot, there: Shot, box: Box, seen_in_first: bool) -> Findi
     expected = Box(box.thing, 1, *spot.min(0), *spot.max(0))
     twins = [o.score for o in there.things if o.thing == box.thing and overlap(expected, o) >= SAME]
     plain = stands_out(there.image, spot) <= PLAIN_WALL
-    if twins and (max(twins) >= SEEN or not plain):
+    if twins and (max(twins) >= SURE or not plain):
         return found("agree", "both photos show it")
     if not plain:
         return found("cant_tell", "something else is there, not plain wall")
     if box.thing not in WORTH_AN_ALARM or stands_out(here.image, box.corners()) < NOT_PLAIN:
         return found("cant_tell", "hard to tell apart from the wall")
-    if close_up(there.image, expected) >= SEEN:
+    if close_up(there.image, expected) >= SURE:
         return found("cant_tell", "a closer look suggests it is there")
     return found("disagree", "the other photo shows plain wall there")
 

@@ -44,13 +44,20 @@ def outcome(d: dict) -> list[list]:
     return rows
 
 
+def history(name: str, d: dict) -> list:
+    s = d["summary"]
+    return [name, f"{d['rooms'][0]} to {d['rooms'][1]}", f"{s['honest']['pairs_with_a_false_alarm']} of {s['honest']['pairs']}", f"{s['edited']['caught']} of {s['edited']['pairs']}",
+            f"{s['different_rooms']['compared']} of {s['different_rooms']['pairs']}"]
+
+
 HEAD = ["Pairs", "Number", "Edit caught", "Pairs with a false alarm", "Nothing found, or can't tell", "Not compared"]
 
 
 def main() -> None:
-    final, first = load("agree"), load("agree_301_312_first_version")
-    practice = [load("agree_201_212"), load("agree_301_312")]
+    final = load("agree")
+    practice = [load(f"agree_{rooms}") for rooms in ("201_212", "301_312", "401_412")]
     joined = {"pairs": [p for d in practice for p in d["pairs"]]}
+    versions = [("1. One 3D model places the photos", load("agree_301_312_first_version")), ("2. Four methods, a fixed number of matching points", load("agree_401_412_second_version")), ("3. The slide test (now)", final)]
     text = f"""# Results
 
 Written by `python -m eval.report` from the saved test results. Nothing here is typed by hand.
@@ -78,19 +85,19 @@ The rules were committed before these rooms were drawn.
 
 {table(HEAD, outcome(final))}
 
-Make it again: `node tools/draw/draw_pairs.mjs 401 412 && python -m eval.agree`
+Make it again: `node tools/draw/draw_pairs.mjs 501 512 && python -m eval.agree`
 
-### Practice rooms: 201 to 212 and 301 to 312
+### How we got here
 
-These rooms were used to choose the rules, so the score flatters us.
+Each version was locked, then tested on rooms it had never seen. When a version did badly, those rooms became practice rooms and the next version got fresh ones. We never went back to pick the best score.
+
+{table(["Version", "Unseen rooms", "Honest pairs with a false alarm", "Edits caught", "Different rooms compared by mistake"], [history(name, d) for name, d in versions])}
+
+### Practice rooms: 201 to 212, 301 to 312 and 401 to 412
+
+These rooms were used to choose the rules, so this score flatters us.
 
 {table(HEAD, outcome(joined))}
-
-### The first version did much worse
-
-It was locked and tested on rooms 301 to 312 when they were still unseen. It caught too little, so placing the photos was rebuilt, and those rooms became practice rooms.
-
-{table(HEAD, outcome(first))}
 
 ## What these tests can't tell you
 

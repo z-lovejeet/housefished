@@ -1,7 +1,10 @@
-"""Where did both cameras stand? Several independent methods each propose an answer, and one is accepted only if separate evidence agrees:
-points matched between the photos, surfaces at the same distance, and the same colours in the same places. Otherwise the photos aren't compared.
+"""Where did both cameras stand? Several independent methods each propose an answer, and one is accepted only if three separate kinds of
+evidence agree: surfaces at the same distance, the same colours in the same places, and the slide test. Otherwise the photos aren't compared.
 
-The limits were chosen on drawn rooms 201 to 212 and 301 to 312, and committed before rooms 401 to 412 were drawn.
+The slide test: count the small details that line up, then slide one photo a little and count again. At the right placement far more
+details line up than anywhere near it. That works in a bare room as well as in a cluttered one, because it isn't a fixed number.
+
+The limits were chosen on drawn rooms 201 to 212, 301 to 312 and 401 to 412, and committed before rooms 501 to 512 were drawn.
 """
 from dataclasses import dataclass, replace
 
@@ -9,39 +12,81 @@ import cv2
 import numpy as np
 from scipy.optimize import least_squares
 
-from engine.agree import Pair, View, colours_agree, depths_agree, matches_that_fit
+from engine.agree import Pair, View, colours_agree, depths_agree
 from engine.rooms import find_lens, layout
 
-FEWEST_MATCHES, MATCHES, DEPTH, COLOUR, SPREAD, OVERLAP = 30, 0.6, 0.93, 0.5, 5, 0.15
+DEPTH, COLOUR, SLIDE, OVERLAP = 0.93, 0.6, 10.0, 0.25
+ALIKE, REACH = 0.5, 0.02     # how alike two details must look, and how close they must land, as a share of the photo's width
 LENS_TRUST = 0.05
 
 
 @dataclass(frozen=True)
+class Details:
+    """Small recognisable details in one photo."""
+    points: np.ndarray           # N x 2, pixels
+    looks: np.ndarray            # N x D, what each one looks like, length 1
+    common: np.ndarray           # N, true on windows, doors and radiators: different rooms often share those, so they prove nothing
+
+
+@dataclass(frozen=True)
 class Evidence:
-    points: int                  # matched points that land where the placement says
-    share: float                 # the same, as a share of all matched points
+    lined_up: int                # details that line up at this placement
+    slid: float                  # how many line up on average when one photo is slid a little
     depth: float                 # share of surfaces both photos put at the same distance
     colour: float                # share of surfaces with the same colour in both photos
-    spread: int                  # how many parts of the photo (out of 30) those points come from
     overlap: float               # share of the photo that the other one also shows
 
     @property
+    def slide(self) -> float:
+        """How far the count stands out from the counts nearby."""
+        return (self.lined_up - self.slid) / float(np.sqrt(self.slid + 1))
+
+    @property
     def good(self) -> bool:
-        return (self.points >= FEWEST_MATCHES and self.share >= MATCHES and self.depth >= DEPTH and self.colour >= COLOUR
-                and self.spread >= SPREAD and self.overlap >= OVERLAP)
+        return self.depth >= DEPTH and self.colour >= COLOUR and self.slide >= SLIDE and self.overlap >= OVERLAP
 
     @property
     def score(self) -> float:
-        return self.share * self.depth ** 2 * min(1.0, self.colour / 0.7)
+        return self.depth ** 4 * self.colour * min(30.0, self.slide)
 
 
-def weigh(pair: Pair, matches: np.ndarray, a: np.ndarray, b: np.ndarray) -> Evidence:
-    fit = matches_that_fit(pair, matches)
+def lookalikes(a: Details, b: Details) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Every pair of details, one from each photo, that look alike: (which in a, which in b, how alike)."""
+    alike = a.looks @ b.looks.T
+    i, j = np.nonzero(alike > ALIKE)
+    keep = ~a.common[i] & ~b.common[j]
+    return i[keep], j[keep], alike[i[keep], j[keep]]
+
+
+def slide_test(pair: Pair, a: Details, b: Details, alike: tuple[np.ndarray, np.ndarray, np.ndarray]) -> tuple[int, float]:
+    """(details that line up here, average when slid in twelve directions)"""
+    i, j, how = alike
+    h, w = pair.b.depth.shape
+    X = pair.carry(pair.a.lift(a.points.astype(float)))
+    uv = pair.b.project(X)
+    ok = np.isfinite(uv).all(1) & (uv > 0).all(1) & (uv[:, 0] < w - 1) & (uv[:, 1] < h - 1)
+    uv = np.where(ok[:, None], uv, -1e4)
+    x, y = np.clip(uv.round(), 0, [w - 1, h - 1]).astype(int).T
+    ok &= np.abs(pair.b.depth[y, x] / np.maximum(X[:, 2], 0.05) - 1) < 0.12        # b sees that same surface, not something in front of it
+    i, j, how = i[ok[i]], j[ok[i]], how[ok[i]]
+    miss, reach = b.points[j] - uv[i], REACH * w
+
+    def count(dx: float, dy: float) -> int:
+        near = np.hypot(miss[:, 0] - dx, miss[:, 1] - dy) < reach
+        p, q, s = i[near], j[near], how[near]
+        best_a, best_b = np.full(len(a.points), -1.0), np.full(len(b.points), -1.0)
+        np.maximum.at(best_a, p, s)
+        np.maximum.at(best_b, q, s)
+        return int(((s == best_a[p]) & (s == best_b[q])).sum())                    # each detail counts once, with its best partner
+
+    ring = [(np.cos(t) * far * reach, np.sin(t) * far * reach) for t, far in zip(np.arange(12) * np.pi / 6, [2.5, 3.5] * 6)]
+    return count(0, 0), float(np.mean([count(*d) for d in ring]))
+
+
+def weigh(pair: Pair, photos: tuple[np.ndarray, np.ndarray], details: tuple[Details, Details], alike: tuple) -> Evidence:
     (seen, depth), (seen_back, depth_back) = depths_agree(pair), depths_agree(pair.flipped())
-    h, w = pair.a.depth.shape
-    parts = lambda xy: len({(int(x // (w / 6)), int(y // (h / 5))) for x, y in xy})
-    return Evidence(int(fit.sum()), float(fit.mean()) if len(fit) else 0.0, min(depth, depth_back), colours_agree(pair, a, b),
-                    min(parts(matches[fit][:, :2]), parts(matches[fit][:, 2:])), min(seen, seen_back))
+    lined_up, slid = slide_test(pair, *details, alike)
+    return Evidence(lined_up, slid, min(depth, depth_back), colours_agree(pair, *photos), min(seen, seen_back))
 
 
 @dataclass(frozen=True)
@@ -146,12 +191,12 @@ def nudge(pair: Pair, matches: np.ndarray, step: int = 24, rounds: int = 2) -> P
     return pair
 
 
-def choose(proposals: list[Pair], matches: np.ndarray, a: np.ndarray, b: np.ndarray) -> tuple[Pair | None, Evidence]:
+def choose(proposals: list[Pair], matches: np.ndarray, photos: tuple[np.ndarray, np.ndarray], details: tuple[Details, Details]) -> tuple[Pair | None, Evidence]:
     """The best proposal that passes every check, or None. Also the evidence, for the best one or for the nearest miss."""
     if len(matches) >= 6:
         proposals = [version for p in proposals for version in (p, nudge(p, matches))]
-    weighed = [(weigh(p, matches, a, b), p) for p in proposals]
-    if not weighed:
-        return None, Evidence(0, 0, 0, 0, 0, 0)
-    evidence, pair = max(weighed, key=lambda x: (x[0].good, x[0].score))
+    if not proposals:
+        return None, Evidence(0, 0.0, 0.0, 0.0, 0.0)
+    alike = lookalikes(*details)
+    evidence, pair = max(((weigh(p, photos, details, alike), p) for p in proposals), key=lambda x: (x[0].good, x[0].score))
     return (pair if evidence.good else None), evidence

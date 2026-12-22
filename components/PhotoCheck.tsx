@@ -1,6 +1,6 @@
 import { CopyQuestion } from "@/components/CopyQuestion";
 import { PencilRing } from "@/components/PencilRing";
-import type { Finding, Listing } from "@/lib/room/types";
+import type { Finding, Listing, PhotoPair } from "@/lib/room/types";
 
 /** Photos that couldn't be compared with any other one. */
 const loners = (listing: Listing) => listing.photos.map((_, i) => i).filter((i) => listing.pairs.every((p) => !p.photos.includes(i) || !p.compared));
@@ -23,7 +23,7 @@ export function PhotoCheck({ listing, folder }: { listing: Listing; folder: stri
           ? "Every window, door and radiator we could compare shows up in both photos. That doesn’t prove the photos are unedited."
           : "No two photos show enough of the same place, so we can’t tell whether they agree."}</p>
       )}
-      {problems.map(({ pair, finding }) => <Problem key={`${finding.shownIn}-${finding.other}-${finding.thing}`} finding={finding} points={pair.matchingPoints} alsoAgree={pair.findings.filter((f) => f.state === "agree").map((f) => f.thing)} listing={listing} folder={folder} />)}
+      {problems.map(({ pair, finding }) => <Problem key={`${finding.shownIn}-${finding.other}-${finding.thing}`} finding={finding} pair={pair} alsoAgree={pair.findings.filter((f) => f.state === "agree").map((f) => f.thing)} listing={listing} folder={folder} />)}
       {compared.length > 0 && alone.map((i) => (
         <div className="skipped" key={i}>
           <img src={`${folder}/${listing.photos[i]}`} alt={`Photo ${i + 1}`} loading="lazy" />
@@ -34,7 +34,7 @@ export function PhotoCheck({ listing, folder }: { listing: Listing; folder: stri
   );
 }
 
-function Problem({ finding, points, alsoAgree, listing, folder }: { finding: Finding; points: number; alsoAgree: string[]; listing: Listing; folder: string }) {
+function Problem({ finding, pair, alsoAgree, listing, folder }: { finding: Finding; pair: PhotoPair; alsoAgree: string[]; listing: Listing; folder: string }) {
   const { thing, shownIn, other } = finding, shared = [...new Set(alsoAgree)];
   return (
     <div className="problem">
@@ -54,7 +54,7 @@ function Problem({ finding, points, alsoAgree, listing, folder }: { finding: Fin
       </figure>
       <div className="known">
         <h3>How we know it’s the same spot</h3>
-        <p>{points} points match between these two photos, and they line up in one 3D room. In that room, nothing blocks the {thing} from where photo {other + 1} was taken, so it should be in plain view.
+        <p>We placed both photos in one 3D room, and {pair.linedUp} small details line up. Slide one photo a little, and only about {pair.slid} do. From there, nothing blocks the {thing} in photo {other + 1}, so it should be in plain view.
           {shared.length > 0 && <> The {list(shared)} {shared.length > 1 ? "do" : "does"} show up in both photos, right where expected.</>}</p>
         <p>We can’t tell which photo is right, or why they differ.</p>
       </div>
