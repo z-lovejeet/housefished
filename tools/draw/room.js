@@ -251,10 +251,13 @@ export function buildRoom(spec) {
   lamp.position.set(W / 2, H - 0.13, L / 2); lamp.lookAt(W / 2, 0, L / 2); scene.add(lamp);
   const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.1, 40, 1, true), material({ color: 0xffffff, side: THREE.DoubleSide, emissive: 0xffe6c4, emissiveIntensity: 0.55 }));
   shade.position.set(W / 2, H - 0.07, L / 2); scene.add(shade);
-  if (hasWindow) {
+  if (spec.window) {
+    // With the window edited out, the daylight stays: an editor paints over the window but doesn't relight the room.
     const g = onWall(spec.window.wall), day = new THREE.RectAreaLight(0xdfeaff, spec.daylight ?? 16, spec.window.w, spec.window.h);
-    day.position.set(spec.window.u + spec.window.w / 2, spec.window.v + spec.window.h / 2, -0.2); g.add(day);
+    day.position.set(spec.window.u + spec.window.w / 2, spec.window.v + spec.window.h / 2, hasWindow ? -0.2 : 0.01);
     day.rotation.y = Math.PI; // area lights shine along their own -z, so turn it to face into the room
+    if (!hasWindow) day.visibleToCameraRays = false;
+    g.add(day);
   }
   return scene;
 }

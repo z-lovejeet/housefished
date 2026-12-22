@@ -13,8 +13,9 @@ out/
 __pycache__/
 .pytest_cache/
 .DS_Store
-# Drawn test photos: made again by tools/draw/draw_rooms.mjs
+# Drawn test photos: made again by the scripts in tools/draw
 eval/drawn/*.jpg
+eval/pairs/*.jpg
 next-env.d.ts
 *.tsbuildinfo
 # Written by "next dev", not by us

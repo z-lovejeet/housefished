@@ -61,15 +61,20 @@ def best_device() -> str:
     return "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
 
 
-@lru_cache(maxsize=1)
+@lru_cache(maxsize=2)
 def load_model(name: str, device: str) -> torch.nn.Module:
     from depth_anything_3.cfg import create_object
     from omegaconf import OmegaConf
 
     folder = ROOT / "models" / name
     model = create_object(OmegaConf.create(json.loads((folder / "config.json").read_text())["config"]))
-    weights = load_file(folder / "model.safetensors")
-    model.load_state_dict({k.removeprefix("model."): v for k, v in weights.items()})
+    weights = {k.removeprefix("model."): v for k, v in load_file(folder / "model.safetensors").items()}
+    missing, unexpected = model.load_state_dict(weights, strict=False)
+    # The file stores a layer that is used in several places only once. Anything else missing would be left random, so refuse it.
+    state = model.state_dict()
+    loaded = {state[k].data_ptr() for k in weights if k in state}
+    if unexpected or any(state[k].data_ptr() not in loaded for k in missing):
+        raise RuntimeError(f"{name}: the weights file doesn't match the model")
     return model.eval().to(device)
 
 
