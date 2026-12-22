@@ -1,20 +1,22 @@
 """Compares two photos of a home and says where they don't agree.
 
-The limits below were chosen on drawn rooms 201 to 212 and committed before rooms 301 to 312 were drawn. Don't tune them on the test rooms.
+The limits below were chosen on drawn rooms 201 to 212 and 301 to 312, and committed before rooms 401 to 412 were drawn.
+Don't tune them on test rooms.
 """
 from dataclasses import dataclass, field
 
+import cv2
 import numpy as np
 
-from engine.agree import Box, colours_agree, depths_agree, landing, matches_that_fit, overlap, stands_out
-from engine.see import Shot, match_points, place
+from engine.agree import Box, landing, overlap, stands_out
+from engine.place import Evidence
+from engine.see import Shot, find_things, place
 
-FAIR_MATCHES, STRONG_MATCHES, FEWEST_MATCHES = 0.5, 0.8, 40    # matched points that land where the 3D placement says
-FAIR_DEPTH, STRONG_DEPTH = 0.9, 0.96                           # surfaces that both photos put at the same distance
-FAIR_COLOUR = 0.5                                              # surfaces with the same colour in both photos
 SURE = 0.5                                                     # how sure the detector must be that the thing is there at all
+SEEN = 0.4                                                     # how sure it must be to call it seen in the other photo, or in a close-up
 SAME = 0.3                                                     # overlap that makes it the same thing in both photos
 PLAIN_WALL, NOT_PLAIN = 0.2, 0.6                               # share of a spot that looks different from the wall around it
+WORTH_AN_ALARM = ("window", "door", "fireplace")               # a pale radiator can blend into a pale wall, so it never raises one
 
 
 @dataclass(frozen=True)
@@ -30,7 +32,7 @@ class Finding:
 @dataclass(frozen=True)
 class Comparison:
     placed: bool                 # False: not enough overlap, so nothing was compared
-    numbers: dict
+    evidence: Evidence
     findings: list[Finding] = field(default_factory=list)
 
     @property
@@ -39,18 +41,12 @@ class Comparison:
 
 
 def compare(first: Shot, second: Shot) -> Comparison:
-    pair, matches = place(first, second), match_points(first, second)
-    fit = matches_that_fit(pair, matches)
-    share = float(fit.mean()) if len(fit) else 0.0
-    shared, depth = depths_agree(pair)
-    colour = colours_agree(pair, first.small, second.small)
-    numbers = {"matches_that_fit": int(fit.sum()), "share_that_fit": round(share, 2), "overlap": round(shared, 2), "depth": round(depth, 2), "colour": round(colour, 2)}
-    fair = fit.sum() >= FEWEST_MATCHES and share >= FAIR_MATCHES and depth >= FAIR_DEPTH and colour >= FAIR_COLOUR
-    if not fair or (share < STRONG_MATCHES and depth < STRONG_DEPTH):
-        return Comparison(False, numbers)
+    pair, evidence = place(first, second)
+    if pair is None:
+        return Comparison(False, evidence)
     findings = [check(way, here, there, box, here is first)
                 for way, here, there in ((pair, first, second), (pair.flipped(), second, first)) for box in here.things if box.score >= SURE]
-    return Comparison(True, numbers, [f for f in findings if f])
+    return Comparison(True, evidence, [f for f in findings if f])
 
 
 def check(pair, here: Shot, there: Shot, box: Box, seen_in_first: bool) -> Finding | None:
@@ -64,10 +60,28 @@ def check(pair, here: Shot, there: Shot, box: Box, seen_in_first: bool) -> Findi
     if land.visible == "unsure" or spot is None:
         return found("cant_tell", "partly hidden, at the edge of the photo, or too small")
     expected = Box(box.thing, 1, *spot.min(0), *spot.max(0))
-    if any(o.thing == box.thing and overlap(expected, o) >= SAME for o in there.things):
+    twins = [o.score for o in there.things if o.thing == box.thing and overlap(expected, o) >= SAME]
+    plain = stands_out(there.image, spot) <= PLAIN_WALL
+    if twins and (max(twins) >= SEEN or not plain):
         return found("agree", "both photos show it")
-    if stands_out(here.image, box.corners()) < NOT_PLAIN:
-        return found("cant_tell", "hard to see even in the photo that shows it")
-    if stands_out(there.image, spot) > PLAIN_WALL:
+    if not plain:
         return found("cant_tell", "something else is there, not plain wall")
+    if box.thing not in WORTH_AN_ALARM or stands_out(here.image, box.corners()) < NOT_PLAIN:
+        return found("cant_tell", "hard to tell apart from the wall")
+    if close_up(there.image, expected) >= SEEN:
+        return found("cant_tell", "a closer look suggests it is there")
     return found("disagree", "the other photo shows plain wall there")
+
+
+def close_up(photo: np.ndarray, spot: Box) -> float:
+    """Looks again at just that part of the photo, enlarged. Returns how sure the detector is that the thing is there."""
+    h, w = photo.shape[:2]
+    pad_x, pad_y = (spot.x1 - spot.x0) / 2, (spot.y1 - spot.y0) / 2
+    x0, y0 = int(max(0, spot.x0 - pad_x)), int(max(0, spot.y0 - pad_y))
+    crop = photo[y0:int(min(h, spot.y1 + pad_y)), x0:int(min(w, spot.x1 + pad_x))]
+    if min(crop.shape[:2]) < 24:
+        return 1.0                                             # too small to look at, so don't rule it out
+    k = 640 / max(crop.shape[:2])
+    crop = cv2.resize(crop, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)
+    moved = Box(spot.thing, 1, (spot.x0 - x0) * k, (spot.y0 - y0) * k, (spot.x1 - x0) * k, (spot.y1 - y0) * k)
+    return max((o.score for o in find_things(crop, 0.2, (spot.thing,)) if overlap(moved, o) >= SAME), default=0.0)

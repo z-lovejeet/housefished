@@ -6,6 +6,7 @@ import torch
 
 from engine.agree import Box, Pair, View
 from engine.depth import MEAN, ROOT, STD, best_device, load_model, predict, to_model_size
+from engine.place import Evidence, choose, from_points, from_walls, room_of
 
 MODELS = ROOT / "models"
 THINGS = ("window", "door", "radiator", "fireplace")      # built in, so they can't move between two photos
@@ -58,6 +59,10 @@ class Shot:
         return find_things(self.image, 0.25)
 
     @cached_property
+    def raw(self) -> np.ndarray:
+        return predict(self.small).raw
+
+    @cached_property
     def points(self) -> dict:
         with torch.inference_mode():
             return _matcher()[0].extract(torch.from_numpy(self.image.copy()).permute(2, 0, 1).float() / 255)
@@ -74,17 +79,25 @@ def match_points(a: Shot, b: Shot) -> np.ndarray:
     return np.concatenate(ends, 1)
 
 
-def place(a: Shot, b: Shot) -> Pair:
-    """Puts two photos in one 3D space with DA3-BASE. It gives shape but not size, so the size comes from DA3 Metric on photo a."""
-    small = [a.small, b.small]
-    if small[0].shape != small[1].shape:
-        raise ValueError("both photos must have the same shape")
-    x = torch.from_numpy(np.stack([((i / 255 - MEAN) / STD).transpose(2, 0, 1) for i in small])).float()[None].to(best_device())
+def together(a: Shot, b: Shot) -> Pair:
+    """Both photos through DA3-BASE at once. It gives shape but not size, so the size comes from DA3 Metric on photo a."""
+    x = torch.from_numpy(np.stack([((s.small / 255 - MEAN) / STD).transpose(2, 0, 1) for s in (a, b)])).float()[None].to(best_device())
     with torch.inference_mode():
         out = load_model("da3-base", best_device())(x)
     depth, lens, pose = (out[k][0].float().cpu().numpy().astype(float) for k in ("depth", "intrinsics", "extrinsics"))
     turn, move = pose[:, :3, :3], pose[:, :3, 3]
     R = turn[1] @ turn[0].T
-    metres = float(np.median(lens[0, 0, 0] * predict(small[0]).raw / 300 / depth[0]))
+    metres = float(np.median(lens[0, 0, 0] * a.raw / 300 / depth[0]))
     views = [View(d * metres, float(np.sqrt(k[0, 0] * k[1, 1])), float(k[0, 2]), float(k[1, 2])) for d, k in zip(depth, lens)]
     return Pair(*views, R, (move[1] - R @ move[0]) * metres)
+
+
+def place(a: Shot, b: Shot) -> tuple[Pair | None, Evidence]:
+    """Where both cameras stood, or None if the photos can't be placed together with confidence."""
+    if a.small.shape != b.small.shape:
+        return None, choose([], np.zeros((0, 4)), a.small, b.small)[1]
+    matches, joint = match_points(a, b), together(a, b)
+    rooms = [room_of(s.raw, v.focal) for s, v in ((a, joint.a), (b, joint.b))]
+    plain = [View(v.focal * s.raw / 300, v.focal, v.cx, v.cy) for s, v in ((a, joint.a), (b, joint.b))]
+    proposals = [joint, *from_walls(*rooms), *from_points(*plain, matches), *(p.flipped() for p in from_points(plain[1], plain[0], matches[:, [2, 3, 0, 1]]))]
+    return choose(proposals, matches, a.small, b.small)

@@ -1,0 +1,106 @@
+"""Placing two photos in one room: a made-up box room where both camera positions are known exactly. No models needed."""
+import numpy as np
+import pytest
+
+from engine.agree import Pair
+from engine.place import Evidence, choose, from_points, from_walls, nudge, room_of
+
+H, W, F = 189, 252, 120.0
+ROOM = np.array([3.0, 2.5, 4.0])                            # width, height (y points down), length
+
+
+def camera(x: float, z: float, yaw: float, pitch: float = 4) -> tuple[np.ndarray, np.ndarray]:
+    """World to camera turn, and position. Yaw 0 looks along +z, the far wall."""
+    y, p = np.radians([yaw, pitch])
+    turn = np.array([[1, 0, 0], [0, np.cos(p), -np.sin(p)], [0, np.sin(p), np.cos(p)]]) @ np.array([[np.cos(y), 0, -np.sin(y)], [0, 1, 0], [np.sin(y), 0, np.cos(y)]])
+    return turn, np.array([x, 1.1, z])
+
+
+def see(turn: np.ndarray, at: np.ndarray, size_error: float = 1.0) -> tuple[np.ndarray, np.ndarray]:
+    """(raw model output, colour photo) of the empty room. Every wall has its own colour and a pattern."""
+    v, u = np.mgrid[0:H, 0:W]
+    rays = np.stack([(u - W / 2) / F, (v - H / 2) / F, np.ones((H, W))], -1).reshape(-1, 3) @ turn
+    with np.errstate(divide="ignore"):
+        reach = np.where(rays > 0, (ROOM - at) / rays, -at / rays)
+    wall = reach.argmin(1)
+    depth = reach.min(1)                                    # rays have length 1 along the camera's z, so this is depth
+    spot = at + rays * depth[:, None]
+    side = wall * 2 + (rays[np.arange(len(rays)), wall] > 0)
+    paint = np.array([[200, 90, 80], [80, 160, 90], [235, 235, 230], [120, 80, 50], [90, 100, 200], [210, 190, 90]])[side]
+    pattern = 1 + 0.12 * np.sin(spot.sum(1) * 9)
+    return (depth * 300 / F * size_error).reshape(H, W), np.clip(paint * pattern[:, None], 0, 255).astype(np.uint8).reshape(H, W, 3)
+
+
+def truth(p, q) -> tuple[np.ndarray, np.ndarray]:
+    return q[0] @ p[0].T, q[0] @ (p[1] - q[1])
+
+
+def turn_error(R, S) -> float:
+    return float(np.degrees(np.arccos(np.clip((np.trace(R @ S.T) - 1) / 2, -1, 1))))
+
+
+def shared_points(p, q, count: int = 300) -> np.ndarray:
+    """The same spots on the walls, seen by both cameras."""
+    rng = np.random.default_rng(0)
+    spots = rng.uniform(0, 1, (4000, 3)) * ROOM
+    spots[np.arange(4000), rng.integers(0, 3, 4000)] = 0
+    far = rng.random(4000) > 0.5
+    spots = np.where(far[:, None], ROOM - spots, spots)
+    ends, ok = [], np.ones(4000, bool)
+    for turn, at in (p, q):
+        X = (spots - at) @ turn.T
+        uv = X[:, :2] / X[:, 2:] * F + [W / 2, H / 2]
+        ok &= (X[:, 2] > 0.3) & (uv > 2).all(1) & (uv < [W - 3, H - 3]).all(1)
+        ends.append(uv)
+    return np.concatenate(ends, 1)[ok][:count]
+
+
+SAME_WAY = camera(0.5, 0.4, 22), camera(2.5, 0.5, -20)
+ACROSS = camera(0.4, 0.4, 38), camera(2.6, 0.5, -52)       # the second one mostly looks at the side wall
+
+
+@pytest.mark.parametrize("cameras", [SAME_WAY, ACROSS])
+def test_the_walls_alone_place_an_empty_room(cameras):
+    rooms = [room_of(see(*c)[0], F) for c in cameras]
+    R, t = truth(*cameras)
+    best = min(from_walls(*rooms), key=lambda p: turn_error(p.R, R))
+    assert turn_error(best.R, R) < 3
+    assert np.linalg.norm(best.t - t) < 0.25
+
+
+def test_a_wrong_size_in_one_photo_does_not_matter():
+    first, second = SAME_WAY
+    rooms = [room_of(see(*first)[0], F), room_of(see(*second, size_error=1.15)[0], F)]
+    best = min(from_walls(*rooms), key=lambda p: turn_error(p.R, truth(first, second)[0]))
+    assert np.linalg.norm(best.t - truth(first, second)[1]) < 0.3
+    assert np.median(best.b.depth) == pytest.approx(np.median(see(*second)[0]) * F / 300, rel=0.05)
+
+
+def test_matched_points_place_two_photos_and_nudging_improves_a_rough_guess():
+    p, q = SAME_WAY
+    a, b = (room_of(see(*c)[0], F).view for c in (p, q))
+    points, (R, t) = shared_points(p, q), truth(p, q)
+    assert turn_error(from_points(a, b, points)[0].R, R) < 2
+    c = np.radians(5)
+    rough = Pair(a, b, np.array([[np.cos(c), 0, -np.sin(c)], [0, 1, 0], [np.sin(c), 0, np.cos(c)]]) @ R, t + [0.15, 0, 0.1])
+    better = nudge(rough, points)
+    assert turn_error(better.R, R) < 1.5
+    assert np.linalg.norm(better.t - t) < 0.1
+
+
+def test_a_right_placement_is_accepted_and_different_rooms_are_not():
+    p, q = SAME_WAY
+    (raw_a, photo_a), (raw_b, photo_b) = see(*p), see(*q)
+    a, b = room_of(raw_a, F), room_of(raw_b, F)
+    points = shared_points(p, q)
+    pair, evidence = choose(from_walls(a, b), points, photo_a, photo_b)
+    assert pair is not None and evidence.good
+    shuffled = np.concatenate([points[:, :2], np.random.default_rng(1).permutation(points[:, 2:])], 1)
+    assert choose(from_walls(a, b), shuffled, photo_a, photo_b)[0] is None
+    repainted = photo_b[..., ::-1] // 2 + np.random.default_rng(2).integers(0, 120, photo_b.shape, dtype=np.uint8)
+    assert choose(from_walls(a, b), points, photo_a, repainted)[0] is None
+
+
+def test_nothing_to_go_on_means_not_placed():
+    photo = np.zeros((H, W, 3), np.uint8)
+    assert choose([], np.zeros((0, 4)), photo, photo) == (None, Evidence(0, 0, 0, 0, 0, 0))

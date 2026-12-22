@@ -18,6 +18,12 @@ def shot(corners: np.ndarray | None, things: list[Box], fill: int = 250) -> Simp
     return SimpleNamespace(image=photo, small=photo, things=things)
 
 
+@pytest.fixture(autouse=True)
+def no_model(monkeypatch):
+    """The close-up needs the real detector. Here it finds nothing unless a test says otherwise."""
+    monkeypatch.setattr("engine.compare.find_things", lambda *_: [])
+
+
 @pytest.fixture
 def scene():
     p = pair()
@@ -40,6 +46,25 @@ def test_a_missing_window_disagrees_only_when_the_spot_is_plain_wall(scene):
 def test_a_window_the_detector_missed_is_not_a_disagreement(scene):
     p, there, first, _ = scene
     assert check(p, first, shot(there, []), WINDOW, True).state == "cant_tell"
+
+
+def test_a_weak_guess_on_plain_wall_does_not_hide_a_missing_window(scene):
+    p, there, first, twin = scene
+    weak = Box("window", 0.28, twin.x0, twin.y0, twin.x1, twin.y1)
+    assert check(p, first, shot(None, [weak]), WINDOW, True).state == "disagree"
+    assert check(p, first, shot(there, [weak]), WINDOW, True).state == "agree"
+
+
+def test_a_close_up_can_stop_an_alarm(scene, monkeypatch):
+    p, _, first, _ = scene
+    monkeypatch.setattr("engine.compare.find_things", lambda image, *_: [Box("window", 0.6, 100, 100, image.shape[1] - 100, image.shape[0] - 100)])
+    assert check(p, first, shot(None, []), WINDOW, True).state == "cant_tell"
+
+
+def test_a_radiator_never_raises_an_alarm(scene):
+    p, _, _, _ = scene
+    radiator = Box("radiator", 0.9, WINDOW.x0, WINDOW.y0, WINDOW.x1, WINDOW.y1)
+    assert check(p, shot(WINDOW.corners(), [radiator]), shot(None, []), radiator, True).state == "cant_tell"
 
 
 def test_a_door_in_the_window_s_place_is_not_called_plain_wall(scene):
