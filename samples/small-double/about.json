@@ -9,10 +9,8 @@
   },
   "lens_degrees": 100,
   "edited": [
-    [],
-    [
-      "window"
-    ],
-    []
+    false,
+    true,
+    false
   ]
 }

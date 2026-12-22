@@ -5,6 +5,9 @@
   "kind": "drawn",
   "note": "A computer-drawn room, not a real listing."
  },
+ "editedByUs": [
+  1
+ ],
  "truth": {
   "width": 2.3,
   "ceiling": 2.4
@@ -20,9 +23,96 @@
     0,
     1
    ],
-   "compared": false,
-   "matchingPoints": 0,
-   "findings": []
+   "compared": true,
+   "matchingPoints": 182,
+   "findings": [
+    {
+     "state": "disagree",
+     "thing": "window",
+     "shownIn": 0,
+     "other": 1,
+     "why": "the other photo shows plain wall there",
+     "here": [
+      [
+       0.2364,
+       0.2852
+      ],
+      [
+       0.4234,
+       0.2852
+      ],
+      [
+       0.4234,
+       0.5561
+      ],
+      [
+       0.2364,
+       0.5561
+      ]
+     ],
+     "there": [
+      [
+       0.5527,
+       0.3115
+      ],
+      [
+       0.7461,
+       0.233
+      ],
+      [
+       0.7201,
+       0.5935
+      ],
+      [
+       0.538,
+       0.5361
+      ]
+     ]
+    },
+    {
+     "state": "agree",
+     "thing": "radiator",
+     "shownIn": 1,
+     "other": 0,
+     "why": "both photos show it",
+     "here": [
+      [
+       0.5435,
+       0.5697
+      ],
+      [
+       0.7159,
+       0.5697
+      ],
+      [
+       0.7159,
+       0.7231
+      ],
+      [
+       0.5435,
+       0.7231
+      ]
+     ],
+     "there": [
+      [
+       0.2432,
+       0.594
+      ],
+      [
+       0.411,
+       0.5401
+      ],
+      [
+       0.4163,
+       0.656
+      ],
+      [
+       0.2548,
+       0.7695
+      ]
+     ]
+    }
+   ]
   },
   {
    "photos": [
@@ -30,7 +120,7 @@
     2
    ],
    "compared": false,
-   "matchingPoints": 0,
+   "matchingPoints": 24,
    "findings": []
   },
   {
@@ -39,7 +129,7 @@
     2
    ],
    "compared": false,
-   "matchingPoints": 0,
+   "matchingPoints": 17,
    "findings": []
   }
  ],

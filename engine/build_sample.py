@@ -70,6 +70,7 @@ def build(name: str) -> dict:
     result = {
         "id": name, "name": about["name"],
         "source": {"kind": "drawn" if about["drawn"] else "real", "note": "A computer-drawn room, not a real listing." if about["drawn"] else "Our own room."},
+        "editedByUs": [i for i, edited in enumerate(about["edited"]) if edited],
         "truth": about["truth"],
         "photos": [f"{i}.jpg" for i in range(1, len(shots) + 1)],
         "pairs": compare_all(shots),

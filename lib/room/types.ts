@@ -62,6 +62,8 @@ export interface Listing {
   name: string;
   /** Says where the photos come from. Shown on screen whenever they aren't photos of a real home. */
   source: { kind: "drawn" | "real"; note: string };
+  /** Photos we changed ourselves to show what the check finds, as positions in `photos`. Always said on screen. */
+  editedByUs: number[];
   /** The true sizes, when we know them, so visitors can check us. */
   truth?: { width: number; ceiling: number };
   photos: string[];

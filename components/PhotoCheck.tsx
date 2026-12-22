@@ -2,25 +2,34 @@ import { CopyQuestion } from "@/components/CopyQuestion";
 import { PencilRing } from "@/components/PencilRing";
 import type { Finding, Listing } from "@/lib/room/types";
 
+/** Photos that couldn't be compared with any other one. */
+const loners = (listing: Listing) => listing.photos.map((_, i) => i).filter((i) => listing.pairs.every((p) => !p.photos.includes(i) || !p.compared));
+
 const list = (names: string[]) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
 
 /** Where the photos don't agree, how we know, and what to ask. Says so plainly when nothing was found or nothing could be compared. */
 export function PhotoCheck({ listing, folder }: { listing: Listing; folder: string }) {
-  const compared = listing.pairs.filter((p) => p.compared), skipped = listing.pairs.filter((p) => !p.compared);
+  const compared = listing.pairs.filter((p) => p.compared), alone = loners(listing);
   const problems = compared.flatMap((pair) => pair.findings.filter((f) => f.state === "disagree" && f.there).map((finding) => ({ pair, finding })));
   const title = problems.length ? "These photos don’t agree" : compared.length ? "Nothing here contradicts" : "Not enough overlap to compare";
   return (
     <section className="check" id="photos" aria-labelledby="check-title">
       <h2 id="check-title">{title}</h2>
+      {listing.editedByUs.length > 0 && (
+        <p className="ours">This is a sample. We painted over the window in photo {list(listing.editedByUs.map((i) => `${i + 1}`))} ourselves, to show what the check finds.</p>
+      )}
       {!problems.length && (
         <p>{compared.length
           ? "Every window, door and radiator we could compare shows up in both photos. That doesn’t prove the photos are unedited."
           : "No two photos show enough of the same place, so we can’t tell whether they agree."}</p>
       )}
       {problems.map(({ pair, finding }) => <Problem key={`${finding.shownIn}-${finding.other}-${finding.thing}`} finding={finding} points={pair.matchingPoints} alsoAgree={pair.findings.filter((f) => f.state === "agree").map((f) => f.thing)} listing={listing} folder={folder} />)}
-      {skipped.length > 0 && compared.length > 0 && (
-        <p className="skipped">We couldn’t compare {list(skipped.map(({ photos: [a, b] }) => `photo ${a + 1} with photo ${b + 1}`))}. They don’t show enough of the same place.</p>
-      )}
+      {compared.length > 0 && alone.map((i) => (
+        <div className="skipped" key={i}>
+          <img src={`${folder}/${listing.photos[i]}`} alt={`Photo ${i + 1}`} loading="lazy" />
+          <p><b>We couldn’t compare photo {i + 1} with the others.</b> It doesn’t show enough of the same place, so we can’t tell whether it agrees.</p>
+        </div>
+      ))}
     </section>
   );
 }
