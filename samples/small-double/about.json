@@ -1,0 +1,11 @@
+{
+  "id": "small-double",
+  "name": "“Spacious double bedroom”",
+  "rooms": "Bedroom",
+  "drawn": true,
+  "truth": {
+    "width": 2.3,
+    "ceiling": 2.4
+  },
+  "lens_degrees": 100
+}

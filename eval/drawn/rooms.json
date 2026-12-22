@@ -1,0 +1,218 @@
+[
+ {
+  "room": 101,
+  "photo": "101-facing.jpg",
+  "kind": "facing",
+  "across": 2.384860505280085,
+  "other": 4.4825642899144444,
+  "ceiling": 2.5703041547210885,
+  "lens_degrees": 92.71072960691527
+ },
+ {
+  "room": 101,
+  "photo": "101-corner.jpg",
+  "kind": "corner",
+  "across": 2.384860505280085,
+  "other": 4.4825642899144444,
+  "ceiling": 2.5703041547210885,
+  "lens_degrees": 93.8203427894041
+ },
+ {
+  "room": 102,
+  "photo": "102-facing.jpg",
+  "kind": "facing",
+  "across": 3.5450389164732767,
+  "other": 3.9967368751298635,
+  "ceiling": 2.6779948514420537,
+  "lens_degrees": 83.44497975893319
+ },
+ {
+  "room": 102,
+  "photo": "102-corner.jpg",
+  "kind": "corner",
+  "across": 3.5450389164732767,
+  "other": 3.9967368751298635,
+  "ceiling": 2.6779948514420537,
+  "lens_degrees": 78.38642058894038
+ },
+ {
+  "room": 103,
+  "photo": "103-facing.jpg",
+  "kind": "facing",
+  "across": 2.7014518179930747,
+  "other": 4.882547493092716,
+  "ceiling": 2.3667211863910778,
+  "lens_degrees": 103.37947108084336
+ },
+ {
+  "room": 103,
+  "photo": "103-corner.jpg",
+  "kind": "corner",
+  "across": 2.7014518179930747,
+  "other": 4.882547493092716,
+  "ceiling": 2.3667211863910778,
+  "lens_degrees": 92.42815635167062
+ },
+ {
+  "room": 104,
+  "photo": "104-facing.jpg",
+  "kind": "facing",
+  "across": 4.186007287865505,
+  "other": 4.9128940206486735,
+  "ceiling": 2.6658520283643155,
+  "lens_degrees": 103.67938719224185
+ },
+ {
+  "room": 104,
+  "photo": "104-corner.jpg",
+  "kind": "corner",
+  "across": 4.186007287865505,
+  "other": 4.9128940206486735,
+  "ceiling": 2.6658520283643155,
+  "lens_degrees": 97.7992425346747
+ },
+ {
+  "room": 105,
+  "photo": "105-facing.jpg",
+  "kind": "facing",
+  "across": 2.3752151073887946,
+  "other": 3.4827128081116823,
+  "ceiling": 2.770977228716947,
+  "lens_degrees": 81.34327369742095
+ },
+ {
+  "room": 105,
+  "photo": "105-corner.jpg",
+  "kind": "corner",
+  "across": 2.3752151073887946,
+  "other": 3.4827128081116823,
+  "ceiling": 2.770977228716947,
+  "lens_degrees": 76.0523254587315
+ },
+ {
+  "room": 106,
+  "photo": "106-facing.jpg",
+  "kind": "facing",
+  "across": 2.5399327708175408,
+  "other": 4.240565460640937,
+  "ceiling": 2.359076962061226,
+  "lens_degrees": 79.39240148523822
+ },
+ {
+  "room": 106,
+  "photo": "106-corner.jpg",
+  "kind": "corner",
+  "across": 2.5399327708175408,
+  "other": 4.240565460640937,
+  "ceiling": 2.359076962061226,
+  "lens_degrees": 88.39805375318974
+ },
+ {
+  "room": 107,
+  "photo": "107-facing.jpg",
+  "kind": "facing",
+  "across": 4.096546832565219,
+  "other": 3.5869042112957685,
+  "ceiling": 2.6485919593367724,
+  "lens_degrees": 102.6902765315026
+ },
+ {
+  "room": 107,
+  "photo": "107-corner.jpg",
+  "kind": "corner",
+  "across": 3.5869042112957685,
+  "other": 4.096546832565219,
+  "ceiling": 2.6485919593367724,
+  "lens_degrees": 76.68849443318322
+ },
+ {
+  "room": 108,
+  "photo": "108-facing.jpg",
+  "kind": "facing",
+  "across": 2.992528463015333,
+  "other": 3.602383471792564,
+  "ceiling": 2.6733883913373573,
+  "lens_degrees": 82.3903756448999
+ },
+ {
+  "room": 108,
+  "photo": "108-corner.jpg",
+  "kind": "corner",
+  "across": 2.992528463015333,
+  "other": 3.602383471792564,
+  "ceiling": 2.6733883913373573,
+  "lens_degrees": 97.43115030694753
+ },
+ {
+  "room": 109,
+  "photo": "109-facing.jpg",
+  "kind": "facing",
+  "across": 4.0541689758421855,
+  "other": 4.595373971108347,
+  "ceiling": 2.6023788599530233,
+  "lens_degrees": 94.04533078428358
+ },
+ {
+  "room": 109,
+  "photo": "109-corner.jpg",
+  "kind": "corner",
+  "across": 4.0541689758421855,
+  "other": 4.595373971108347,
+  "ceiling": 2.6023788599530233,
+  "lens_degrees": 80.92712827725336
+ },
+ {
+  "room": 110,
+  "photo": "110-facing.jpg",
+  "kind": "facing",
+  "across": 2.3677087021758783,
+  "other": 4.491922356467694,
+  "ceiling": 2.713712841575034,
+  "lens_degrees": 77.7058332762681
+ },
+ {
+  "room": 110,
+  "photo": "110-corner.jpg",
+  "kind": "corner",
+  "across": 2.3677087021758783,
+  "other": 4.491922356467694,
+  "ceiling": 2.713712841575034,
+  "lens_degrees": 85.47567134024575
+ },
+ {
+  "room": 111,
+  "photo": "111-facing.jpg",
+  "kind": "facing",
+  "across": 4.1792399156838655,
+  "other": 4.5677247670479115,
+  "ceiling": 2.350077653606422,
+  "lens_degrees": 97.05329740885645
+ },
+ {
+  "room": 111,
+  "photo": "111-corner.jpg",
+  "kind": "corner",
+  "across": 4.1792399156838655,
+  "other": 4.5677247670479115,
+  "ceiling": 2.350077653606422,
+  "lens_degrees": 82.6376680098474
+ },
+ {
+  "room": 112,
+  "photo": "112-facing.jpg",
+  "kind": "facing",
+  "across": 3.391422216268256,
+  "other": 4.27072586575523,
+  "ceiling": 2.5755398178705944,
+  "lens_degrees": 88.63228851696476
+ },
+ {
+  "room": 112,
+  "photo": "112-corner.jpg",
+  "kind": "corner",
+  "across": 3.391422216268256,
+  "other": 4.27072586575523,
+  "ceiling": 2.5755398178705944,
+  "lens_degrees": 95.71851295419037
+ }
+]

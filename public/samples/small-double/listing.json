@@ -1,0 +1,57 @@
+{
+ "id": "small-double",
+ "name": "\u201cSpacious double bedroom\u201d",
+ "source": {
+  "kind": "drawn",
+  "note": "A computer-drawn room, not a real listing."
+ },
+ "truth": {
+  "width": 2.3,
+  "ceiling": 2.4
+ },
+ "rooms": [
+  {
+   "id": "1",
+   "name": "Bedroom",
+   "width": {
+    "low": 1.936,
+    "high": 2.777
+   },
+   "ceiling": {
+    "low": 1.972,
+    "high": 2.808
+   },
+   "view": {
+    "photo": "1.jpg",
+    "depth": "1.depth",
+    "depthSize": [
+     252,
+     189
+    ],
+    "focal": 115.458,
+    "lens": {
+     "degrees": 95.0,
+     "trusted": true
+    },
+    "rotation": [
+     0.832869,
+     -0.068194,
+     0.549254,
+     0.000558,
+     0.992484,
+     0.122377,
+     -0.55347,
+     -0.101617,
+     0.826647
+    ],
+    "walls": {
+     "left": -0.3233,
+     "right": 1.9955,
+     "ceiling": -0.8913,
+     "floor": 1.4619,
+     "far": 3.1524
+    }
+   }
+  }
+ ]
+}

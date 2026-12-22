@@ -5,10 +5,13 @@ Updated: 22 December 2026, evening (IST). Submit on the evening of 24 December. 
 Full brief: `../../slay-hacks-2026/05-decision/build-files/HOUSEFISHED.md` (outside this repo). Read it first, especially sections 1, 12 and 13.
 
 ## Where we are
-**Phase 0 is ready to run. Waiting for the builder's photos and tape measurements.** No real photo tested yet, so no real accuracy number exists.
+**The website and the 3D bed test work on this Mac** (not online yet). They run on one computer-drawn room, labelled as drawn on the page.
+**Phase 0 still waits for the builder's photos and tape measurements.** No real photo has been tested, so there is no real accuracy number.
+The builder asked on 22 December to start the website before phase 0. The gate still stands: if real rooms fail it, stop and show the numbers.
 
-Needed from the builder: three rooms measured and photographed, see `photos/HOW-TO-MEASURE.md`.
-Then put the numbers in `eval/rooms.csv`, the photos in `photos/room1` to `room3`, and run `python -m eval.phase0`.
+Needed from the builder:
+- Three rooms measured and photographed, see `photos/HOW-TO-MEASURE.md`. Put the numbers in `eval/rooms.csv`, the photos in `photos/room1` to `room3`, and run `python -m eval.phase0`.
+- New Groq and Gemini keys, typed into `.env.local` by the builder. The first pair was pasted into a chat, so it must be deleted. It was never used or saved.
 
 ## Phase 0 gate
 Median width error under 20% and no room over 35%: go on.
@@ -19,7 +22,10 @@ Over 30%: stop, show the numbers, recommend FullTape (already built and live).
 Use `.venv/bin/python`. `uv sync` rebuilds the environment.
 - `-m pytest -q`: 21 tests, about 9 seconds
 - `-m eval.simulate`: 960 simulated photos, about 50 seconds, writes `eval/simulation.json`
-- `npm run typecheck` and `npm test`: the web code, 17 tests, under a second
+- `npm run dev`, `npm run build`: the site
+- `npm run typecheck` and `npm test`: the web code, 26 tests, under a second
+- `npm run sample`: draws the sample room, measures it, writes `public/samples/`, about 30 seconds
+- `node tools/draw/draw_rooms.mjs 101 112 && .venv/bin/python -m eval.drawn`: the drawn-room test, about 4 minutes the first time, then 20 seconds. Writes `eval/drawn.json`
 - `-m eval.phase0`: the real-room test, writes `eval/phase0.json`
 
 ## Done (tested)
@@ -27,9 +33,19 @@ Use `.venv/bin/python`. `uv sync` rebuilds the environment.
 - `engine/simroom.py`, `eval/simulate.py`: our own simulated rooms. Typical width error 5 to 7%, like the brief. **Quote our numbers, not the brief's**, because no script for those exists.
 - `engine/depth.py`: DA3 Metric on this Mac. 0.3 s a photo, 2.2 GB, GPU and CPU agree.
 - `eval/phase0.py`: the gate. **Its rule was committed before any real photo was seen. Don't change it after seeing results.**
-- All approved downloads are in `models/` (not in git): DA3 Metric, DA3-BASE, Grounding DINO, ALIKED and LightGlue weights. Of the web packages, only TypeScript and Node types are installed.
+- All approved downloads are in `models/` (not in git): DA3 Metric, DA3-BASE, Grounding DINO, ALIKED and LightGlue weights. Web packages are installed with npm.
+
+- `tools/draw/`: draws furnished rooms with real light (path tracing in the installed Chrome, about 9 seconds a photo). Every size is known exactly.
+- `eval/drawn.py`: 12 random drawn rooms, one photo facing a wall and one from a corner. **Not real rooms**, and the page says so.
+- `engine/build_sample.py`: photo to `listing.json` plus a depth file. Ranges come from the errors on the drawn rooms, until there are 9 real ones.
+- `lib/room/`: photo and depth to a 3D surface, bed test, rounding. `lib/scene/`: the three.js stage. `components/RoomTest.tsx`: the page's main part.
+- Checked in real Chrome at desktop and iPhone size, on the production build: views, bed choice, slider by keyboard, turning, page scrolling over the 3D, less-motion setting, and a browser without 3D.
 
 ## Found so far
+- **Drawn rooms, photo facing a wall: typical width error 9.4%, worst 16.5%, both walls found in 12 of 12.** All 12 came out too small.
+- **Width and ceiling errors move together** (for example -14.0 and -14.7%, -16.5 and -16.2%). So one thing of known height, such as a door, should fix most of the error. Try this next for size.
+- Corner photos: the lens came out 1 to 11.3 degrees too narrow in 12 of 12, never too wide. In photos facing a wall it can't be found, as expected.
+- three-gpu-pathtracer 0.0.31 needs WebGPU and `three/webgpu`, not the old WebGL class.
 - The model gives raw output, so metres = focal x output / 300 is ours to do. Read in the library's source. Still to confirm on a real photo with the phone-to-wall distance.
 - The trust value works when depth errors are smooth and fails when there is pixel noise (0.2% is enough). Check which kind real photos have.
 - Dry run on three **drawn** rooms (bare boxes): sizes came out 32 to 45% too small. Not evidence about real rooms, but watch for the same bias.
@@ -51,8 +67,10 @@ Use `.venv/bin/python`. `uv sync` rebuilds the environment.
 ## Decisions
 - Skip MapAnything (4.9 GB, untested on 16 GB) and SigLIP2 (1.5 GB) for now. DA3-BASE with matched points covers the first,
   and matching every pair of photos covers the second. Ask again only if a test shows we need them.
-- Original photos are never committed. Remove GPS data from any photo before it becomes a sample.
+- `samples/` may hold drawn photos only. Original photos are never committed. Remove GPS data from any photo before it becomes a sample.
 
 ## Next
-1. Run phase 0 on the real photos and report every number, good or bad.
-2. If it passes: phase 1, one sample end to end. 9 or more extra rooms are needed for honest ranges.
+1. Contradictions between two photos (phase 2), tested on drawn pairs where we know the answer: honest pairs, and pairs with a window removed.
+2. Phase 0 on the real photos, as soon as they arrive. Report every number, good or bad.
+3. Use doors to correct the size. Decide the rule on drawn rooms, then test it on real ones.
+4. Ask before putting it online on Vercel.

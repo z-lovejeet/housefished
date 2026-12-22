@@ -13,3 +13,10 @@ out/
 __pycache__/
 .pytest_cache/
 .DS_Store
+# Drawn test photos: made again by tools/draw/draw_rooms.mjs
+eval/drawn/*.jpg
+next-env.d.ts
+*.tsbuildinfo
+# Written by "next dev", not by us
+/AGENTS.md
+/CLAUDE.md

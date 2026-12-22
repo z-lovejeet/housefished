@@ -45,13 +45,22 @@ def wall(coord, facing, outer):
     e = np.quantile(coord, 0.995 if outer > 0 else 0.005); near = c[np.abs(c - e) < max(0.25, 0.08 * abs(e))]
     return float(np.median(near)) if len(near) > 60 else None
 
+def layout(out, f, cx, cy):
+    """Turns the camera's view into room axes and finds the walls. Returns the rotation (rows: across, down, into the room),
+    how square the walls look, and {'x': (left, right), 'height': (ceiling, floor), 'z': (behind, far)}: metres from the camera
+    along each axis, None where that wall isn't seen. Also the points in room axes."""
+    P = points(out, f, cx, cy); n = normals(P); R, square = frame(n, up_vector(n))
+    if abs(R[0, 0]) < abs(R[2, 0]): x = R[2] * np.sign(R[2, 0]); R = np.stack([x, R[1], np.cross(x, R[1])])
+    Q = P[1:-1, 1:-1].reshape(-1, 3) @ R.T; N = n.reshape(-1, 3) @ R.T; walls = {}
+    for k, name in ((0, 'x'), (1, 'height'), (2, 'z')):
+        face = np.abs(N[:, k]) > 0.9; walls[name] = tuple(wall(Q[:, k], face & (Q[:, k] * s > 0), s) for s in (-1, 1))
+    return R, square, walls, Q
+
 def measure(out, f, cx, cy):
     """{'x': (size, both walls seen), 'z': ..., 'height': ...} in room axes. x is the axis most across the picture."""
-    P = points(out, f, cx, cy); n = normals(P); R, square = frame(n, up_vector(n)); Q = P[1:-1, 1:-1].reshape(-1, 3) @ R.T; N = n.reshape(-1, 3) @ R.T
-    if abs(R[0, 0]) < abs(R[2, 0]): Q, N = Q[:, [2, 1, 0]], N[:, [2, 1, 0]]
-    res = {'square': square}
+    _, square, walls, Q = layout(out, f, cx, cy); res = {'square': square}
     for k, name in ((0, 'x'), (1, 'height'), (2, 'z')):
-        face = np.abs(N[:, k]) > 0.9; lo, hi = (wall(Q[:, k], face & (Q[:, k] * s > 0), s) for s in (-1, 1))
+        lo, hi = walls[name]
         res[name] = (hi - lo, True) if lo is not None and hi is not None else (float(np.quantile(Q[:, k], 0.995) - np.quantile(Q[:, k], 0.005)), False)
     return res
 
