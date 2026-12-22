@@ -1,0 +1,58 @@
+import { CopyQuestion } from "@/components/CopyQuestion";
+import { PencilRing } from "@/components/PencilRing";
+import type { Finding, Listing } from "@/lib/room/types";
+
+const list = (names: string[]) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
+
+/** Where the photos don't agree, how we know, and what to ask. Says so plainly when nothing was found or nothing could be compared. */
+export function PhotoCheck({ listing, folder }: { listing: Listing; folder: string }) {
+  const compared = listing.pairs.filter((p) => p.compared), skipped = listing.pairs.filter((p) => !p.compared);
+  const problems = compared.flatMap((pair) => pair.findings.filter((f) => f.state === "disagree" && f.there).map((finding) => ({ pair, finding })));
+  const title = problems.length ? "These photos don’t agree" : compared.length ? "Nothing here contradicts" : "Not enough overlap to compare";
+  return (
+    <section className="check" id="photos" aria-labelledby="check-title">
+      <h2 id="check-title">{title}</h2>
+      {!problems.length && (
+        <p>{compared.length
+          ? "Every window, door and radiator we could compare shows up in both photos. That doesn’t prove the photos are unedited."
+          : "No two photos show enough of the same place, so we can’t tell whether they agree."}</p>
+      )}
+      {problems.map(({ pair, finding }) => <Problem key={`${finding.shownIn}-${finding.other}-${finding.thing}`} finding={finding} points={pair.matchingPoints} alsoAgree={pair.findings.filter((f) => f.state === "agree").map((f) => f.thing)} listing={listing} folder={folder} />)}
+      {skipped.length > 0 && compared.length > 0 && (
+        <p className="skipped">We couldn’t compare {list(skipped.map(({ photos: [a, b] }) => `photo ${a + 1} with photo ${b + 1}`))}. They don’t show enough of the same place.</p>
+      )}
+    </section>
+  );
+}
+
+function Problem({ finding, points, alsoAgree, listing, folder }: { finding: Finding; points: number; alsoAgree: string[]; listing: Listing; folder: string }) {
+  const { thing, shownIn, other } = finding, shared = [...new Set(alsoAgree)];
+  return (
+    <div className="problem">
+      <figure>
+        <div className="shot">
+          <img src={`${folder}/${listing.photos[shownIn]}`} alt={`Photo ${shownIn + 1}, with a ${thing} circled`} loading="lazy" />
+          <PencilRing corners={finding.here} />
+        </div>
+        <figcaption>Photo {shownIn + 1} shows a {thing} here.</figcaption>
+      </figure>
+      <figure>
+        <div className="shot">
+          <img src={`${folder}/${listing.photos[other]}`} alt={`Photo ${other + 1}, with the same spot circled. It shows plain wall.`} loading="lazy" />
+          <PencilRing corners={finding.there!} delay={700} />
+        </div>
+        <figcaption>Photo {other + 1} shows the same spot as plain wall.</figcaption>
+      </figure>
+      <div className="known">
+        <h3>How we know it’s the same spot</h3>
+        <p>{points} points match between these two photos, and they line up in one 3D room. In that room, nothing blocks the {thing} from where photo {other + 1} was taken, so it should be in plain view.
+          {shared.length > 0 && <> The {list(shared)} {shared.length > 1 ? "do" : "does"} show up in both photos, right where expected.</>}</p>
+        <p>We can’t tell which photo is right, or why they differ.</p>
+      </div>
+      <div className="ask">
+        <h3>What to ask before you visit or pay</h3>
+        <CopyQuestion text={`Photo ${shownIn + 1} of the listing shows a ${thing}, but photo ${other + 1} shows plain wall in the same spot. Which one is right, and could you send me the original, unedited photos?`} />
+      </div>
+    </div>
+  );
+}

@@ -13,7 +13,7 @@
   },
   "edited": {
    "pairs": 12,
-   "compared": 2,
+   "compared": 4,
    "caught": 2,
    "pairs_with_a_false_alarm": 0
   },
@@ -448,9 +448,9 @@
    "numbers": {
     "matches_that_fit": 0,
     "share_that_fit": 0.0,
-    "overlap": 0.17,
-    "depth": 0.34,
-    "colour": 0.0
+    "overlap": 0.95,
+    "depth": 0.82,
+    "colour": 0.94
    },
    "findings": []
   },
@@ -465,11 +465,11 @@
    "false_alarms": 0,
    "agreed": 0,
    "numbers": {
-    "matches_that_fit": 29,
-    "share_that_fit": 0.21,
-    "overlap": 0.73,
-    "depth": 0.94,
-    "colour": 0.56
+    "matches_that_fit": 88,
+    "share_that_fit": 0.53,
+    "overlap": 0.74,
+    "depth": 0.91,
+    "colour": 0.59
    },
    "findings": []
   },
@@ -484,11 +484,11 @@
    "false_alarms": 0,
    "agreed": 0,
    "numbers": {
-    "matches_that_fit": 2,
-    "share_that_fit": 0.01,
-    "overlap": 0.2,
-    "depth": 0.18,
-    "colour": 0.2
+    "matches_that_fit": 88,
+    "share_that_fit": 0.84,
+    "overlap": 0.64,
+    "depth": 0.99,
+    "colour": 0.46
    },
    "findings": []
   },
@@ -503,11 +503,11 @@
    "false_alarms": 0,
    "agreed": 0,
    "numbers": {
-    "matches_that_fit": 0,
-    "share_that_fit": 0.0,
-    "overlap": 0.0,
-    "depth": 0.0,
-    "colour": 0.0
+    "matches_that_fit": 17,
+    "share_that_fit": 0.53,
+    "overlap": 0.71,
+    "depth": 0.97,
+    "colour": 0.71
    },
    "findings": []
   },
@@ -522,11 +522,11 @@
    "false_alarms": 0,
    "agreed": 1,
    "numbers": {
-    "matches_that_fit": 158,
-    "share_that_fit": 0.89,
+    "matches_that_fit": 180,
+    "share_that_fit": 0.8,
     "overlap": 1.0,
     "depth": 1.0,
-    "colour": 0.78
+    "colour": 0.79
    },
    "findings": [
     {
@@ -549,18 +549,31 @@
     "306-a",
     "306-b-edited"
    ],
-   "compared": false,
-   "caught": false,
+   "compared": true,
+   "caught": true,
    "false_alarms": 0,
-   "agreed": 0,
+   "agreed": 1,
    "numbers": {
-    "matches_that_fit": 0,
-    "share_that_fit": 0.0,
-    "overlap": 0.5,
-    "depth": 0.24,
-    "colour": 0.72
+    "matches_that_fit": 72,
+    "share_that_fit": 0.62,
+    "overlap": 0.68,
+    "depth": 0.97,
+    "colour": 0.86
    },
-   "findings": []
+   "findings": [
+    {
+     "state": "disagree",
+     "thing": "window",
+     "seen_in": "306-a",
+     "why": "the other photo shows plain wall there"
+    },
+    {
+     "state": "agree",
+     "thing": "radiator",
+     "seen_in": "306-b-edited",
+     "why": "both photos show it"
+    }
+   ]
   },
   {
    "kind": "edited",
@@ -573,11 +586,11 @@
    "false_alarms": 0,
    "agreed": 0,
    "numbers": {
-    "matches_that_fit": 117,
-    "share_that_fit": 0.97,
-    "overlap": 0.9,
-    "depth": 0.8,
-    "colour": 0.8
+    "matches_that_fit": 169,
+    "share_that_fit": 0.85,
+    "overlap": 0.91,
+    "depth": 0.75,
+    "colour": 0.79
    },
    "findings": []
   },
@@ -594,9 +607,9 @@
    "numbers": {
     "matches_that_fit": 0,
     "share_that_fit": 0.0,
-    "overlap": 0.07,
-    "depth": 0.86,
-    "colour": 0.99
+    "overlap": 0.22,
+    "depth": 0.05,
+    "colour": 0.0
    },
    "findings": []
   },
@@ -606,18 +619,43 @@
     "309-a",
     "309-b-edited"
    ],
-   "compared": false,
+   "compared": true,
    "caught": false,
    "false_alarms": 0,
-   "agreed": 0,
+   "agreed": 1,
    "numbers": {
-    "matches_that_fit": 24,
-    "share_that_fit": 0.25,
-    "overlap": 0.91,
-    "depth": 0.87,
-    "colour": 0.74
+    "matches_that_fit": 87,
+    "share_that_fit": 0.82,
+    "overlap": 0.9,
+    "depth": 0.91,
+    "colour": 0.71
    },
-   "findings": []
+   "findings": [
+    {
+     "state": "cant_tell",
+     "thing": "radiator",
+     "seen_in": "309-a",
+     "why": "partly hidden, at the edge of the photo, or too small"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in": "309-a",
+     "why": "partly hidden, at the edge of the photo, or too small"
+    },
+    {
+     "state": "agree",
+     "thing": "radiator",
+     "seen_in": "309-b-edited",
+     "why": "both photos show it"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "door",
+     "seen_in": "309-b-edited",
+     "why": "partly hidden, at the edge of the photo, or too small"
+    }
+   ]
   },
   {
    "kind": "edited",
@@ -632,9 +670,9 @@
    "numbers": {
     "matches_that_fit": 0,
     "share_that_fit": 0.0,
-    "overlap": 0.0,
-    "depth": 0.0,
-    "colour": 0.0
+    "overlap": 0.45,
+    "depth": 0.63,
+    "colour": 0.38
    },
    "findings": []
   },
@@ -645,22 +683,22 @@
     "311-b-edited"
    ],
    "compared": true,
-   "caught": true,
+   "caught": false,
    "false_alarms": 0,
-   "agreed": 1,
+   "agreed": 2,
    "numbers": {
-    "matches_that_fit": 135,
-    "share_that_fit": 0.95,
-    "overlap": 0.6,
-    "depth": 0.95,
-    "colour": 0.82
+    "matches_that_fit": 197,
+    "share_that_fit": 0.87,
+    "overlap": 0.59,
+    "depth": 0.99,
+    "colour": 0.84
    },
    "findings": [
     {
-     "state": "disagree",
+     "state": "agree",
      "thing": "window",
      "seen_in": "311-a",
-     "why": "the other photo shows plain wall there"
+     "why": "both photos show it"
     },
     {
      "state": "agree",
@@ -681,11 +719,11 @@
    "false_alarms": 0,
    "agreed": 0,
    "numbers": {
-    "matches_that_fit": 0,
-    "share_that_fit": 0.0,
-    "overlap": 0.26,
-    "depth": 0.17,
-    "colour": 0.85
+    "matches_that_fit": 55,
+    "share_that_fit": 0.61,
+    "overlap": 0.73,
+    "depth": 0.87,
+    "colour": 0.86
    },
    "findings": []
   },

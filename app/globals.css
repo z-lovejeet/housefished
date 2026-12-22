@@ -92,6 +92,31 @@ button:disabled { cursor: default; }
 .slide { display: grid; gap: 0.1rem; font-weight: 550; }
 .slide input { width: 100%; height: 2.75rem; margin: 0; accent-color: var(--ink); cursor: ew-resize; }
 
+.warn { color: var(--red); font-weight: 650; }
+
+/* The photo check. Red pencil appears only here and on links to it. */
+.check { padding: clamp(3rem, 7vw, 5.5rem) var(--edge) 0; }
+.check > h2 { font-size: clamp(1.9rem, 4.2vw, 3.2rem); line-height: 1.05; letter-spacing: -0.02em; font-weight: 700; margin-bottom: 1.2rem; }
+.check > p { max-width: 62ch; }
+.problem { display: grid; grid-template-columns: 1fr 1fr; background: var(--sheet); border: 2px solid var(--ink); }
+.problem + .problem { margin-top: 1.5rem; }
+.problem figure + figure, .problem .ask { border-left: 2px solid var(--ink); }
+.shot { position: relative; }
+.shot img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ring path { fill: none; stroke: var(--red); stroke-width: 4.5; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.ring[data-seen="true"] path { animation: draw 900ms cubic-bezier(0.5, 0, 0.3, 1) forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.problem figcaption { padding: 0.8rem 1.2rem 0.9rem; font-size: 1.2rem; font-weight: 650; border-block: 2px solid var(--ink); }
+.known, .ask { padding: 1.1rem 1.2rem 1.3rem; }
+.known h3, .ask h3 { font-size: 1.0625rem; font-weight: 650; margin-bottom: 0.3rem; }
+.known p + p { margin-top: 0.6rem; }
+.ask blockquote { margin: 0 0 0.9rem; }
+.copy { background: var(--ink); color: var(--sheet); border: 0; padding: 0.65rem 1.1rem; font-weight: 600; min-height: 2.75rem; }
+.copy:hover { background: #31454f; }
+.ask [role="status"] { margin-left: 0.8rem; }
+.skipped { margin-top: 1rem; }
+
 .how, .accuracy { padding: clamp(3rem, 7vw, 5.5rem) var(--edge) 0; }
 .how h2, .accuracy h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.12; letter-spacing: -0.015em; font-weight: 700; max-width: 24ch; }
 .how ol { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.2rem, 3vw, 2.6rem); margin-top: 1.5rem; counter-reset: step; }
@@ -122,11 +147,17 @@ button:disabled { cursor: default; }
   .how ol, .accuracy { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 34rem) {
-  .top nav a:first-child { display: none; }
+  .top nav a:not(:first-child) { display: none; }
   .test { margin: 0; border-left: 0; border-right: 0; }
+  .check { padding-left: 0; padding-right: 0; }
+  .check > h2, .check > p { padding: 0 var(--edge); }
+  .problem { grid-template-columns: 1fr; border-left: 0; border-right: 0; }
+  .problem figure + figure, .problem .ask { border-left: 0; }
+  .problem .ask { border-top: 2px solid var(--ink); }
   .views button { font-size: 0.95rem; line-height: 1.2; }
   .label span { font-size: 0.85rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .ring path { animation: none !important; stroke-dashoffset: 0; }
 }

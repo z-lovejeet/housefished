@@ -9,17 +9,51 @@
   "width": 2.3,
   "ceiling": 2.4
  },
+ "photos": [
+  "1.jpg",
+  "2.jpg",
+  "3.jpg"
+ ],
+ "pairs": [
+  {
+   "photos": [
+    0,
+    1
+   ],
+   "compared": false,
+   "matchingPoints": 0,
+   "findings": []
+  },
+  {
+   "photos": [
+    0,
+    2
+   ],
+   "compared": false,
+   "matchingPoints": 0,
+   "findings": []
+  },
+  {
+   "photos": [
+    1,
+    2
+   ],
+   "compared": false,
+   "matchingPoints": 0,
+   "findings": []
+  }
+ ],
  "rooms": [
   {
    "id": "1",
    "name": "Bedroom",
    "width": {
-    "low": 1.936,
-    "high": 2.777
+    "low": 1.931,
+    "high": 2.769
    },
    "ceiling": {
-    "low": 1.972,
-    "high": 2.808
+    "low": 1.963,
+    "high": 2.796
    },
    "view": {
     "photo": "1.jpg",
@@ -34,22 +68,22 @@
      "trusted": true
     },
     "rotation": [
-     0.832869,
-     -0.068194,
-     0.549254,
-     0.000558,
-     0.992484,
-     0.122377,
-     -0.55347,
-     -0.101617,
-     0.826647
+     0.830018,
+     -0.066257,
+     0.553787,
+     -0.001437,
+     0.992661,
+     0.12092,
+     -0.557735,
+     -0.101162,
+     0.823831
     ],
     "walls": {
-     "left": -0.3233,
-     "right": 1.9955,
-     "ceiling": -0.8913,
-     "floor": 1.4619,
-     "far": 3.1524
+     "left": -0.3166,
+     "right": 1.9957,
+     "ceiling": -0.8924,
+     "floor": 1.4504,
+     "far": 3.1256
     }
    }
   }

@@ -4,6 +4,15 @@ import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
 import { chromium } from "playwright-core";
 
+const bytes = (url) => Buffer.from(url.split(",")[1], "base64");
+
+/** Draws one photo and returns the JPEG. */
+export const drawPhoto = async (page, spec, view) => bytes(await page.evaluate(([s, v]) => window.draw(s, v), [spec, view]));
+
+/** The same photo with the window edited out. Needs the honest JPEG. */
+export const editWindowOut = async (page, spec, view, honest) =>
+  bytes(await page.evaluate(([s, v, h]) => window.removeWindow(s, v, h), [spec, view, `data:image/jpeg;base64,${honest.toString("base64")}`]));
+
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json" };
 
 export async function openDrawPage(root) {

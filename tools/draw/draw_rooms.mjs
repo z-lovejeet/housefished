@@ -2,7 +2,7 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { openDrawPage } from "./browser.mjs";
+import { drawPhoto, openDrawPage } from "./browser.mjs";
 import { randomRoom } from "./random_room.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../.."), folder = join(root, "eval/drawn");
@@ -19,8 +19,7 @@ const missing = jobs.filter(({ photo }) => !existsSync(join(folder, photo)));
 if (missing.length) {
   const { page, close } = await openDrawPage(root);
   for (const { spec, view, photo } of missing) {
-    const { image } = await page.evaluate(([s, v]) => window.draw(s, v), [spec, view]);
-    writeFileSync(join(folder, photo), Buffer.from(image.split(",")[1], "base64"));
+    writeFileSync(join(folder, photo), await drawPhoto(page, spec, view));
     console.log("drew", photo);
   }
   await close();

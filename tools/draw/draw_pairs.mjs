@@ -1,12 +1,12 @@
 /**
  * Draws photo pairs for the "do these photos agree?" test. Run: node tools/draw/draw_pairs.mjs 201 212
- * Each room gets: a.jpg, b.jpg (another spot, nothing changed) and b-edited.jpg (same as b, but the window is gone).
+ * Each room gets: a.jpg, b.jpg (another spot, nothing changed) and b-edited.jpg (b with only the window painted over).
  * Writes eval/pairs/<seed>-<photo>.jpg and rooms_<first>_<last>.json with the true camera positions.
  */
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { openDrawPage } from "./browser.mjs";
+import { drawPhoto, editWindowOut, openDrawPage } from "./browser.mjs";
 import { random } from "./random.js";
 import { randomRoom } from "./random_room.js";
 
@@ -23,20 +23,20 @@ function pair(seed) {
     };
   };
   const leftFirst = r.next() > 0.5, a = spot(leftFirst), b = spot(!leftFirst);
-  return [{ name: "a", spec, view: a }, { name: "b", spec, view: b }, { name: "b-edited", spec: { ...spec, without: ["window"] }, view: b }].map((p) => ({ ...p, photo: `${seed}-${p.name}.jpg` }));
+  return [{ name: "a", spec, view: a }, { name: "b", spec, view: b }, { name: "b-edited", spec, view: b, edited: true }].map((p) => ({ ...p, photo: `${seed}-${p.name}.jpg` }));
 }
 
 const jobs = Array.from({ length: last - first + 1 }, (_, i) => pair(first + i)).flat();
 mkdirSync(folder, { recursive: true });
-writeFileSync(join(folder, `rooms_${first}_${last}.json`), JSON.stringify(jobs.map(({ spec, view, name, photo }) => ({
-  room: spec.seed, name, photo, width: spec.width, length: spec.length, height: spec.height, window: spec.without ? null : spec.window, eye: view.eye, look: view.look, lens_degrees: view.degrees,
+writeFileSync(join(folder, `rooms_${first}_${last}.json`), JSON.stringify(jobs.map(({ spec, view, name, photo, edited }) => ({
+  room: spec.seed, name, photo, width: spec.width, length: spec.length, height: spec.height, window: edited ? null : spec.window, eye: view.eye, look: view.look, lens_degrees: view.degrees,
 })), null, 1) + "\n");
 const missing = jobs.filter(({ photo }) => !existsSync(join(folder, photo)));
 if (missing.length) {
   const { page, close } = await openDrawPage(root);
-  for (const { spec, view, photo } of missing) {
-    const { image } = await page.evaluate(([s, v]) => window.draw(s, v), [spec, view]);
-    writeFileSync(join(folder, photo), Buffer.from(image.split(",")[1], "base64"));
+  for (const { spec, view, photo, edited } of missing) {
+    const honest = join(folder, `${spec.seed}-b.jpg`);
+    writeFileSync(join(folder, photo), edited ? await editWindowOut(page, spec, view, readFileSync(honest)) : await drawPhoto(page, spec, view));
     console.log("drew", photo);
   }
   await close();

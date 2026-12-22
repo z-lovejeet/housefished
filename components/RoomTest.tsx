@@ -45,6 +45,7 @@ export function RoomTest({ listing, folder }: { listing: Listing; folder: string
   const [view, setView] = useState<ViewName>("photo");
   const [bedId, setBedId] = useState(BEDS[0]!.id);
   const [at, setAt] = useState(0.5);
+  const problems = listing.pairs.flatMap((p) => p.findings).filter((f) => f.state === "disagree").length;
   const bed = BEDS.find((b) => b.id === bedId)!, result = testBed(bed, room.width);
 
   useEffect(() => {
@@ -112,6 +113,7 @@ export function RoomTest({ listing, folder }: { listing: Listing; folder: string
         <div className="cell">
           <h2>{listing.name}</h2>
           <p>{listing.source.note}</p>
+          {problems > 0 && <p><a className="warn" href="#photos">{problems === 1 ? "Two of its photos don’t agree" : "Some of its photos don’t agree"}</a></p>}
         </div>
         <div className="cell">
           <h3>Wall to wall</h3>

@@ -231,7 +231,12 @@ export function buildRoom(spec) {
     g.add(wall(place[name].length, H, paint, hole));
     const skirt = material({ color: 0xf6f4ef, roughness: 0.5 }), gap = spec.door?.wall === name ? [spec.door.u - 0.07, spec.door.u + 0.76 + 0.07] : null;
     for (const [a, b] of gap ? [[0, gap[0]], [gap[1], place[name].length]] : [[0, place[name].length]]) if (b - a > 0.01) g.add(box(b - a, 0.12, 0.016, skirt, (a + b) / 2, 0, 0.008));
-    if (hole) { const u = windowUnit(hole, spec.curtains, rng); u.position.set(hole.u, hole.v, 0); g.add(u); }
+    if (spec.window?.wall === name) {
+      // Always built, even when it is left out, so the random numbers after it, and everything else in the room, stay the same.
+      const u = windowUnit(spec.window, spec.curtains, rng);
+      u.position.set(spec.window.u, spec.window.v, 0);
+      if (hole) g.add(u);
+    }
     if (spec.window?.wall === name && !without.includes("radiator")) { const r = radiator(Math.min(1.1, spec.window.w)); r.position.set(spec.window.u + spec.window.w / 2 - Math.min(1.1, spec.window.w) / 2, 0, 0); g.add(r); }
     if (spec.door?.wall === name) { const d = door({ w: 0.76, h: 1.98 }); d.position.set(spec.door.u, 0, 0); g.add(d); }
     if (spec.socket === name) g.add(box(0.146, 0.086, 0.01, skirt, place[name].length * 0.62, 0.42, 0.005, 0.003));

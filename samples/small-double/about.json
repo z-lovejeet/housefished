@@ -7,5 +7,12 @@
     "width": 2.3,
     "ceiling": 2.4
   },
-  "lens_degrees": 100
+  "lens_degrees": 100,
+  "edited": [
+    [],
+    [
+      "window"
+    ],
+    []
+  ]
 }

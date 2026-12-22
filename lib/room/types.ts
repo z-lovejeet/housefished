@@ -31,6 +31,31 @@ export interface Room {
   view: RoomView;
 }
 
+/** A place in a photo, as shares of its width and height: top left is [0, 0], bottom right is [1, 1]. */
+export type Point = [number, number];
+
+/** One fixed thing, such as a window, looked for in two photos of the same room. */
+export interface Finding {
+  state: "agree" | "disagree" | "cant_tell";
+  thing: string;
+  /** Position in `Listing.photos` of the photo that shows it, and of the other one. */
+  shownIn: number;
+  other: number;
+  /** Its four corners in the photo that shows it, and where they should be in the other. */
+  here: Point[];
+  there: Point[] | null;
+  why: string;
+}
+
+export interface PhotoPair {
+  photos: [number, number];
+  /** False when the two photos don't show enough of the same place. Then nothing was compared. */
+  compared: boolean;
+  /** Points matched between the photos that also line up in 3D. */
+  matchingPoints: number;
+  findings: Finding[];
+}
+
 export interface Listing {
   id: string;
   /** What the listing calls the place. */
@@ -39,5 +64,7 @@ export interface Listing {
   source: { kind: "drawn" | "real"; note: string };
   /** The true sizes, when we know them, so visitors can check us. */
   truth?: { width: number; ceiling: number };
+  photos: string[];
   rooms: Room[];
+  pairs: PhotoPair[];
 }
