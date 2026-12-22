@@ -1,0 +1,15 @@
+# Original photos stay on this Mac: they show a private home and can carry GPS data.
+photos/*/
+# Private working notes
+/HOUSEFISHED.md
+.env
+.env.*
+!.env.example
+.venv/
+models/
+node_modules/
+.next/
+out/
+__pycache__/
+.pytest_cache/
+.DS_Store
