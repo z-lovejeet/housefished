@@ -27,11 +27,15 @@ def frame(n, d):
     r = np.exp(4j * a).mean() if wall.any() else 0; t = np.angle(r) / 4
     return np.stack([np.cos(t) * x - np.sin(t) * z, d, np.sin(t) * x + np.cos(t) * z]), abs(r)
 
-def find_lens(out, cx, cy, fovs=np.arange(50, 111, 2.5)):
+def find_lens(out, cx, cy, fovs=np.arange(50, 111, 2.5), step=2):
     """The right lens is the one that makes the room's corners square. Returns focal length and a trust value.
-    Low trust = the photo looks straight at a wall, so the lens can't be found this way."""
-    w = out.shape[1]; fs = w / 2 / np.tan(np.radians(fovs) / 2); s = []
-    for f in fs: n = normals(points(out, f, cx, cy)); s.append(frame(n, up_vector(n))[1])
+    Low trust = the photo looks straight at a wall, so the lens can't be found this way.
+    Sideways and vertical positions in metres don't depend on the lens (it cancels out). Only depth does, in proportion.
+    So the surface directions are worked out once and rescaled for each lens. Every 2nd pixel is enough."""
+    w = out.shape[1]; fs = w / 2 / np.tan(np.radians(fovs) / 2); P = points(out, 1.0, cx, cy); s = []
+    base = np.cross(P[1:-1, 2:] - P[1:-1, :-2], P[2:, 1:-1] - P[:-2, 1:-1])[::step, ::step]
+    for f in fs:
+        n = base * [f, f, 1.0]; n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-300; s.append(frame(n, up_vector(n))[1])
     s = np.array(s); i = int(s.argmax()); return fs[i], float(s.max() - np.median(s))
 
 def wall(coord, facing, outer):

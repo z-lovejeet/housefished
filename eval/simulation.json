@@ -1,0 +1,387 @@
+{
+  "what": "simulated rooms, not real photos",
+  "depth_size_error_given": 0.08,
+  "seed": 2026,
+  "results": {
+    "facing a wall": {
+      "clean depth": {
+        "photos": 120,
+        "width_error": {
+          "true lens": {
+            "rooms": 88,
+            "median_pct": 5.3,
+            "worst_tenth_pct": 13.2
+          },
+          "lens 20% wrong": {
+            "rooms": 88,
+            "median_pct": 5.4,
+            "worst_tenth_pct": 13.3
+          },
+          "lens from corners": {
+            "rooms": 89,
+            "median_pct": 5.3,
+            "worst_tenth_pct": 13.5
+          }
+        },
+        "ceiling_error": {
+          "true lens": {
+            "rooms": 97,
+            "median_pct": 5.2,
+            "worst_tenth_pct": 12.6
+          },
+          "lens 20% wrong": {
+            "rooms": 97,
+            "median_pct": 5.3,
+            "worst_tenth_pct": 12.6
+          },
+          "lens from corners": {
+            "rooms": 97,
+            "median_pct": 5.3,
+            "worst_tenth_pct": 12.6
+          }
+        },
+        "lens_error": {
+          "rooms": 120,
+          "median_pct": 16.6,
+          "worst_tenth_pct": 76.1
+        },
+        "lens_trust": [
+          0.001,
+          0.002,
+          0.005
+        ]
+      },
+      "wavy depth 1%": {
+        "photos": 120,
+        "width_error": {
+          "true lens": {
+            "rooms": 88,
+            "median_pct": 5.6,
+            "worst_tenth_pct": 13.2
+          },
+          "lens 20% wrong": {
+            "rooms": 88,
+            "median_pct": 5.5,
+            "worst_tenth_pct": 13.2
+          },
+          "lens from corners": {
+            "rooms": 88,
+            "median_pct": 5.5,
+            "worst_tenth_pct": 13.1
+          }
+        },
+        "ceiling_error": {
+          "true lens": {
+            "rooms": 97,
+            "median_pct": 5.3,
+            "worst_tenth_pct": 13.0
+          },
+          "lens 20% wrong": {
+            "rooms": 97,
+            "median_pct": 5.2,
+            "worst_tenth_pct": 12.9
+          },
+          "lens from corners": {
+            "rooms": 97,
+            "median_pct": 5.3,
+            "worst_tenth_pct": 13.0
+          }
+        },
+        "lens_error": {
+          "rooms": 120,
+          "median_pct": 21.3,
+          "worst_tenth_pct": 52.9
+        },
+        "lens_trust": [
+          0.002,
+          0.004,
+          0.013
+        ]
+      },
+      "wavy depth 3%": {
+        "photos": 120,
+        "width_error": {
+          "true lens": {
+            "rooms": 88,
+            "median_pct": 5.8,
+            "worst_tenth_pct": 15.0
+          },
+          "lens 20% wrong": {
+            "rooms": 88,
+            "median_pct": 5.8,
+            "worst_tenth_pct": 15.3
+          },
+          "lens from corners": {
+            "rooms": 88,
+            "median_pct": 6.0,
+            "worst_tenth_pct": 14.9
+          }
+        },
+        "ceiling_error": {
+          "true lens": {
+            "rooms": 97,
+            "median_pct": 5.5,
+            "worst_tenth_pct": 13.7
+          },
+          "lens 20% wrong": {
+            "rooms": 97,
+            "median_pct": 5.5,
+            "worst_tenth_pct": 13.7
+          },
+          "lens from corners": {
+            "rooms": 96,
+            "median_pct": 5.5,
+            "worst_tenth_pct": 13.5
+          }
+        },
+        "lens_error": {
+          "rooms": 120,
+          "median_pct": 33.3,
+          "worst_tenth_pct": 55.5
+        },
+        "lens_trust": [
+          0.009,
+          0.028,
+          0.1
+        ]
+      },
+      "pixel noise 0.2%": {
+        "photos": 120,
+        "width_error": {
+          "true lens": {
+            "rooms": 114,
+            "median_pct": 6.5,
+            "worst_tenth_pct": 25.6
+          },
+          "lens 20% wrong": {
+            "rooms": 111,
+            "median_pct": 6.3,
+            "worst_tenth_pct": 22.9
+          },
+          "lens from corners": {
+            "rooms": 106,
+            "median_pct": 6.3,
+            "worst_tenth_pct": 23.6
+          }
+        },
+        "ceiling_error": {
+          "true lens": {
+            "rooms": 120,
+            "median_pct": 6.2,
+            "worst_tenth_pct": 17.9
+          },
+          "lens 20% wrong": {
+            "rooms": 120,
+            "median_pct": 6.2,
+            "worst_tenth_pct": 17.3
+          },
+          "lens from corners": {
+            "rooms": 97,
+            "median_pct": 5.2,
+            "worst_tenth_pct": 12.3
+          }
+        },
+        "lens_error": {
+          "rooms": 120,
+          "median_pct": 48.7,
+          "worst_tenth_pct": 96.7
+        },
+        "lens_trust": [
+          0.022,
+          0.106,
+          0.302
+        ]
+      }
+    },
+    "from a corner": {
+      "clean depth": {
+        "photos": 120,
+        "width_error": {
+          "true lens": {
+            "rooms": 67,
+            "median_pct": 6.5,
+            "worst_tenth_pct": 13.7
+          },
+          "lens 20% wrong": {
+            "rooms": 62,
+            "median_pct": 6.8,
+            "worst_tenth_pct": 15.3
+          },
+          "lens from corners": {
+            "rooms": 67,
+            "median_pct": 6.7,
+            "worst_tenth_pct": 13.8
+          }
+        },
+        "ceiling_error": {
+          "true lens": {
+            "rooms": 117,
+            "median_pct": 6.4,
+            "worst_tenth_pct": 13.2
+          },
+          "lens 20% wrong": {
+            "rooms": 117,
+            "median_pct": 6.4,
+            "worst_tenth_pct": 13.3
+          },
+          "lens from corners": {
+            "rooms": 117,
+            "median_pct": 6.4,
+            "worst_tenth_pct": 13.2
+          }
+        },
+        "lens_error": {
+          "rooms": 120,
+          "median_pct": 1.1,
+          "worst_tenth_pct": 1.9
+        },
+        "lens_trust": [
+          0.091,
+          0.134,
+          0.168
+        ]
+      },
+      "wavy depth 1%": {
+        "photos": 120,
+        "width_error": {
+          "true lens": {
+            "rooms": 66,
+            "median_pct": 6.6,
+            "worst_tenth_pct": 13.5
+          },
+          "lens 20% wrong": {
+            "rooms": 60,
+            "median_pct": 6.7,
+            "worst_tenth_pct": 15.5
+          },
+          "lens from corners": {
+            "rooms": 66,
+            "median_pct": 6.4,
+            "worst_tenth_pct": 13.8
+          }
+        },
+        "ceiling_error": {
+          "true lens": {
+            "rooms": 117,
+            "median_pct": 6.7,
+            "worst_tenth_pct": 12.9
+          },
+          "lens 20% wrong": {
+            "rooms": 117,
+            "median_pct": 6.7,
+            "worst_tenth_pct": 13.0
+          },
+          "lens from corners": {
+            "rooms": 117,
+            "median_pct": 6.7,
+            "worst_tenth_pct": 12.9
+          }
+        },
+        "lens_error": {
+          "rooms": 120,
+          "median_pct": 1.7,
+          "worst_tenth_pct": 5.4
+        },
+        "lens_trust": [
+          0.085,
+          0.129,
+          0.16
+        ]
+      },
+      "wavy depth 3%": {
+        "photos": 120,
+        "width_error": {
+          "true lens": {
+            "rooms": 65,
+            "median_pct": 5.9,
+            "worst_tenth_pct": 13.7
+          },
+          "lens 20% wrong": {
+            "rooms": 56,
+            "median_pct": 7.4,
+            "worst_tenth_pct": 16.8
+          },
+          "lens from corners": {
+            "rooms": 65,
+            "median_pct": 5.6,
+            "worst_tenth_pct": 14.4
+          }
+        },
+        "ceiling_error": {
+          "true lens": {
+            "rooms": 118,
+            "median_pct": 6.4,
+            "worst_tenth_pct": 13.4
+          },
+          "lens 20% wrong": {
+            "rooms": 118,
+            "median_pct": 6.5,
+            "worst_tenth_pct": 13.4
+          },
+          "lens from corners": {
+            "rooms": 118,
+            "median_pct": 6.4,
+            "worst_tenth_pct": 13.4
+          }
+        },
+        "lens_error": {
+          "rooms": 120,
+          "median_pct": 5.4,
+          "worst_tenth_pct": 11.9
+        },
+        "lens_trust": [
+          0.069,
+          0.103,
+          0.16
+        ]
+      },
+      "pixel noise 0.2%": {
+        "photos": 120,
+        "width_error": {
+          "true lens": {
+            "rooms": 68,
+            "median_pct": 6.8,
+            "worst_tenth_pct": 13.0
+          },
+          "lens 20% wrong": {
+            "rooms": 63,
+            "median_pct": 7.5,
+            "worst_tenth_pct": 15.0
+          },
+          "lens from corners": {
+            "rooms": 71,
+            "median_pct": 7.4,
+            "worst_tenth_pct": 17.3
+          }
+        },
+        "ceiling_error": {
+          "true lens": {
+            "rooms": 118,
+            "median_pct": 6.4,
+            "worst_tenth_pct": 13.2
+          },
+          "lens 20% wrong": {
+            "rooms": 120,
+            "median_pct": 6.5,
+            "worst_tenth_pct": 13.4
+          },
+          "lens from corners": {
+            "rooms": 118,
+            "median_pct": 6.5,
+            "worst_tenth_pct": 13.2
+          }
+        },
+        "lens_error": {
+          "rooms": 120,
+          "median_pct": 6.2,
+          "worst_tenth_pct": 111.8
+        },
+        "lens_trust": [
+          0.023,
+          0.047,
+          0.069
+        ]
+      }
+    }
+  }
+}

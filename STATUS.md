@@ -5,24 +5,35 @@ Updated: 22 December 2026, evening (IST). Submit on the evening of 24 December. 
 Full brief: `../../slay-hacks-2026/05-decision/build-files/HOUSEFISHED.md` (outside this repo). Read it first, especially sections 1, 12 and 13.
 
 ## Where we are
-**Phase 0, waiting for the builder.** No model downloaded, no real photo tested, no numbers yet.
+**Phase 0 is ready to run. Waiting for the builder's photos and tape measurements.** No real photo tested yet, so no real accuracy number exists.
 
-Needed from the builder:
-1. Approval for the downloads.
-2. Three rooms measured and photographed: see `photos/HOW-TO-MEASURE.md`. Numbers go in `eval/rooms.csv`.
+Needed from the builder: three rooms measured and photographed, see `photos/HOW-TO-MEASURE.md`.
+Then put the numbers in `eval/rooms.csv`, the photos in `photos/room1` to `room3`, and run `python -m eval.phase0`.
 
 ## Phase 0 gate
 Median width error under 20% and no room over 35%: go on.
 20 to 30%: go on, but lead with contradictions.
 Over 30%: stop, show the numbers, recommend FullTape (already built and live).
 
-## Done
-- `engine/rooms.py`: the brief's appendix code, copied unchanged. It compiles. Not run on anything yet.
+## Commands
+Use `.venv/bin/python`. `uv sync` rebuilds the environment.
+- `-m pytest -q`: 21 tests, about 9 seconds
+- `-m eval.simulate`: 960 simulated photos, about 50 seconds, writes `eval/simulation.json`
+- `-m eval.phase0`: the real-room test, writes `eval/phase0.json`
 
-## Found by reading the depth library's source, not yet tested
-- The library returns raw output for `DA3METRIC-LARGE`, so our code must do metres = focal × output ÷ 300.
-  Only its "nested" models scale it themselves. Confirm on a real photo using the measured phone-to-wall distance.
-- The full package needs open3d, pycolmap and xformers. The metric model itself should run without them.
+## Done (tested)
+- `engine/rooms.py`: the brief's geometry. `find_lens` is 4 times faster (directions worked out once, every 2nd pixel). Same lens accuracy on 80 simulated photos.
+- `engine/simroom.py`, `eval/simulate.py`: our own simulated rooms. Typical width error 5 to 7%, like the brief. **Quote our numbers, not the brief's**, because no script for those exists.
+- `engine/depth.py`: DA3 Metric on this Mac. 0.3 s a photo, 2.2 GB, GPU and CPU agree.
+- `eval/phase0.py`: the gate. **Its rule was committed before any real photo was seen. Don't change it after seeing results.**
+- All approved downloads are in `models/` (not in git): DA3 Metric, DA3-BASE, Grounding DINO, ALIKED and LightGlue weights. Web packages not installed yet.
+
+## Found so far
+- The model gives raw output, so metres = focal x output / 300 is ours to do. Read in the library's source. Still to confirm on a real photo with the phone-to-wall distance.
+- The trust value works when depth errors are smooth and fails when there is pixel noise (0.2% is enough). Check which kind real photos have.
+- Dry run on three **drawn** rooms (bare boxes): sizes came out 32 to 45% too small. Not evidence about real rooms, but watch for the same bias.
+  The corner method found the wide lens well there: 97.5, 105 and 97.5 degrees, truth 98.2. For the normal lens it was 8 to 13 degrees too wide.
+- `HF_HOME` in the builder's `.zshrc` points to an external drive that may be unplugged. Set `HF_HOME="$PWD/models/.hf"` for any `hf` command here.
 
 ## Decisions
 - Skip MapAnything (4.9 GB, untested on 16 GB) and SigLIP2 (1.5 GB) for now. DA3-BASE with matched points covers the first,
@@ -30,6 +41,5 @@ Over 30%: stop, show the numbers, recommend FullTape (already built and live).
 - Original photos are never committed. Remove GPS data from any photo before it becomes a sample.
 
 ## Next
-1. Set up Python and get the approved downloads.
-2. Write the simulated-room tests and check them against the brief's table.
-3. Run phase 0 on the real photos and report every number.
+1. Run phase 0 on the real photos and report every number, good or bad.
+2. If it passes: phase 1, one sample end to end. 9 or more extra rooms are needed for honest ranges.

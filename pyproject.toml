@@ -1,0 +1,32 @@
+[project]
+name = "housefished-engine"
+version = "0.1.0"
+description = "Room size and photo contradiction checks for rental listings"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch",
+    "torchvision",
+    "numpy",
+    "opencv-python-headless",
+    "einops",
+    "omegaconf",
+    "addict",
+    "safetensors",
+    "huggingface_hub",
+    "pillow",
+    "pillow-heif",
+    "transformers",
+    "kornia",
+    "scipy",
+    "trimesh",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
