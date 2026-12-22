@@ -106,9 +106,9 @@ def together(a: Shot, b: Shot) -> Pair:
 def place(a: Shot, b: Shot) -> tuple[Pair | None, Evidence]:
     """Where both cameras stood, or None if the photos can't be placed together with confidence."""
     if a.small.shape != b.small.shape:
-        return choose([], np.zeros((0, 4)), (a.small, b.small), (a.details, b.details))
+        return choose([], np.eye(3), np.zeros((0, 4)), (a.small, b.small), (a.details, b.details))
     matches, joint = match_points(a, b), together(a, b)
     rooms = [room_of(s.raw, v.focal) for s, v in ((a, joint.a), (b, joint.b))]
     plain = [View(v.focal * s.raw / 300, v.focal, v.cx, v.cy) for s, v in ((a, joint.a), (b, joint.b))]
     proposals = [joint, *from_walls(*rooms), *from_points(*plain, matches), *(p.flipped() for p in from_points(plain[1], plain[0], matches[:, [2, 3, 0, 1]]))]
-    return choose(proposals, matches, (a.small, b.small), (a.details, b.details))
+    return choose(proposals, joint.R, matches, (a.small, b.small), (a.details, b.details))

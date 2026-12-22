@@ -1,8 +1,11 @@
-"""Where did both cameras stand? Several independent methods each propose an answer, and one is accepted only if three separate kinds of
-evidence agree: surfaces at the same distance, the same colours in the same places, and the slide test. Otherwise the photos aren't compared.
+"""Where did both cameras stand? Several independent methods each propose an answer, and one is accepted only if four separate kinds of
+evidence agree: surfaces at the same distance, the same colours in the same places, the slide test, and the big 3D model's own view of which
+way each camera was facing. Otherwise the photos aren't compared.
 
 The slide test: count the small details that line up, then slide one photo a little and count again. At the right placement far more
 details line up than anywhere near it. That works in a bare room as well as in a cluttered one, because it isn't a fixed number.
+Why the facing test: a room looks much the same in both directions. Walls and floorboards alone once lined up a photo of the window wall with
+a photo of the wall opposite, and then the window seemed to be missing.
 
 The limits were chosen on drawn rooms 201 to 212, 301 to 312 and 401 to 412, and committed before rooms 501 to 512 were drawn.
 """
@@ -16,6 +19,7 @@ from engine.agree import Pair, View, colours_agree, depths_agree
 from engine.rooms import find_lens, layout
 
 DEPTH, COLOUR, SLIDE, OVERLAP = 0.93, 0.6, 10.0, 0.25
+FACING = 20.0                # degrees
 ALIKE, REACH = 0.5, 0.02     # how alike two details must look, and how close they must land, as a share of the photo's width
 LENS_TRUST = 0.05
 
@@ -35,6 +39,7 @@ class Evidence:
     depth: float                 # share of surfaces both photos put at the same distance
     colour: float                # share of surfaces with the same colour in both photos
     overlap: float               # share of the photo that the other one also shows
+    facing: float                # degrees between this placement and the big 3D model's view of how the second camera was turned
 
     @property
     def slide(self) -> float:
@@ -43,7 +48,7 @@ class Evidence:
 
     @property
     def good(self) -> bool:
-        return self.depth >= DEPTH and self.colour >= COLOUR and self.slide >= SLIDE and self.overlap >= OVERLAP
+        return self.depth >= DEPTH and self.colour >= COLOUR and self.slide >= SLIDE and self.overlap >= OVERLAP and self.facing <= FACING
 
     @property
     def score(self) -> float:
@@ -58,8 +63,8 @@ def lookalikes(a: Details, b: Details) -> tuple[np.ndarray, np.ndarray, np.ndarr
     return i[keep], j[keep], alike[i[keep], j[keep]]
 
 
-def slide_test(pair: Pair, a: Details, b: Details, alike: tuple[np.ndarray, np.ndarray, np.ndarray]) -> tuple[int, float]:
-    """(details that line up here, average when slid in twelve directions)"""
+def line_up(pair: Pair, a: Details, b: Details, alike: tuple[np.ndarray, np.ndarray, np.ndarray], slides: list[tuple[float, float]]) -> list[np.ndarray]:
+    """Which details of photo a line up with their lookalike in photo b, for each way of sliding the photo (in pixels)."""
     i, j, how = alike
     h, w = pair.b.depth.shape
     X = pair.carry(pair.a.lift(a.points.astype(float)))
@@ -69,24 +74,40 @@ def slide_test(pair: Pair, a: Details, b: Details, alike: tuple[np.ndarray, np.n
     x, y = np.clip(uv.round(), 0, [w - 1, h - 1]).astype(int).T
     ok &= np.abs(pair.b.depth[y, x] / np.maximum(X[:, 2], 0.05) - 1) < 0.12        # b sees that same surface, not something in front of it
     i, j, how = i[ok[i]], j[ok[i]], how[ok[i]]
-    miss, reach = b.points[j] - uv[i], REACH * w
-
-    def count(dx: float, dy: float) -> int:
-        near = np.hypot(miss[:, 0] - dx, miss[:, 1] - dy) < reach
+    miss, found = b.points[j] - uv[i], []
+    for dx, dy in slides:
+        near = np.hypot(miss[:, 0] - dx, miss[:, 1] - dy) < REACH * w
         p, q, s = i[near], j[near], how[near]
         best_a, best_b = np.full(len(a.points), -1.0), np.full(len(b.points), -1.0)
         np.maximum.at(best_a, p, s)
         np.maximum.at(best_b, q, s)
-        return int(((s == best_a[p]) & (s == best_b[q])).sum())                    # each detail counts once, with its best partner
+        found.append(p[(s == best_a[p]) & (s == best_b[q])])                       # each detail counts once, with its best partner
+    return found
 
+
+def slide_test(pair: Pair, a: Details, b: Details, alike: tuple[np.ndarray, np.ndarray, np.ndarray]) -> tuple[int, float]:
+    """(details that line up here, average when slid in twelve directions)"""
+    reach = REACH * pair.b.depth.shape[1]
     ring = [(np.cos(t) * far * reach, np.sin(t) * far * reach) for t, far in zip(np.arange(12) * np.pi / 6, [2.5, 3.5] * 6)]
-    return count(0, 0), float(np.mean([count(*d) for d in ring]))
+    here, *slid = (len(found) for found in line_up(pair, a, b, alike, [(0.0, 0.0), *ring]))
+    return here, float(np.mean(slid))
 
 
-def weigh(pair: Pair, photos: tuple[np.ndarray, np.ndarray], details: tuple[Details, Details], alike: tuple) -> Evidence:
+def matching_on_wall(pair: Pair, a: Details, b: Details, corners: np.ndarray, near: float = 0.12) -> int:
+    """How many details line up on the same flat wall as these four 3D corners (in camera a's axes)."""
+    found = line_up(pair, a, b, lookalikes(a, b), [(0.0, 0.0)])[0]
+    n = np.cross(corners[1] - corners[0], corners[3] - corners[0])
+    return int((np.abs((pair.a.lift(a.points[found].astype(float)) - corners[0]) @ (n / np.linalg.norm(n))) < near).sum())
+
+
+def turned_apart(R: np.ndarray, S: np.ndarray) -> float:
+    return float(np.degrees(np.arccos(np.clip((np.trace(R @ S.T) - 1) / 2, -1, 1))))
+
+
+def weigh(pair: Pair, model_turn: np.ndarray, photos: tuple[np.ndarray, np.ndarray], details: tuple[Details, Details], alike: tuple) -> Evidence:
     (seen, depth), (seen_back, depth_back) = depths_agree(pair), depths_agree(pair.flipped())
     lined_up, slid = slide_test(pair, *details, alike)
-    return Evidence(lined_up, slid, min(depth, depth_back), colours_agree(pair, *photos), min(seen, seen_back))
+    return Evidence(lined_up, slid, min(depth, depth_back), colours_agree(pair, *photos), min(seen, seen_back), turned_apart(pair.R, model_turn))
 
 
 @dataclass(frozen=True)
@@ -191,12 +212,13 @@ def nudge(pair: Pair, matches: np.ndarray, step: int = 24, rounds: int = 2) -> P
     return pair
 
 
-def choose(proposals: list[Pair], matches: np.ndarray, photos: tuple[np.ndarray, np.ndarray], details: tuple[Details, Details]) -> tuple[Pair | None, Evidence]:
+def choose(proposals: list[Pair], model_turn: np.ndarray, matches: np.ndarray, photos: tuple[np.ndarray, np.ndarray],
+           details: tuple[Details, Details]) -> tuple[Pair | None, Evidence]:
     """The best proposal that passes every check, or None. Also the evidence, for the best one or for the nearest miss."""
     if len(matches) >= 6:
         proposals = [version for p in proposals for version in (p, nudge(p, matches))]
     if not proposals:
-        return None, Evidence(0, 0.0, 0.0, 0.0, 0.0)
+        return None, Evidence(0, 0.0, 0.0, 0.0, 0.0, 180.0)
     alike = lookalikes(*details)
-    evidence, pair = max(((weigh(p, photos, details, alike), p) for p in proposals), key=lambda x: (x[0].good, x[0].score))
+    evidence, pair = max(((weigh(p, model_turn, photos, details, alike), p) for p in proposals), key=lambda x: (x[0].good, x[0].score))
     return (pair if evidence.good else None), evidence

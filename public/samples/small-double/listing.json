@@ -120,97 +120,10 @@
     0,
     2
    ],
-   "compared": true,
+   "compared": false,
    "linedUp": 193,
    "slid": 78,
-   "findings": [
-    {
-     "state": "disagree",
-     "thing": "window",
-     "shownIn": 0,
-     "other": 2,
-     "why": "the other photo shows plain wall there",
-     "here": [
-      [
-       0.2364,
-       0.2852
-      ],
-      [
-       0.4234,
-       0.2852
-      ],
-      [
-       0.4234,
-       0.5561
-      ],
-      [
-       0.2364,
-       0.5561
-      ]
-     ],
-     "there": [
-      [
-       0.3609,
-       0.2677
-      ],
-      [
-       0.5554,
-       0.2558
-      ],
-      [
-       0.5482,
-       0.5674
-      ],
-      [
-       0.3547,
-       0.5554
-      ]
-     ]
-    },
-    {
-     "state": "disagree",
-     "thing": "window",
-     "shownIn": 2,
-     "other": 0,
-     "why": "the other photo shows plain wall there",
-     "here": [
-      [
-       0.8047,
-       0.2113
-      ],
-      [
-       0.9707,
-       0.2113
-      ],
-      [
-       0.9707,
-       0.5056
-      ],
-      [
-       0.8047,
-       0.5056
-      ]
-     ],
-     "there": [
-      [
-       0.6095,
-       0.2694
-      ],
-      [
-       0.7062,
-       0.2835
-      ],
-      [
-       0.7108,
-       0.4892
-      ],
-      [
-       0.6146,
-       0.4938
-      ]
-     ]
-    }
-   ]
+   "findings": []
   },
   {
    "photos": [

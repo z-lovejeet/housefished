@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 
 from engine.agree import Pair
-from engine.place import Details, Evidence, choose, from_points, from_walls, lookalikes, nudge, room_of, slide_test
+from engine.place import Details, Evidence, choose, from_points, from_walls, lookalikes, matching_on_wall, nudge, room_of, slide_test
 
 H, W, F = 189, 252, 120.0
 ROOM = np.array([3.0, 2.5, 4.0])                            # width, height (y points down), length
@@ -112,6 +112,17 @@ def test_details_line_up_at_the_right_place_and_not_when_slid():
     assert slide_test(turned, *mine, lookalikes(*mine))[0] < 0.1 * len(points)
 
 
+def test_only_details_on_that_wall_count_for_that_wall():
+    p, q = SAME_WAY
+    pair = Pair(room_of(see(*p)[0], F).view, room_of(see(*q)[0], F).view, *truth(p, q))
+    points = shared_points(p, q)
+    X = pair.a.lift(points[:, :2]) @ p[0] + p[1]                                   # where each spot is in the room
+    far, floor = np.abs(X[:, 2] - ROOM[2]) < 0.1, np.abs(X[:, 1] - ROOM[1]) < 0.1
+    corners = (np.array([[1, 0.5, 4], [2, 0.5, 4], [2, 1.5, 4], [1, 1.5, 4]]) - p[1]) @ p[0].T
+    assert matching_on_wall(pair, *details(points), corners) == pytest.approx(far.sum(), abs=0.15 * far.sum() + 3)
+    assert matching_on_wall(pair, *details(points[floor & ~far]), corners) <= 0.1 * floor.sum()
+
+
 def see_turn(degrees: float) -> np.ndarray:
     c = np.radians(degrees)
     return np.array([[np.cos(c), 0, -np.sin(c)], [0, 1, 0], [np.sin(c), 0, np.cos(c)]])
@@ -121,18 +132,20 @@ def test_a_right_placement_is_accepted_and_different_rooms_are_not():
     p, q = SAME_WAY
     (raw_a, photo_a), (raw_b, photo_b) = see(*p), see(*q)
     a, b = room_of(raw_a, F), room_of(raw_b, F)
-    points = shared_points(p, q)
-    pair, evidence = choose(from_walls(a, b), points, (photo_a, photo_b), details(points))
+    points, R = shared_points(p, q), truth(p, q)[0]
+    pair, evidence = choose(from_walls(a, b), R, points, (photo_a, photo_b), details(points))
     assert pair is not None and evidence.good
     # nothing looks the same
-    assert choose(from_walls(a, b), points, (photo_a, photo_b), details(points, shuffled=True))[0] is None
+    assert choose(from_walls(a, b), R, points, (photo_a, photo_b), details(points, shuffled=True))[0] is None
+    # the big 3D model says the second photo looks the other way
+    assert choose(from_walls(a, b), see_turn(180) @ R, points, (photo_a, photo_b), details(points))[0] is None
     # only windows, doors and radiators look the same
-    assert choose(from_walls(a, b), points, (photo_a, photo_b), details(points, common=True))[0] is None
+    assert choose(from_walls(a, b), R, points, (photo_a, photo_b), details(points, common=True))[0] is None
     # the walls have other colours
     repainted = photo_b[..., ::-1] // 2 + np.random.default_rng(2).integers(0, 120, photo_b.shape, dtype=np.uint8)
-    assert choose(from_walls(a, b), points, (photo_a, repainted), details(points))[0] is None
+    assert choose(from_walls(a, b), R, points, (photo_a, repainted), details(points))[0] is None
 
 
 def test_nothing_to_go_on_means_not_placed():
     photo, none = np.zeros((H, W, 3), np.uint8), Details(np.zeros((0, 2)), np.zeros((0, 128)), np.zeros(0, bool))
-    assert choose([], np.zeros((0, 4)), (photo, photo), (none, none)) == (None, Evidence(0, 0.0, 0.0, 0.0, 0.0))
+    assert choose([], np.eye(3), np.zeros((0, 4)), (photo, photo), (none, none)) == (None, Evidence(0, 0.0, 0.0, 0.0, 0.0, 180.0))

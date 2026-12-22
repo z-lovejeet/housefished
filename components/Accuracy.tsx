@@ -40,6 +40,7 @@ function Sizes() {
 
 const KINDS = [
   { kind: "honest", name: "Honest photos of one room", right: "quiet" },
+  { kind: "other_way", name: "Honest, but one looks the other way", right: "skipped" },
   { kind: "edited", name: "Window painted over in one photo", right: "alarm" },
   { kind: "different_rooms", name: "Photos of two different rooms", right: "skipped" },
 ] as const;
@@ -49,7 +50,8 @@ function Photos() {
     const pairs = agree.pairs.filter((p) => p.kind === k.kind), alarm = pairs.filter((p) => p.caught || p.false_alarms > 0).length, skipped = pairs.filter((p) => !p.compared).length;
     return { ...k, total: pairs.length, alarm, skipped, quiet: pairs.length - alarm - skipped };
   });
-  const [honest, edited] = rows as [typeof rows[number], typeof rows[number]];
+  const named = (kind: string) => rows.find((r) => r.kind === kind)!, edited = named("edited");
+  const honest = { total: named("honest").total + named("other_way").total, alarm: named("honest").alarm + named("other_way").alarm };
   return (
     <div className="part">
       <div>

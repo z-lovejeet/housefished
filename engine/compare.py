@@ -3,18 +3,19 @@
 The limits below were chosen on drawn rooms 201 to 212, 301 to 312 and 401 to 412, and committed before rooms 501 to 512 were drawn.
 Don't tune them on test rooms.
 """
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import cv2
 import numpy as np
 
-from engine.agree import Box, landing, overlap, stands_out
-from engine.place import Evidence
+from engine.agree import Box, landing, overlap, stands_out, surface_around
+from engine.place import Evidence, matching_on_wall
 from engine.see import Shot, find_things, place
 
 SURE, MAYBE = 0.5, 0.35                                        # how sure the detector must be that a thing is there. "Maybe" needs a close-up that is sure
 SAME = 0.3                                                     # overlap that makes it the same thing in both photos
 PLAIN_WALL, NOT_PLAIN = 0.2, 0.6                               # share of a spot that looks different from the wall around it
+ON_THE_WALL = 10                                               # details on the same wall that must match, if no other built-in thing does
 WORTH_AN_ALARM = ("window", "door", "fireplace")               # a pale radiator can blend into a pale wall, so it never raises one
 
 
@@ -43,9 +44,23 @@ def compare(first: Shot, second: Shot) -> Comparison:
     pair, evidence = place(first, second)
     if pair is None:
         return Comparison(False, evidence)
-    findings = [check(way, here, there, box, here is first)
-                for way, here, there in ((pair, first, second), (pair.flipped(), second, first)) for box in here.things if box.score >= SURE or box.score >= MAYBE and close_up(here.image, box) >= SURE]
-    return Comparison(True, evidence, [f for f in findings if f])
+    findings = []
+    for way, here, there in ((pair, first, second), (pair.flipped(), second, first)):
+        for box in here.things:
+            if box.score >= SURE or box.score >= MAYBE and close_up(here.image, box) >= SURE:
+                findings.append(check(way, here, there, box, here is first))
+    findings = [f for f in findings if f]
+    if not any(f.state == "agree" for f in findings):
+        findings = [f if f.state != "disagree" or same_wall(pair, first, second, f) else replace(f, state="cant_tell", why="nothing else on that wall shows it's the same wall") for f in findings]
+    return Comparison(True, evidence, findings)
+
+
+def same_wall(pair, first: Shot, second: Shot, finding: Finding) -> bool:
+    """A room looks much the same in both directions. So when no other built-in thing matches, other details on that very wall must."""
+    way, here, there = (pair, first, second) if finding.seen_in_first else (pair.flipped(), second, first)
+    size = np.array(here.small.shape[1::-1]) / np.array(here.image.shape[1::-1])
+    corners = surface_around(way.a, finding.box.scaled(*size), np.random.default_rng(0))
+    return corners is not None and matching_on_wall(way, here.details, there.details, corners) >= ON_THE_WALL
 
 
 def check(pair, here: Shot, there: Shot, box: Box, seen_in_first: bool) -> Finding | None:

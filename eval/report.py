@@ -35,10 +35,12 @@ def drawn_sizes() -> str:
 
 
 def outcome(d: dict) -> list[list]:
-    names = {"honest": "Honest photos of one room", "edited": "Window painted over in one photo", "different_rooms": "Photos of two different rooms"}
+    names = {"honest": "Honest photos of one room", "other_way": "Honest, but the second photo looks the other way", "edited": "Window painted over in one photo", "different_rooms": "Photos of two different rooms"}
     rows = []
     for kind, name in names.items():
         pairs = [p for p in d["pairs"] if p["kind"] == kind]
+        if not pairs:
+            continue
         caught, wrong, skipped = sum(p["caught"] for p in pairs), sum(p["false_alarms"] > 0 for p in pairs), sum(not p["compared"] for p in pairs)
         rows.append([name, len(pairs), caught if kind == "edited" else "", wrong, len(pairs) - skipped - sum(p["caught"] or p["false_alarms"] > 0 for p in pairs), skipped])
     return rows
