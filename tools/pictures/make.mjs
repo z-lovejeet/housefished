@@ -13,7 +13,8 @@ const page = await (await browser.newContext({ viewport: { width: 1440, height: 
 await page.goto(url);
 await page.waitForSelector('.stage[data-state="ready"]');
 await page.waitForTimeout(6000);
-const room = `data:image/png;base64,${(await page.locator(".stage").screenshot()).toString("base64")}`;
+const stage = await page.locator(".stage").boundingBox(); // only its middle, where the room is
+const room = `data:image/png;base64,${(await page.screenshot({ clip: { x: stage.x + stage.width * 0.2, y: stage.y + 4, width: stage.width * 0.6, height: stage.height - 8 } })).toString("base64")}`;
 
 /** The site as it is, in the README and the submission. */
 const photograph = async (name, target) => { writeFileSync(join(root, "docs", name), await target.screenshot({ type: "jpeg", quality: 85, scale: "css" })); console.log(name); };

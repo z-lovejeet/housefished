@@ -2,7 +2,7 @@
 
 import { CopyQuestion } from "@/components/CopyQuestion";
 import { type Claim, checkClaim, readClaim, type Verdict } from "@/lib/room/claim";
-import { about, best, metres } from "@/lib/room/format";
+import { about, best, largest, metres, smallest } from "@/lib/room/format";
 import { type LensKind, lensKind, looksFurther, millimetresOf } from "@/lib/room/lens";
 import { messageTo } from "@/lib/room/message";
 import type { Listing, Marks, Range } from "@/lib/room/types";
@@ -66,7 +66,7 @@ function MarksFound({ marks: { star, ai, software }, photo, shape: [w, h] }: { m
       )}
       {ai && <p className="warn">The file carries the standard label for a picture {ai === "made" ? "made with AI" : "changed with AI"}.</p>}
       {software && <p>The file was last saved with {software}. Agents also use such programs for harmless touch-ups.</p>}
-      {star || ai ? <p>Ask if the room really looks like this today.</p> : <p>We found no AI star or label. That proves nothing, because most websites remove labels and the star can be switched off.</p>}
+      {star || ai ? <p>Ask if the room really looks like this today.</p> : <p>We found no AI star or label. That proves nothing, because many websites remove labels and the star can be switched off.</p>}
     </>
   );
 }
@@ -81,5 +81,5 @@ function answer(words: string, claim: Claim | null, verdict: Verdict | null, wid
   if (verdict.fits === "cant_tell") return `The listing says ${said}. We can’t check it, because the photo doesn’t show both side walls.`;
   if (verdict.fits === "yes") return `The listing says ${said}. One side fits what we measure across the photo: ${about(best(width!))} (${metres(width!)}).`;
   if (verdict.fits === "depends") return `At ${about(best(width!))} wide, ${said} means the room is ${about(best(verdict.length))} long (${metres(verdict.length)}). Does that look right to you?`;
-  return `This doesn’t fit. The listing says ${said}, but we measure ${about(best(width!))} across the photo, and ${verdict.smaller ? "at most" : "at least"} ${(verdict.smaller ? width!.high : width!.low).toFixed(1)} m. ${verdict.smaller ? "Ask how they measured it." : "It may be a different room."}`;
+  return `This doesn’t fit. The listing says ${said}, but we measure ${about(best(width!))} across the photo, and ${verdict.smaller ? `at most ${largest(width!)}` : `at least ${smallest(width!)}`} m. ${verdict.smaller ? "Ask how they measured it." : "It may be a different room."}`;
 }

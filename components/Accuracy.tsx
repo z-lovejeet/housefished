@@ -52,7 +52,7 @@ function Star() {
     <div className="part single">
       <div>
         <h3>Marks of AI</h3>
-        <p>On {star.photos.toLocaleString("en")} untouched real photos, the star finder raised {star.false_alarms === 0 ? "no false alarms" : `${star.false_alarms} false ${star.false_alarms === 1 ? "alarm" : "alarms"}`}. We pasted a star like Gemini’s into the same photos, shrank them and saved them again like a website does, and it found {star.stars_found.toLocaleString("en")} of {star.stars_pasted.toLocaleString("en")}. It only knows this one mark. Most AI pictures carry no visible mark at all.</p>
+        <p>On {star.photos.toLocaleString("en")} untouched real photos, the star finder raised {star.false_alarms === 0 ? "no false alarms" : `${star.false_alarms} false ${star.false_alarms === 1 ? "alarm" : "alarms"}`}. We pasted a star like Gemini’s into the same photos, shrank them and saved them again like a website does, and it found {star.stars_found.toLocaleString("en")} of {star.stars_pasted.toLocaleString("en")}. It only knows this one mark. Many AI pictures carry no visible mark at all.</p>
       </div>
     </div>
   );

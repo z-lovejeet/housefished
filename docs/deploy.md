@@ -1,7 +1,7 @@
 # Putting the site online for free
 
 **The heavy part stays at home.** The project folder is 18 GB, but nearly all of that is test photos and models that only our own tests use. They aren't in the
-repo. What goes online is a folder of plain files: about 60 MB, plus the accurate model of 201 MB. There is no server, no database and no key. The AI runs in the
+repo. What goes online is a folder of plain files: about 50 MB, plus the accurate model of 201 MB. Somebody who only looks around downloads a few MB. There is no server, no database and no key. The AI runs in the
 visitor's own browser.
 
 | Host | Free? | Fits? | Good to know |

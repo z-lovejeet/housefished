@@ -6,10 +6,11 @@ function pair(low: string, high: string, unit: string): string {
   return low === high ? `${low} ${unit}` : `${low} to ${high} ${unit}`;
 }
 
-/** Rounds outwards, so rounding never makes a range look surer than it is. */
-export function metres({ low, high }: Range): string {
-  return pair((Math.floor(low * 10 + 1e-9) / 10).toFixed(1), (Math.ceil(high * 10 - 1e-9) / 10).toFixed(1), "m");
-}
+/** Rounded outwards, so rounding never makes a range look surer than it is. */
+export const smallest = ({ low }: Range): string => (Math.floor(low * 10 + 1e-9) / 10).toFixed(1);
+export const largest = ({ high }: Range): string => (Math.ceil(high * 10 - 1e-9) / 10).toFixed(1);
+
+export const metres = (range: Range): string => pair(smallest(range), largest(range), "m");
 
 /** The single best guess behind a range. A range reaches as far down as up, counted as a share of the size. */
 export const best = ({ low, high }: Range): number => Math.sqrt(low * high);

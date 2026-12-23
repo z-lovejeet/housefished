@@ -121,7 +121,7 @@ export function RoomTest({ listing: asMeasured, folder, doubt, words, onWords, a
   const gap = (share: number) => (result.leftBest === null ? null : about(result.leftBest * share)), [leftGap, rightGap] = [gap(at), gap(1 - at)];
   const caption = {
     photo: lens.trusted
-      ? `The photo as listed. The room’s corners tell us the lens is about ${Math.round(lens.degrees)}° wide${listing.trueLens ? ` (it’s really ${listing.trueLens}°)` : ""}. Wide lenses make rooms look bigger. That’s normal in listings, not a trick.`
+      ? `The photo as listed. The room itself tells us that the lens is about ${Math.round(lens.degrees)}° wide${listing.trueLens ? ` (it’s really ${listing.trueLens}°)` : ""}. Wide lenses make rooms look bigger. That’s normal in listings, not a trick.`
       : "The photo as listed.",
     eyes: "The same photo from the same spot, through a normal 60° lens. This is closer to what you’d see standing there.",
     bed: `A ${bed.name} at its true size, ${Math.round(bed.width * 100)} × ${Math.round(bed.length * 100)} cm. ${furnished ? "The furniture in the photo is taken out. " : ""}Hatching marks floor the photo doesn’t show. Drag sideways to turn the room.`,

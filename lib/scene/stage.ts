@@ -257,6 +257,7 @@ export class Stage {
     const spare = Math.max(0, right - left - bed.width), x = left + bed.width / 2 + spare * this.bedAt;
     this.bedHolder.position.set(x, 0, far + 0.02);
     this.gaps.clear();
+    if (!this.room.width) return; // without both side walls nobody knows how much room is left
     const z = far + bed.length + GAP_OUT, y = 0.03;
     for (const [a, b] of [[left, x - bed.width / 2], [x + bed.width / 2, right]] as const) {
       if (b - a > 0.06) this.gaps.add(lines([[a, y, z, b, y, z], [a, y, z - 0.07, a, y, z + 0.07], [b, y, z - 0.07, b, y, z + 0.07]], INK, 2));
@@ -269,7 +270,7 @@ export class Stage {
       const p = new THREE.Vector3(x, y, z).project(this.camera);
       return { x: ((p.x + 1) / 2) * size.x, y: ((1 - p.y) / 2) * size.y };
     };
-    const settled = this.view === "bed" && this.gaps.visible, half = bed ? bed.width / 2 : 0, x = this.bedHolder.position.x, z = bed ? far + bed.length + GAP_OUT : 0;
+    const settled = this.view === "bed" && this.gaps.visible && this.room.width !== null, half = bed ? bed.width / 2 : 0, x = this.bedHolder.position.x, z = bed ? far + bed.length + GAP_OUT : 0;
     this.onLabels({
       width: this.view === "bed" && !this.move && this.room.width ? at((left + right) / 2, 0, near + LABEL_OUT) : null,
       left: settled && x - half - left > 0.06 ? at((left + x - half) / 2, 0.03, z) : null,

@@ -162,6 +162,8 @@ async function ownPhoto(browser, how) {
   const { page, problems } = await open(browser, DESKTOP), sent = [], graphics = how === "graphics chip", accurate = 240_000;
   page.on("request", (r) => { if (r.method() !== "GET" || (new URL(r.url()).origin !== new URL(url).origin && !/^(blob|data):/.test(r.url()))) sent.push(`${r.method()} ${r.url().slice(0, 80)}`); });
   await page.getByRole("button", { name: "Check your own photo" }).click();
+  const tab = await page.getByRole("button", { name: "Check your own photo" }).evaluate((e) => [getComputedStyle(e).color, getComputedStyle(e).backgroundColor]);
+  check(`own photo (${how}): the chosen tab stays readable under the pointer`, tab.join() === "rgb(29, 43, 51),rgb(253, 253, 250)", tab.join(" on "));
   await page.locator("input.file").setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("not a photo") });
   check(`own photo (${how}): a file that isn't a photo gets a helpful message`, /isn’t a photo/.test(await page.locator('.own [role="alert"]').textContent()));
   let start = Date.now();
@@ -169,6 +171,7 @@ async function ownPhoto(browser, how) {
   await page.getByRole("button", { name: "Try a picture made by AI" }).click();
   await page.waitForSelector('.stage[data-state="ready"]', { timeout: 120_000 });
   took("the quick look");
+  check(`own photo (${how}): no empty labels in the 3D room`, await page.locator(".label").evaluateAll((all) => all.every((e) => e.style.visibility !== "visible" || e.textContent.length > 3)));
   check(`own photo (${how}): says that this is only a quick look`, /quick look/i.test(await page.locator(".better").textContent()));
   check(`own photo (${how}): the browser really has ${graphics ? "a" : "no"} graphics chip to offer`, (await page.evaluate(async () => Boolean(await navigator.gpu?.requestAdapter().catch(() => null)))) === graphics);
   if (!graphics) {

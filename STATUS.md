@@ -68,5 +68,5 @@ Run one model job at a time: two don't fit in 16 GB and everything crawls.
 
 ## If there's time
 1. Two photos that a visitor brings. A vision API could compare them (`GROQ_API_KEY` in `.env.local`), but only if it raises no false alarms on our 81 real pairs. Untested.
-2. Safari and a real iPhone. So far only Chrome was tested.
+2. A real phone. Tested so far: Chrome, and Safari in the iPhone simulator (iOS 27.2), where both models, the tape measure and the 3D room work.
 3. More test rooms with removed windows. The real edits come from only two rooms.

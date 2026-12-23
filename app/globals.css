@@ -45,11 +45,11 @@ button:disabled { cursor: default; }
   position: relative; top: 2px; min-height: 2.9rem; padding: 0.5rem 1.1rem 0.6rem; font-weight: 600; line-height: 1.2;
   background: var(--board-deep); border: 2px solid var(--ink); border-radius: 0.5rem 0.5rem 0 0;
 }
-.tabs button:hover { background: #c8d5c6; }
+.tabs button:not([aria-pressed="true"]):hover { background: #c8d5c6; }
 .tabs button[aria-pressed="true"] { background: var(--sheet); border-bottom-color: var(--sheet); z-index: 1; }
 /* The visitor's own photo is what the site is for, so its tab stands out. */
 .tabs .yours { margin-left: auto; background: var(--ink); color: var(--sheet); }
-.tabs .yours:hover { background: #31454f; }
+.tabs .yours:not([aria-pressed="true"]):hover { background: #31454f; }
 .tabs .yours[aria-pressed="true"] { color: var(--ink); }
 
 /* A visitor's own photo, before it is measured. */

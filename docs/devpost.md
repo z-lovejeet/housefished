@@ -75,7 +75,7 @@ What isn't good yet:
 - The photo comparison misses many edits, and it couldn't compare half of the honest pairs from real rooms. It's built to stay quiet when it isn't sure, because a wrong alarm could make somebody turn down a good home.
 - The real edits I could test were 10 painted-over doors in 2 rooms. That's a small test.
 - In 3 of 12 cases it compared photos of two different drawn rooms by mistake. No false alarm came of it, but rooms that look alike are its weak spot.
-- It knows one visible AI mark. Most AI pictures carry none, and the site says so every time.
+- It knows one visible AI mark. Many AI pictures carry none, and the site says so.
 
 Every number comes from a script in the repo, and all of them are in `eval/RESULTS.md`, including the ones that got worse.
 

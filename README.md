@@ -76,9 +76,9 @@ npm run test:site                  # the site in real Chrome, desktop and phone
 - Sizes are estimates, not a survey. Ask for the measurements in writing.
 - One photo never shows the wall behind the camera. So you get the distance to the far wall, not the length of the room. It's also our weakest number.
 - Comparing two photos needs models that are too big for a browser. So the site shows that on prepared photos.
-- It finds one visible AI mark, Gemini's star, and the standard labels in the file. Most websites remove those labels, and the star can be switched off. "Nothing found" proves nothing.
+- It finds one visible AI mark, Gemini's star, and the standard labels in the file. Many websites remove those labels, and the star can be switched off. "Nothing found" proves nothing.
 - The photo comparison misses many edits. We only tested removed doors and windows. Rooms that look alike are the hardest to tell apart.
-- We tested the site in Chrome. Phones get the quick look first, and the accurate model when you ask for it.
+- We tested the site in Chrome and in Safari on a simulated iPhone, not on a real phone. Phones get the quick look first, and the accurate model when you ask for it.
 - Wide lenses and staging are normal and legal. HouseFished never says anybody did something wrong.
 
 ## Built with

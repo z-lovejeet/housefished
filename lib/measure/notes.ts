@@ -1,6 +1,6 @@
 /**
  * Reads what a photo file says about itself: the lens, the program that saved it, and whether AI made or changed it. All of it is optional, and
- * most websites remove it, so finding nothing proves nothing.
+ * many websites remove it, so finding nothing proves nothing.
  */
 export interface Notes {
   /** Focal length as a share of the photo's diagonal, from the camera. */
