@@ -1,6 +1,6 @@
 /**
- * Finds the lens and the walls in one depth map. The same rules as engine/rooms.py and engine/walls.py, so a photo measured in a visitor's
- * browser is treated exactly like the photos we tested on. tests/web/walls.test.ts compares the two.
+ * Finds the walls in one depth map. The same rules as engine/walls.py, so a photo measured in a visitor's browser is treated exactly like the
+ * photos we tested on. tests/web/walls.test.ts compares the two.
  * Camera axes: x right, y down, z forward. `raw` follows the rule: metres = focal length in pixels * raw / 300.
  */
 export type Turn = [number, number, number, number, number, number, number, number, number];
@@ -25,9 +25,6 @@ export function widthAtLeast({ left, right, reach }: Walls): number | null {
 
 type Vec = [number, number, number];
 
-/** Below this trust the lens from the corners isn't used, and we take this many degrees instead. */
-export const LENS_TRUST = 0.05, FIXED_LENS = 75;
-
 const SQUARE_ON = 0.85, CLOSE = 0.03, FEWEST = 0.01, EDGE = 0.04, ON_EDGE = 0.15, BEYOND_EDGE = 0.12, BEYOND = 0.35, TALL = 1.2, SPAN = [0.03, 0.97] as const;
 const DOORWAY = 1, BESIDE = 0.3, DOOR = 0.8, LONG = 0.4, BEGINS = 0.05, OTHER_WALL = 0.3;
 
@@ -37,7 +34,7 @@ const scale = (a: Vec, k: number): Vec => [a[0] * k, a[1] * k, a[2] * k];
 const unit = (a: Vec): Vec => scale(a, 1 / Math.sqrt(dot(a, a)));
 
 /** Surface directions, not yet of length 1, for a lens with a focal length of 1. Another lens only stretches x and y by its focal length. */
-function directions(raw: ArrayLike<number>, w: number, h: number, step: number): Float64Array {
+export function directions(raw: ArrayLike<number>, w: number, h: number, step: number): Float64Array {
   const rows = Math.ceil((h - 2) / step), columns = Math.ceil((w - 2) / step), out = new Float64Array(rows * columns * 3);
   const cx = w / 2, cy = h / 2;
   let k = 0;
@@ -52,7 +49,7 @@ function directions(raw: ArrayLike<number>, w: number, h: number, step: number):
   return out;
 }
 
-function withLens(base: Float64Array, focal: number): Float64Array {
+export function withLens(base: Float64Array, focal: number): Float64Array {
   const n = new Float64Array(base.length);
   for (let i = 0; i < n.length; i += 3) {
     const x = base[i]! * focal, y = base[i + 1]! * focal, z = base[i + 2]!, length = Math.sqrt(x * x + y * y + z * z) + 1e-300;
@@ -64,7 +61,7 @@ function withLens(base: Float64Array, focal: number): Float64Array {
 }
 
 /** Which way is down, from floor and ceiling. Assumes the camera is held within about 30 degrees of level. */
-function downwards(n: Float64Array): Vec {
+export function downwards(n: Float64Array): Vec {
   let d: Vec = [0, 1, 0];
   for (const limit of [0.85, 0.93, 0.97]) {
     let count = 0;
@@ -84,32 +81,19 @@ function downwards(n: Float64Array): Vec {
   return d;
 }
 
-/** Room axes with walls along x and z, and how square the walls look, 0 to 1. */
-function roomAxes(n: Float64Array, d: Vec): { rows: [Vec, Vec, Vec]; square: number } {
+/** Room axes, with walls along x and z. */
+export function roomAxes(n: Float64Array, d: Vec): { rows: [Vec, Vec, Vec] } {
   const x = unit([1 - d[0] * d[0], -d[0] * d[1], -d[0] * d[2]]), z = cross(x, d);
-  let re = 0, im = 0, count = 0;
+  let re = 0, im = 0;
   for (let i = 0; i < n.length; i += 3) {
     const v: Vec = [n[i]!, n[i + 1]!, n[i + 2]!];
     if (Math.abs(dot(v, d)) >= 0.25) continue;
     const s = dot(v, x), c = dot(v, z), m = s * s + c * c, c2 = (c * c - s * s) / m, s2 = (2 * s * c) / m; // twice the angle, then twice again
     re += c2 * c2 - s2 * s2;
     im += 2 * c2 * s2;
-    count++;
   }
-  if (count) [re, im] = [re / count, im / count];
   const t = Math.atan2(im, re) / 4, [cos, sin] = [Math.cos(t), Math.sin(t)];
-  return { rows: [[cos * x[0] - sin * z[0], cos * x[1] - sin * z[1], cos * x[2] - sin * z[2]], d, [sin * x[0] + cos * z[0], sin * x[1] + cos * z[1], sin * x[2] + cos * z[2]]], square: Math.hypot(re, im) };
-}
-
-/** The right lens is the one that makes the room's corners square. Low trust means the photo looks straight at a wall, so its corners say little. */
-export function findLens(raw: ArrayLike<number>, w: number, h: number): { focal: number; trust: number } {
-  const base = directions(raw, w, h, 2), tried: { focal: number; square: number }[] = [];
-  for (let degrees = 50; degrees < 111; degrees += 2.5) {
-    const focal = w / 2 / Math.tan((degrees * Math.PI) / 360), n = withLens(base, focal);
-    tried.push({ focal, square: roomAxes(n, downwards(n)).square });
-  }
-  const best = tried.reduce((a, b) => (b.square > a.square ? b : a));
-  return { focal: best.focal, trust: best.square - quantile(tried.map((t) => t.square), 0.5) };
+  return { rows: [[cos * x[0] - sin * z[0], cos * x[1] - sin * z[1], cos * x[2] - sin * z[2]], d, [sin * x[0] + cos * z[0], sin * x[1] + cos * z[1], sin * x[2] + cos * z[2]]] };
 }
 
 /** Which walls does the photo really show? See engine/walls.py for the reasons behind each test. */

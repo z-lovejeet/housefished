@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
+PRACTICE = ("activity", "classroom", "coffee_room", "computer", "honka")      # the same as in eval/real_pairs.py
 
 
 def load(name: str) -> dict:
@@ -19,7 +20,7 @@ def table(head: list[str], rows: list[list]) -> str:
 
 # Room sizes
 
-SIZES = {"side": "Distance to one side wall", "height": "Ceiling height", "width": "Wall to wall"}
+SIZES = {"side": "Distance to one side wall", "height": "Ceiling height", "far": "Camera to far wall", "width": "Wall to wall"}
 CAMERAS = {"iphone": "iPhone photos", "kinect": "wide Kinect photos", "dslr": "SLR photos"}
 
 
@@ -45,16 +46,44 @@ SIZE_HEAD = ["What", "Real rooms", "Photos it could measure", "Typical error (me
 
 def lens_rows(test: dict) -> list[list]:
     rows = []
-    for name, trusted in (("The corners gave the lens away", True), ("The lens had to be guessed", False)):
+    for name, trusted in (("The room gave the lens away", True), ("The lens had to be guessed", False)):
         rooms = np.abs(list(by_room([p for p in test["photos"] if p["trusted"] == trusted]).values()))
         rows.append([name, len(rooms), f"{np.median(rooms):.1f}%", f"{rooms.max():.1f}%"])
     return rows
 
 
+def lens_errors(sizes: dict) -> tuple[int, np.ndarray]:
+    """How many different photos were tested, and how far off the lens was (in percent) where the room gave it away."""
+    photos = {(p["camera"], p["room"], p["photo"]): p for what in SIZES if what in sizes for p in sizes[what]["photos"]}.values()
+    return len(photos), np.array([abs(100 * (p["lens_mm"] / p["true_lens_mm"] - 1)) for p in photos if p["trusted"]])
+
+
+def tape_rows(tape: dict) -> list[list]:
+    names = {"file": "The photo file says which lens it was", "corners": "The room gave the lens away", "guess": "The lens had to be guessed"}
+    return [[names[k], t["rooms"], t["tapes"], f"{t['median_error_pct']}%", f"{100 * (np.exp(t['reach']) - 1):.0f}%" if t["reach"] else "too few rooms", f"{t['truth_inside_range']} of {t['tapes']}" if t["reach"] else ""] for k, t in tape.items()]
+
+
+def model_rows() -> list[list]:
+    """The same test for every model, and for the first version of our own rules. Only rooms that never helped to set the rules."""
+    first = {what: {"photos": [p for p in test["photos"] if p["room"] not in PRACTICE]} for what, test in load("real_sizes_first_version").items() if what in ("side", "height")}
+    rows = []
+    for name, sizes in (("Accurate model in the browser, 201 MB (now)", load("real_sizes_browser")), ("The same model before we squeezed it, 1.3 GB", load("real_sizes_full")), ("The same, with the first version of our rules", first),
+                        ("Small model for the quick look, 27 MB (now)", load("real_sizes_small")), ("The same, with the first version of our rules", {k: v for k, v in load("real_sizes_small_first_version").items() if k in ("side", "height")})):
+        cells = []
+        for what in ("side", "height", "far"):
+            if what in sizes:
+                photos, rooms = sizes[what]["photos"], np.abs(list(by_room(sizes[what]["photos"]).values()))
+                cells.append(f"{np.median(rooms):.1f}%, worst {rooms.max():.1f}% ({len(rooms)} rooms, {sum(p['error_pct'] is not None for p in photos)} of {len(photos)} photos)")
+            else:
+                cells.append("not tested")
+        rows.append([name, *cells])
+    return rows
+
+
 def ceiling_known(test: dict) -> str:
     known, without = test["with_ceiling_known"], test["same_photos_without"]
-    return (f"\nAn idea that didn't work: we hoped that typing in a known ceiling height would make the other sizes much surer. In the {known['measured']} photos where we could try it, the typical "
-            f"error of the side wall went from {without['median_error_pct']}% to {known['median_error_pct']}% and the worst from {without['worst_error_pct']}% to {known['worst_error_pct']}%. So the site doesn't offer it.\n")
+    return (f"\nWhat if somebody knows the true ceiling height? In the {known['measured']} photos where we could try it, the typical error of the side wall went from {without['median_error_pct']}% to "
+            f"{known['median_error_pct']}% and the worst from {without['worst_error_pct']}% to {known['worst_error_pct']}%. That's too few photos to make ranges from.\n")
 
 
 # Photos that don't agree
@@ -83,16 +112,19 @@ def history(version: str, rooms: str, d: dict) -> list:
 
 def headline() -> str:
     """The short table that README.md and docs/devpost.md show."""
-    sizes, real, drawn = load("real_sizes"), load("real_pairs"), load("agree")
+    sizes, real, drawn, star = load("real_sizes_browser"), load("real_pairs"), load("agree"), load("marks")
     rows = []
     for what, name in (("side", "Distance to a side wall"), ("height", "Ceiling height")):
         rooms, held = np.abs(list(by_room(sizes[what]["photos"]).values())), sizes[what]["range"]
         rows.append([f"{name}, {len(rooms)} real rooms", f"typically {np.median(rooms):.1f}% off, worst {rooms.max():.1f}%. The range held the truth in {held['truth_inside_range']} of {held['photos']} photos"])
+    tape = sizes["tape"]["corners"]
+    rows.append([f"Tape measure between two spots, {tape['rooms']} real rooms", f"typically {tape['median_error_pct']}% off. The range held the truth for {tape['truth_inside_range']} of {tape['tapes']} random distances"])
     count = lambda d, test: sum(test(p) for p in d["pairs"])
     untouched, edited = (lambda p: p["kind"] != "edited"), (lambda p: p["kind"] == "edited")
     alarm = lambda p: untouched(p) and p["false_alarms"] > 0
     rows.append(["False alarms on untouched pairs of photos", f"{count(real, alarm)} of {count(real, untouched)} in real rooms, {count(drawn, alarm)} of {count(drawn, untouched)} in drawn rooms"])
     rows.append(["Painted-over doors and windows caught", f"{count(real, lambda p: p['caught'])} of {count(real, edited)} in real rooms, {count(drawn, lambda p: p['caught'])} of {count(drawn, edited)} in drawn rooms"])
+    rows.append(["Gemini's star in the corner", f"{star['false_alarms']} false alarms on {star['photos']} real photos. Found {star['stars_found']} of {star['stars_pasted']} stars that we pasted in"])
     return table(["What was tested", "Result"], rows)
 
 
@@ -102,7 +134,8 @@ def fill_in(path: Path) -> None:
 
 
 def main() -> None:
-    sizes, small, drawn = load("real_sizes"), load("real_sizes_small"), load("drawn")
+    sizes, drawn, star = load("real_sizes_browser"), load("drawn"), load("marks")
+    photos, lens = lens_errors(sizes)
     real, final, practice = load("real_pairs"), load("agree"), load("real_pairs_practice")
     drawn_rows = []
     for kind, name in (("facing", "Facing a wall"), ("corner", "From a corner")):
@@ -123,6 +156,8 @@ committed before we looked at our own results, and the few later changes are mar
 
 ## Room sizes in real rooms
 
+This is the accurate model exactly as it runs in a visitor's browser, on real photos whose true sizes are known. None of these rooms helped to set our rules.
+
 {table(SIZE_HEAD, [size_row(name, sizes[what]) for what, name in SIZES.items()])}
 
 A room's error is the middle one of its photos. A photo counts as "can't tell" when we don't find the wall, and that is not counted as an error.
@@ -133,25 +168,39 @@ The go or stop rule from the start of the project asked for a typical error unde
 The range is always tested on rooms it hasn't seen: each room's range is made only from the mistakes in the other rooms. Like on the site, it is made from rooms whose
 lens was found the same way.
 
-### Finding the lens helps
+### The tape measure
 
-Listing photos don't say what lens was used. The right lens is the one that makes the room's corners square.
+{sizes["tape"]["file"]["photos"]} photos, 20 random pairs of points in each, 0.5 to 4 m apart, not on the rim of something. The range is made from the other rooms only.
+
+{table(["How we know the lens", "Real rooms", "Distances", "Typical error", "The range adds and takes away", "Distances inside the range"], tape_rows(sizes["tape"]))}
+
+### Finding the lens
+
+Listing photos don't say what lens was used. The right lens is the one that makes floor, walls and ceiling square to each other. In {len(lens)} of {photos} photos the room gave its
+lens away, and there it was typically {np.median(lens):.1f}% off, in the worst tenth {np.quantile(lens, 0.9):.0f}% or more. In the others we say that we can't tell.
 
 {table(["Distance to one side wall", "Real rooms", "Typical error", "Worst room"], lens_rows(sizes["side"]))}
 
+### Models and versions
+
+A photo taken from a doorway showed us on 23 December that the first version of our rules lost the side walls there and often read the lens badly. The second version was developed on five
+of MuSHRoom's ten rooms, on simulated rooms and on Poly Haven's 360 degree photos. Those five rooms are left out here, for every row. The rules were locked before the other rooms were scored.
+The rules decide which photos truly show a wall, so the two versions were scored on slightly different photos.
+
+{table(["", "Side wall", "Ceiling", "Far wall"], model_rows())}
+{ceiling_known(sizes["side"])}
 ### Every real room
 
-{table(["Room", "Side wall", "Ceiling", "Wall to wall"], rooms)}
+{table(["Room", *SIZES.values()], rooms)}
 
 Make it again: `python tools/get_data.py && python -m eval.real_sizes`
 
-## The small model that runs in a visitor's browser
+## Marks of AI
 
-A visitor's own photo is measured on their own device by a much smaller model. Its scale was set on other photos, and those rooms are left out here.
+Google's Gemini app puts a four-point star in the corner of pictures its AI made or changed, unless it is switched off. On {star["photos"]} untouched real photos our finder raised {star["false_alarms"]} false
+alarms. We pasted such a star into the same photos, shrank them and saved them again like a website does, and it found {star["stars_found"]} of {star["stars_pasted"]}. We could check it on only one real picture from Gemini.
 
-{table(SIZE_HEAD, [size_row(name, small[what]) for what, name in SIZES.items()])}
-{ceiling_known(small["side"])}
-Make it again: `python -m eval.small_scale && python -m eval.real_sizes small`
+Make it again: `python -m eval.marks`
 
 ## Photos that don't agree, real rooms
 
@@ -194,6 +243,7 @@ Make it again: `node tools/draw/draw_rooms.mjs 101 112 && python -m eval.drawn`
 ## What these tests can't tell you
 
 - How it does on real listings. The real rooms are mostly offices, meeting rooms and a holiday flat, photographed by researchers.
+- Photos from a doorway. We know the true size of none, so that rule was only tested in simulated rooms (tests/test_walls.py).
 - Whole widths. We could check almost none of them directly, only one side at a time.
 - How it does on other edits. Only removed windows and doors were tested, not moved walls, bigger rooms or new furniture.
 - "Nothing found" doesn't mean the photos are unedited.

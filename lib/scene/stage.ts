@@ -45,6 +45,7 @@ export class Stage {
   /** Ink edges that belong to one side wall. Hidden with their wall when it is seen from behind. */
   private readonly sides = { left: new THREE.Group(), right: new THREE.Group() };
   private readonly gaps = new THREE.Group();
+  private readonly surface: THREE.BufferGeometry;
   private readonly bedHolder = new THREE.Group();
   private bed: Bed | null = null;
   private bedAt = 0.5;
@@ -77,6 +78,7 @@ export class Stage {
     geometry.setAttribute("position", new THREE.BufferAttribute(shell.positions, 3));
     geometry.setAttribute("uv", new THREE.BufferAttribute(shell.uvs, 2));
     geometry.setIndex(new THREE.BufferAttribute(shell.indices, 1));
+    this.surface = geometry;
     // One-sided on purpose: a wall seen from behind disappears, so you can look into the room from outside.
     this.scene.add(new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ map: texture, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })));
 
@@ -157,6 +159,8 @@ export class Stage {
       busy ||= landed < 1;
     }
     this.gaps.visible = showBed && landed === 1;
+    // The room is emptied just before your bed lands in it.
+    this.surface.setDrawRange(0, showBed ? this.shell.furnitureFrom : Infinity);
     this.drawing.visible = this.view === "bed";
     this.sides.left.visible = this.camera.position.x > this.box.left;
     this.sides.right.visible = this.camera.position.x < this.box.right;

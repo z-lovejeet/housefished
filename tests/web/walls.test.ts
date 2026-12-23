@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { findLens, seenWalls, widthAtLeast } from "../../lib/measure/walls.ts";
+import { readLens } from "../../lib/measure/lens.ts";
+import { seenWalls, widthAtLeast } from "../../lib/measure/walls.ts";
 
 interface Case { rows: number; columns: number; raw: string; answers: { focal: number; trust: number; turn: number[]; at_least: number | null } & Record<"left" | "right" | "ceiling" | "floor" | "far", number | null> }
 const cases = JSON.parse(readFileSync(new URL("./fixtures/walls.json", import.meta.url), "utf8")) as Case[];
@@ -11,7 +12,7 @@ test("the browser finds the same lens and walls as the Python code", () => {
   let walls = 0;
   for (const [i, { rows, columns, raw, answers }] of cases.entries()) {
     const bytes = Buffer.from(raw, "base64"), depth = Float32Array.from({ length: rows * columns }, (_, k) => bytes.readFloatLE(k * 4));
-    const lens = findLens(depth, columns, rows), found = seenWalls(depth, lens.focal, columns, rows);
+    const lens = readLens(depth, columns, rows), found = seenWalls(depth, lens.focal, columns, rows);
     near(lens.focal, answers.focal, `room ${i} lens`);
     near(lens.trust, answers.trust, `room ${i} trust`);
     found.turn.forEach((x, k) => near(x, answers.turn[k]!, `room ${i} turn ${k}`));

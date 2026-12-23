@@ -1,20 +1,31 @@
 import type { Walls } from "./walls.ts";
 
+/** `quick` is small and downloads in seconds. `careful` is the accurate one, a much bigger download. */
+export type Model = "quick" | "careful";
+
+/** How we know the photo's lens: from the photo file, from the room's corners, or not at all, and then it's a fixed guess. */
+export type LensFrom = "file" | "corners" | "guess";
+
 /** What the page and the measuring worker say to each other. */
 export interface ToWorker {
   id: number;
+  model: Model;
   photo: ImageBitmap;
+  /** Focal length as a share of the photo's diagonal, if the photo file says so. */
+  lens: number | null;
 }
 
 export interface Measured {
+  model: Model;
   /** Metres = focal length in pixels * raw / 300. */
   raw: Float32Array;
+  /** 1 where the photo shows sky. Only the careful model knows. */
+  sky: Uint8Array | null;
   width: number;
   height: number;
-  /** The lens that makes the room's corners square in this model's eyes. It isn't the photo's real lens: the small model always sees about 60 degrees. */
+  /** In pixels. For the quick model this is the lens it always has in mind, not the photo's real one. */
   focal: number;
-  /** False if the photo looks straight at a wall, so its corners say little and the lens is a fixed guess. */
-  squareCorners: boolean;
+  lensFrom: LensFrom;
   walls: Walls;
 }
 

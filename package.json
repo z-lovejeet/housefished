@@ -10,6 +10,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "build:files": "PLAIN_FILES=1 next build",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --test 'tests/web/*.test.ts'",
     "sample": "node tools/draw/draw_sample.mjs && .venv/bin/python -m engine.build_sample",

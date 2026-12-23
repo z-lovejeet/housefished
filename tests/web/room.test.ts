@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { BEDS, testBed } from "../../lib/room/bed.ts";
-import { centimetres, feet, metres } from "../../lib/room/format.ts";
+import { about, best, centimetres, metres } from "../../lib/room/format.ts";
 import { NO_READING, buildShell } from "../../lib/room/shell.ts";
 import type { RoomView } from "../../lib/room/types.ts";
 
@@ -18,7 +18,7 @@ test("bed test: every outcome", () => {
   assert.equal(testBed(double, { low: 1.6, high: 1.8 }).fit, "tight");
   assert.equal(testBed(double, { low: 1.3, high: 1.5 }).fit, "maybe_not");
   assert.equal(testBed(double, { low: 1.1, high: 1.3 }).fit, "does_not_fit");
-  assert.deepEqual(testBed(double, null), { fit: "cant_tell", left: null, eachSide: null });
+  assert.deepEqual(testBed(double, null), { fit: "cant_tell", left: null, eachSide: null, leftBest: null });
 });
 
 test("the gap on each side is half the floor left over, and never negative", () => {
@@ -31,7 +31,12 @@ test("ranges are rounded outwards", () => {
   assert.equal(metres({ low: 2.29, high: 2.51 }), "2.2 to 2.6 m");
   assert.equal(metres({ low: 2.3, high: 2.5 }), "2.3 to 2.5 m");
   assert.equal(centimetres({ low: 0.43, high: 0.56 }), "40 to 60 cm");
-  assert.equal(feet({ low: 1, high: 1 }), "3.2 to 3.3 ft");
+});
+
+test("the best guess sits inside its range, and never looks finer than we can know", () => {
+  assert.ok(Math.abs(best({ low: 2 / 1.25, high: 2 * 1.25 }) - 2) < 1e-9);
+  assert.deepEqual([2.28, 0.47, 0.96, 0.01].map(about), ["about 2.3 m", "about 45 cm", "about 1.0 m", "about 0 cm"]);
+  assert.ok(Math.abs(testBed(double, { low: 1.6, high: 2.5 }).leftBest! - 0.65) < 1e-9);
 });
 
 /** A camera looking straight at a wall 2 m away, floor 2 m below: every pixel should land where it really is. */
@@ -53,6 +58,24 @@ test("ripples are flattened and steps are cut", () => {
   assert.ok(Math.abs(buildShell(VIEW, ripple).positions[5 * 3 + 2]! + 2) < 1e-6);
   const step = new Uint16Array(16).map((_, i) => (i % 4 < 2 ? 2000 : 1500));
   assert.equal(buildShell(VIEW, step).indices.length, 6 * 6);
+});
+
+test("the door frame you look through and loose scraps are left out, furniture stays", () => {
+  const view = { ...VIEW, depthSize: [40, 40] as [number, number], focal: 20 }, whole = 39 * 39 * 6, cut = (depth: number, inside: (x: number, y: number) => boolean) =>
+    buildShell(view, Uint16Array.from({ length: 1600 }, (_, i) => (inside(i % 40, Math.floor(i / 40)) ? depth : 2000))).indices;
+  assert.equal(cut(2000, () => false).length, whole);
+  const frame = cut(500, (x) => x < 6), chair = cut(1500, (x, y) => x > 10 && x < 20 && y > 10 && y < 20), scrap = cut(1500, (x, y) => x === 10 && (y === 10 || y === 11));
+  assert.ok(!frame.some((i) => i % 40 < 6), "the frame is gone");
+  assert.ok(chair.some((i) => i === 15 * 40 + 15), "the chair stays");
+  assert.ok(!scrap.some((i) => i === 10 * 40 + 10), "the scrap is gone");
+});
+
+test("furniture is kept apart from the room, so it can be taken out", () => {
+  const view = { ...VIEW, depthSize: [40, 40] as [number, number], focal: 20 }, of = (depth: number) => buildShell(view, Uint16Array.from({ length: 1600 }, (_, i) => (i % 40 > 10 && i % 40 < 20 && i > 400 && i < 800 ? depth : 2000)));
+  assert.equal(of(2000).furnitureFrom, of(2000).indices.length);
+  const { indices, furnitureFrom } = of(1500), chair = 15 * 40 + 15;
+  assert.ok(!indices.subarray(0, furnitureFrom).includes(chair) && indices.subarray(furnitureFrom).includes(chair));
+  assert.equal(of(1930).furnitureFrom, of(1930).indices.length, "a picture on the wall belongs to the wall");
 });
 
 test("the view through a window is pulled back to the wall, along the camera's line of sight", () => {

@@ -16,8 +16,8 @@ export function makeBed(bed: Bed): THREE.Group {
   add(block(w, 0.2, l, SHEET, 0.06), 0, 0.42, l / 2);
   add(block(w + 0.03, 0.11, l * 0.68, TRACE, 0.05), 0, 0.485, l * 0.66 + 0.01);
   add(block(w, 1.0, 0.05, SHEET, 0.02), 0, 0.5, 0.025);
-  const pillow = Math.min(0.66, w / 2 - 0.05);
-  for (const side of [-1, 1]) add(block(pillow, 0.13, 0.4, SHEET, 0.06), side * w / 4, 0.57, 0.28);
+  const single = w < 1.1, pillow = Math.min(0.66, single ? w - 0.16 : w / 2 - 0.05);
+  for (const side of single ? [0] : [-1, 1]) add(block(pillow, 0.13, 0.4, SHEET, 0.06), side * w / 4, 0.57, 0.28);
 
   const ink = new THREE.LineBasicMaterial({ color: INK });
   for (const [bw, bh, bd, y, z] of [[w, 0.24, l, 0.2, l / 2], [w, 1.0, 0.05, 0.5, 0.025]] as const) {

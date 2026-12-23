@@ -1,0 +1,17 @@
+# For Render (https://render.com). The site is plain files, so it's a free static site that never falls asleep.
+services:
+  - type: web
+    name: housefished
+    runtime: static
+    buildCommand: npm ci && npm run build:files
+    staticPublishPath: out
+    headers:
+      - path: /*
+        name: Cross-Origin-Opener-Policy
+        value: same-origin
+      - path: /*
+        name: Cross-Origin-Embedder-Policy
+        value: require-corp
+      - path: /models/large-depth/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable

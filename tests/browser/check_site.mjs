@@ -30,6 +30,8 @@ async function open(browser, options, state = "ready") {
 const label = (page, name) => page.locator(".label").nth(["width", "left", "right"].indexOf(name))
   .evaluate((e) => ({ text: e.textContent, on: e.style.visibility === "visible", x: e.getBoundingClientRect().x }));
 const bedLanded = (page) => page.waitForFunction(() => [...document.querySelectorAll(".label")].slice(1).some((e) => e.style.visibility === "visible"), null, { timeout: 15_000 });
+/** The mouse can only reach what's inside the window, and using the controls may have scrolled the page. */
+const showStage = (page) => page.locator(".stage").evaluate((e) => e.scrollIntoView({ block: "start", behavior: "instant" }));
 const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
 async function room(browser) {
@@ -46,27 +48,61 @@ async function room(browser) {
 
   const verdict = page.locator(".verdict"), before = await verdict.textContent();
   await page.getByRole("button", { name: /US queen/ }).click();
-  check("a bigger bed changes the answer", (await verdict.textContent()) !== before && /cm on each side/.test(await verdict.textContent()));
+  check("a bigger bed changes the answer", (await verdict.textContent()) !== before && /about \d+ cm on each side/.test(await verdict.textContent()));
 
+  await showStage(page);
   const box = await page.locator(".stage canvas").boundingBox(), start = await label(page, "width"), [x, y] = [box.x + box.width / 2, box.y + 200];
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(x + 160, y, { steps: 8 });
   await page.mouse.up();
-  await page.waitForTimeout(700);
-  check("dragging turns the room", Math.abs((await label(page, "width")).x - start.x) > 15);
+  let moved = 0;
+  for (let tries = 0; tries < 20 && moved <= 15; tries++) {
+    await page.waitForTimeout(250);
+    moved = Math.abs((await label(page, "width")).x - start.x);
+  }
+  check("dragging turns the room", moved > 15, `${moved} px`);
 
-  await page.getByRole("button", { name: "What your eyes would see" }).click();
+  await page.getByRole("button", { name: "What you’d see" }).click();
   await page.waitForTimeout(1900);
   await picture(page, "desktop-eyes");
-  const chosen = page.getByRole("button", { name: "Listing photo" });
+  const chosen = page.getByRole("button", { name: "The photo" });
   await chosen.click();
   await page.waitForTimeout(2200);
   const [text, back] = await chosen.evaluate((e) => [getComputedStyle(e).color, getComputedStyle(e).backgroundColor]);
   check("the chosen button stays readable under the pointer", text === "rgb(253, 253, 250)" && back === "rgb(29, 43, 51)", `${text} on ${back}`);
   check("the plain photo shows no measurements", !(await label(page, "width")).on && !(await label(page, "right")).on);
+  await tapeMeasure(page);
+  await listingSize(page);
   check("desktop: nothing sticks out sideways", (await sideways(page)) <= 0);
   check("desktop: no errors", !problems.length, problems.join(" | "));
+}
+
+/** The tape: both ends can be dragged, tapped and moved with the keyboard, and the distance follows. */
+async function tapeMeasure(page) {
+  await page.getByRole("button", { name: "Tape measure" }).click();
+  await showStage(page);
+  const read = () => page.locator(".tape output").textContent(), first = await read(), end = page.getByRole("button", { name: "First end of the tape" }), box = await end.boundingBox();
+  check("the tape starts with a length", /^about (\d\.\d m|\d+ cm)$/.test(first), first);
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 180, box.y - 40, { steps: 5 });
+  const magnified = await page.locator(".magnifier").isVisible();
+  await page.mouse.up();
+  const dragged = await read();
+  check("dragging an end changes the length, with a magnifier while you drag", dragged !== first && magnified && !(await page.locator(".magnifier").count()), `${first} then ${dragged}`);
+  await end.focus();
+  for (let i = 0; i < 6; i++) await page.keyboard.press("Shift+ArrowLeft");
+  check("the keyboard moves an end too", (await read()) !== dragged && /Nine times out of ten/.test(await page.locator(".caption").textContent()));
+  await picture(page, "desktop-tape");
+}
+
+/** What the listing says, against what the photo shows, and the message that follows from it. */
+async function listingSize(page) {
+  const say = async (words) => { await page.locator("#claim").fill(words); return page.locator(".checks [role=status]").first().textContent(); };
+  check("a listing that promises too much is called out", /doesn’t fit/.test(await say("6.5m x 7.0m")) && /The listing says 6\.5 × 7\.0 m, but/.test(await page.locator(".checks blockquote").textContent()));
+  check("a size that fits is accepted, in feet too", /One side fits/.test(await say("9'6\" x 12'0\"")));
+  check("words without a size get a hint", /can’t find a size/.test(await say("lovely sunny room")));
 }
 
 async function photoCheck(browser) {
@@ -80,42 +116,59 @@ async function photoCheck(browser) {
   check("the spot is shown straight on from both photos", (await page.locator(".straight img").evaluateAll((all) => all.filter((i) => i.naturalWidth > 100).length)) === 2);
   check("the photographers are credited", (await page.locator('a[href*="polyhaven.com"]').count()) > 0 && (await page.locator('a[href*="MuSHRoom"]').count()) > 0);
   check("the photo that can't be compared is shown, with the reason", /couldn’t compare photo 3/.test(await section.textContent()) && await page.locator(".skipped img").isVisible());
-  await page.getByRole("button", { name: "Copy question" }).click();
-  check("the question is copied", (await page.evaluate(() => navigator.clipboard.readText())) === (await page.locator("blockquote").textContent()));
+  await section.getByRole("button", { name: "Copy" }).click();
+  check("the question is copied", (await page.evaluate(() => navigator.clipboard.readText())) === (await section.locator("blockquote").textContent()));
   check("nobody is accused", !/\b(fake|fraud|lied|lying|scam)\b/i.test(await page.locator("body").innerText()));
 
   // The numbers on the page must be the ones the tests saved. An old copy once slipped through on the preview server.
-  const words = (await page.locator("#accuracy").innerText()).replace(/\s+/g, " "), real = saved("real_pairs"), drawn = saved("agree"), sizes = saved("real_sizes"), small = saved("real_sizes_small");
+  const words = (await page.locator("#accuracy").innerText()).replace(/\s+/g, " "), real = saved("real_pairs"), drawn = saved("agree"), sizes = saved("real_sizes_browser"), small = saved("real_sizes_small"), star = saved("marks"), tape = sizes.tape.corners;
   const pairs = [...real.pairs, ...drawn.pairs], untouched = pairs.filter((p) => p.kind !== "edited"), alarms = untouched.filter((p) => p.false_alarms > 0).length;
   const caught = (d) => `${d.pairs.filter((p) => p.kind === "edited" && p.caught).length} of ${d.pairs.filter((p) => p.kind === "edited").length}`;
   const expected = [`tested ${real.pairs.length} pairs of photos from ${real.rooms.length} real rooms and ${drawn.pairs.length} pairs from 12 drawn rooms`, alarms ? `${alarms} false alarm` : "no false alarms", `on ${untouched.length} untouched pairs`,
     `caught ${caught(real)} doors`, `${caught(drawn)} windows`, `half of the ${Object.keys(sizes.side.room_errors_pct).length} rooms`, `within ${sizes.side.gate.median_error_pct}% of the truth. The worst was ${sizes.side.gate.worst_error_pct}% off`,
-    `within ${sizes.height.gate.median_error_pct}%, the worst ${sizes.height.gate.worst_error_pct}% off`, `in ${sizes.side.range.truth_inside_range} of ${sizes.side.range.photos} photos`, `within ${small.side.gate.median_error_pct}% and the worst was ${small.side.gate.worst_error_pct}% off`];
+    `within ${sizes.height.gate.median_error_pct}%, the worst ${sizes.height.gate.worst_error_pct}% off`, `in ${sizes.side.range.truth_inside_range} of ${sizes.side.range.photos} photos`, `typically ${small.side.gate.median_error_pct}% off, and ${small.side.gate.worst_error_pct}% in the worst room`,
+    `${sizes.far.gate.median_error_pct}% for half of ${Object.keys(sizes.far.room_errors_pct).length} rooms, and ${sizes.far.gate.worst_error_pct}% off in the worst`, `typically ${tape.median_error_pct}% off over ${tape.tapes.toLocaleString("en")} random distances in ${tape.rooms} real rooms`,
+    `it found ${star.stars_found.toLocaleString("en")} of ${star.stars_pasted.toLocaleString("en")}`];
   check("the numbers match the saved test results", expected.every((e) => words.includes(e)), `missing: ${expected.filter((e) => !words.includes(e)).join(", ")}`);
   await picture(page.locator("#accuracy"), "desktop-accuracy");
   check("photo check: no errors", !problems.length, problems.join(" | "));
 }
 
-/** A visitor's own photo. The model runs in the page, and the photo must never be sent anywhere. */
+/** A visitor's own photo. The models run in the page, and the photo must never be sent anywhere. A quick look comes first, then the accurate model. */
 async function ownPhoto(browser, how) {
-  const { page, problems } = await open(browser, DESKTOP), sent = [];
+  const { page, problems } = await open(browser, DESKTOP), sent = [], graphics = how === "graphics chip", accurate = 240_000;
   page.on("request", (r) => { if (r.method() !== "GET" || (new URL(r.url()).origin !== new URL(url).origin && !/^(blob|data):/.test(r.url()))) sent.push(`${r.method()} ${r.url().slice(0, 80)}`); });
-  await page.getByRole("button", { name: "Your own photo" }).click();
+  await page.getByRole("button", { name: "Check your own photo" }).click();
   await page.locator("input.file").setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("not a photo") });
   check(`own photo (${how}): a file that isn't a photo gets a helpful message`, /isn’t a photo/.test(await page.locator('.own [role="alert"]').textContent()));
-  const start = Date.now();
-  await page.getByRole("button", { name: "Try it on a hotel room" }).click();
+  let start = Date.now();
+  const took = (what) => console.log(`     own photo (${how}): ${((Date.now() - start) / 1000).toFixed(1)} s from click to ${what}`);
+  await page.getByRole("button", { name: "Try a picture made by AI" }).click();
   await page.waitForSelector('.stage[data-state="ready"]', { timeout: 120_000 });
-  console.log(`     own photo (${how}): ${((Date.now() - start) / 1000).toFixed(1)} s from click to 3D room, model included`);
-  check(`own photo (${how}): the hotel room gets a size range`, /^\d\.\d to \d\.\d m/.test(await page.locator(".size").textContent()), await page.locator(".block").innerText());
+  took("the quick look");
+  check(`own photo (${how}): says that this is only a quick look`, /quick look/i.test(await page.locator(".better").textContent()));
+  check(`own photo (${how}): the browser really has ${graphics ? "a" : "no"} graphics chip to offer`, (await page.evaluate(async () => Boolean(await navigator.gpu?.requestAdapter().catch(() => null)))) === graphics);
+  if (!graphics) {
+    check("without a graphics chip the big download waits for a click", await page.locator(".better button").isVisible());
+    await page.locator(".better button").click();
+  }
+  await page.waitForFunction(() => !document.querySelector(".better") && document.querySelector('.stage[data-state="ready"]'), null, { timeout: accurate });
+  took("the accurate result");
+  const words = await page.locator(".test").innerText();
+  check(`own photo (${how}): a photo from the doorway gets a width, a ceiling and a length`, /About \d\.\d m[\s\S]*Nine times out of ten/.test(words) && (words.match(/about \d\.\d m \(/g) ?? []).length >= 2, words.slice(0, 500));
+  check(`own photo (${how}): the AI star is pointed out, and the message asks about it`, /looks like the mark that Google’s Gemini app/.test(words) && /mark that AI tools put on pictures/.test(words));
+  check(`own photo (${how}): the page says the room isn't real`, /made this picture for us/.test(words));
   await page.waitForTimeout(5000);
-  await picture(page, `desktop-own-${how}`);
-  const first = await page.locator(".size").textContent();
+  await picture(page.locator(".test"), `desktop-own-${how}`);
+  start = Date.now();
+  const before = await page.locator(".size").textContent();
   await page.locator("input.file").setInputFiles(join(root, "samples/empty-bedroom/1.jpg"));
   await page.waitForFunction(() => /wasn’t sent anywhere/.test(document.querySelector(".block")?.textContent ?? ""), null, { timeout: 60_000 });
-  check(`own photo (${how}): a second photo replaces the first`, (await page.locator(".block").innerText()).length > 50 && (await page.locator(".size").textContent().catch(() => "")) !== first);
+  took("the result for a second photo");
+  check(`own photo (${how}): a second photo goes straight to the accurate model`, !(await page.locator(".better").count()) && (await page.locator(".size").textContent().catch(() => "")) !== before);
+  check(`own photo (${how}): an ordinary photo has no AI mark, and the page says what that means`, /That proves nothing/.test(await page.locator(".checks").innerText()));
   check(`own photo (${how}): nothing was sent anywhere`, !sent.length, sent.join(", "));
-  check(`own photo (${how}): no errors`, !problems.filter((p) => !/onnxruntime|execution provider|node assignments/i.test(p)).length, problems.join(" | "));
+  check(`own photo (${how}): no errors`, !problems.filter((p) => !/onnxruntime|execution provider|node assignments|WebGPU Context Provider/i.test(p)).length, problems.join(" | "));
 }
 
 async function phone(browser) {
@@ -123,6 +176,7 @@ async function phone(browser) {
   await bedLanded(page);
   await picture(page, "phone-bed");
   const box = await page.locator(".stage").boundingBox(), touch = await page.context().newCDPSession(page);
+  await picture(page.locator(".test"), "phone-test");
   await touch.send("Input.synthesizeScrollGesture", { x: box.x + 150, y: box.y + 250, yDistance: -260, gestureSourceType: "touch", speed: 900 });
   check("phone: swiping up on the room scrolls the page", (await page.evaluate(() => scrollY)) > 150);
   check("phone: nothing sticks out sideways", (await sideways(page)) <= 0, `${await sideways(page)} px`);
@@ -143,12 +197,12 @@ async function lessMotion(browser) {
 
 async function no3d(browser) {
   const { page } = await open(browser, { viewport: { width: 1100, height: 800 } }, "failed");
-  check("without 3D: the photo and the sizes still work", (await page.locator(".stage img").isVisible()) && /\d to \d\.\d m/.test(await page.locator(".size").textContent()));
+  check("without 3D: the photo and the sizes still work", (await page.locator(".stage img").isVisible()) && /about \d\.\d m/.test(await page.locator(".size").textContent()));
 }
 
 const browser = await chromium.launch({ channel: "chrome", args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] });
 const blind = await chromium.launch({ channel: "chrome", args: ["--disable-gpu", "--disable-3d-apis"] });
-const slow = await chromium.launch({ channel: "chrome", args: ["--use-angle=metal", "--ignore-gpu-blocklist", "--disable-features=WebGPU"] });
+const slow = await chromium.launch({ channel: "chrome", args: ["--use-angle=metal", "--ignore-gpu-blocklist", "--disable-features=WebGPU,WebGPUService"] });
 try {
   await Promise.all([room(browser), photoCheck(browser), phone(browser), lessMotion(browser), no3d(blind)]);
   await ownPhoto(browser, "graphics chip");

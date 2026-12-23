@@ -16,6 +16,7 @@ from engine.lens import read_lens
 from engine.look import straighten
 from engine.rooms import honest_range
 from engine.see import Shot
+from engine.star import find_star
 from engine.walls import seen_walls
 from eval.drawn import clean
 from eval.phase0 import ROOT, degrees
@@ -24,6 +25,12 @@ from eval.real_sizes import past_errors
 EVERY = 2                # the site gets every 2nd depth reading: enough detail, a quarter of the size
 SITE_PHOTO_LONGEST = 1400
 EXHIBIT, WALL_AROUND = 520, 1.3        # longest side of the straightened spots in pixels, and how much wall to show around them
+
+
+def star_in(image: np.ndarray) -> dict | None:
+    """The star of Google's Gemini, if the photo carries one."""
+    found = find_star(image)
+    return None if found is None else dict(zip(("x", "y", "size"), (round(float(v), 4) for v in found)))
 
 
 def tests() -> dict:
@@ -87,7 +94,7 @@ def build(name: str) -> dict:
         "source": {"kind": "drawn" if about["drawn"] else "real", "note": about["note"], **({"credit": about["credit"]} if "credit" in about else {})},
         "editedByUs": [i for i, edited in enumerate(about["edited"]) if edited], "editedThing": about.get("edited_thing", "window"),
         "truth": about["truth"], "trueLens": about["lens_degrees"],
-        "photos": [f"{i}.jpg" for i in range(1, len(shots) + 1)], "shape": list(site.shape[1::-1]),
+        "photos": [f"{i}.jpg" for i in range(1, len(shots) + 1)], "shape": list(site.shape[1::-1]), "marks": {"star": star_in(shots[0].image), "ai": None, "software": None},
         "pairs": compare_all(shots, target),
         "rooms": [{
             "id": "1", "name": about["rooms"], "width": as_range(walls.width, "width", trusted),

@@ -1,8 +1,10 @@
 import { Accuracy } from "@/components/Accuracy";
 import { PhotoCheck } from "@/components/PhotoCheck";
 import { Rooms } from "@/components/Rooms";
-import small from "@/eval/real_sizes_small.json";
+import careful from "@/eval/real_sizes_browser.json";
+import quick from "@/eval/real_sizes_small.json";
 import { errorsByRoom } from "@/lib/room/doubt";
+import type { Doubt } from "@/lib/room/own";
 import type { Listing } from "@/lib/room/types";
 import bedroom from "@/public/samples/empty-bedroom/listing.json";
 import sofa from "@/public/samples/green-sofa/listing.json";
@@ -11,8 +13,12 @@ import drawn from "@/public/samples/small-double/listing.json";
 const at = (listing: unknown) => ({ listing: listing as Listing, folder: `/samples/${(listing as Listing).id}` });
 const ROOMS = [{ tab: "Real empty bedroom", ...at(bedroom) }, { tab: "Drawn bedroom", ...at(drawn) }];
 const CHECKED = at(sofa);
-/** How wrong the small model was on real rooms. A visitor's own photo gets its ranges from this. */
-const DOUBT = { width: errorsByRoom(small.side.photos), ceiling: errorsByRoom(small.height.photos) };
+/** How wrong each model was on real rooms. A visitor's own photo gets its ranges from this. A tape range needs at least 9 rooms of its kind. */
+const doubt = ({ side, height, far, tape }: typeof careful | typeof quick): Doubt => ({
+  width: errorsByRoom(side.photos), ceiling: errorsByRoom(height.photos), toFarWall: errorsByRoom(far.photos),
+  tape: { file: tape.file.reach!, corners: tape.corners.reach ?? tape.guess.reach!, guess: tape.guess.reach! },
+});
+const DOUBTS = { quick: doubt(quick), careful: doubt(careful) };
 
 export default function Home() {
   return (
@@ -28,9 +34,9 @@ export default function Home() {
       <main>
         <section className="intro">
           <h1>The flat looked huge online.</h1>
-          <p>HouseFished works out how big a room really is, puts a real bed in it, and checks if the listing’s photos agree with each other.</p>
+          <p>Give HouseFished a photo from the listing. It works out how big the room really is, tries your bed in it, and shows what the photo does to look bigger.</p>
         </section>
-        <Rooms samples={ROOMS} doubt={DOUBT} />
+        <Rooms samples={ROOMS} doubts={DOUBTS} />
         <PhotoCheck {...CHECKED} />
         <section className="how" id="how">
           <h2>How a photo becomes a room you can measure</h2>

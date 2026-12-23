@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from engine.rooms import find_lens
+from engine.lens import read_lens
 from engine.simroom import make_photo
 from engine.walls import seen_walls
 
@@ -16,9 +16,9 @@ SMALLER = 3                  # every 3rd pixel, so the file stays small
 
 def answers(raw: np.ndarray) -> dict:
     h, w = raw.shape
-    focal, trust = find_lens(raw, w / 2, h / 2)
-    walls = seen_walls(raw, focal, w / 2, h / 2)
-    return {"focal": float(focal), "trust": trust, "turn": walls.turn.ravel().tolist(), **{side: getattr(walls, side) for side in ("left", "right", "ceiling", "floor", "far", "reach")}, "at_least": walls.width_at_least}
+    lens = read_lens(raw)
+    walls = seen_walls(raw, lens.focal, w / 2, h / 2)
+    return {"focal": lens.focal, "trust": lens.trust, "turn": walls.turn.ravel().tolist(), **{side: getattr(walls, side) for side in ("left", "right", "ceiling", "floor", "far", "reach")}, "at_least": walls.width_at_least}
 
 
 def cases() -> list[dict]:

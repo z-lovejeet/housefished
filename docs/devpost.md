@@ -50,10 +50,12 @@ I had no rooms I could measure with a tape. So I tested on public collections of
 <!-- results: written by eval/report.py -->
 | What was tested | Result |
 | --- | --- |
-| Distance to a side wall, 29 real rooms | typically 8.5% off, worst 30.0%. The range held the truth in 54 of 61 photos |
-| Ceiling height, 17 real rooms | typically 3.7% off, worst 10.9%. The range held the truth in 38 of 45 photos |
+| Distance to a side wall, 23 real rooms | typically 8.1% off, worst 23.7%. The range held the truth in 37 of 40 photos |
+| Ceiling height, 13 real rooms | typically 3.2% off, worst 11.4%. The range held the truth in 22 of 25 photos |
+| Tape measure between two spots, 79 real rooms | typically 6.7% off. The range held the truth for 2306 of 2560 random distances |
 | False alarms on untouched pairs of photos | 0 of 71 in real rooms, 0 of 36 in drawn rooms |
 | Painted-over doors and windows caught | 6 of 10 in real rooms, 7 of 12 in drawn rooms |
+| Gemini's star in the corner | 0 false alarms on 777 real photos. Found 726 of 777 stars that we pasted in |
 <!-- /results -->
 
 What isn't good yet:

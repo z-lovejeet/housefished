@@ -8,11 +8,14 @@ committed before we looked at our own results, and the few later changes are mar
 
 ## Room sizes in real rooms
 
+This is the accurate model exactly as it runs in a visitor's browser, on real photos whose true sizes are known. None of these rooms helped to set our rules.
+
 | What | Real rooms | Photos it could measure | Typical error (median room) | Worst room | Photos where the range held the truth |
 | --- | --- | --- | --- | --- | --- |
-| Distance to one side wall | 29 | 61 of 73 | 8.5% | 30.0% | 54 of 61 |
-| Ceiling height | 17 | 45 of 48 | 3.7% | 10.9% | 38 of 45 |
-| Wall to wall | 1 | 1 of 1 | 3.4% | 3.4% | too few rooms |
+| Distance to one side wall | 23 | 40 of 49 | 8.1% | 23.7% | 37 of 40 |
+| Ceiling height | 13 | 25 of 26 | 3.2% | 11.4% | 22 of 25 |
+| Camera to far wall | 71 | 93 of 95 | 13.8% | 64.1% | 84 of 93 |
+| Wall to wall | 1 | 1 of 1 | 2.4% | 2.4% | too few rooms |
 
 A room's error is the middle one of its photos. A photo counts as "can't tell" when we don't find the wall, and that is not counted as an error.
 
@@ -22,73 +25,136 @@ The go or stop rule from the start of the project asked for a typical error unde
 The range is always tested on rooms it hasn't seen: each room's range is made only from the mistakes in the other rooms. Like on the site, it is made from rooms whose
 lens was found the same way.
 
-### Finding the lens helps
+### The tape measure
 
-Listing photos don't say what lens was used. The right lens is the one that makes the room's corners square.
+170 photos, 20 random pairs of points in each, 0.5 to 4 m apart, not on the rim of something. The range is made from the other rooms only.
+
+| How we know the lens | Real rooms | Distances | Typical error | The range adds and takes away | Distances inside the range |
+| --- | --- | --- | --- | --- | --- |
+| The photo file says which lens it was | 105 | 3400 | 5.9% | 20% | 3078 of 3400 |
+| The room gave the lens away | 79 | 2560 | 6.7% | 22% | 2306 of 2560 |
+| The lens had to be guessed | 31 | 840 | 8.1% | 36% | 789 of 840 |
+
+### Finding the lens
+
+Listing photos don't say what lens was used. The right lens is the one that makes floor, walls and ceiling square to each other. In 113 of 149 photos the room gave its
+lens away, and there it was typically 8.8% off, in the worst tenth 25% or more. In the others we say that we can't tell.
 
 | Distance to one side wall | Real rooms | Typical error | Worst room |
 | --- | --- | --- | --- |
-| The corners gave the lens away | 22 | 7.7% | 22.4% |
-| The lens had to be guessed | 12 | 16.2% | 30.8% |
+| The room gave the lens away | 22 | 8.4% | 23.7% |
+| The lens had to be guessed | 2 | 7.2% | 14.2% |
+
+### Models and versions
+
+A photo taken from a doorway showed us on 23 December that the first version of our rules lost the side walls there and often read the lens badly. The second version was developed on five
+of MuSHRoom's ten rooms, on simulated rooms and on Poly Haven's 360 degree photos. Those five rooms are left out here, for every row. The rules were locked before the other rooms were scored.
+The rules decide which photos truly show a wall, so the two versions were scored on slightly different photos.
+
+|  | Side wall | Ceiling | Far wall |
+| --- | --- | --- | --- |
+| Accurate model in the browser, 201 MB (now) | 8.1%, worst 23.7% (23 rooms, 40 of 49 photos) | 3.2%, worst 11.4% (13 rooms, 25 of 26 photos) | 13.8%, worst 64.1% (71 rooms, 93 of 95 photos) |
+| The same model before we squeezed it, 1.3 GB | 8.5%, worst 29.8% (24 rooms, 42 of 49 photos) | 3.5%, worst 11.0% (14 rooms, 25 of 26 photos) | 12.5%, worst 64.9% (72 rooms, 94 of 95 photos) |
+| The same, with the first version of our rules | 10.2%, worst 30.0% (24 rooms, 42 of 49 photos) | 3.3%, worst 10.9% (12 rooms, 23 of 24 photos) | not tested |
+| Small model for the quick look, 27 MB (now) | 11.7%, worst 34.7% (15 rooms, 26 of 49 photos) | 5.5%, worst 28.0% (12 rooms, 22 of 26 photos) | 19.2%, worst 62.5% (62 rooms, 82 of 95 photos) |
+| The same, with the first version of our rules | 9.9%, worst 35.8% (13 rooms, 22 of 49 photos) | 6.3%, worst 27.4% (9 rooms, 18 of 24 photos) | not tested |
+
+What if somebody knows the true ceiling height? In the 10 photos where we could try it, the typical error of the side wall went from 7.6% to 3.8% and the worst from 17.5% to 15.3%. That's too few photos to make ranges from.
 
 ### Every real room
 
-| Room | Side wall | Ceiling | Wall to wall |
-| --- | --- | --- | --- |
-| activity | +6.7% | +4.3% |  |
-| classroom | +5.9% | +2.7% |  |
-| coffee_room | +13.6% | +9.2% |  |
-| computer | +6.6% | +8.5% |  |
-| honka | +5.0% | +3.2% |  |
-| koivu | +5.7% | +7.2% |  |
-| kokko | -5.1% | +2.9% |  |
-| olohuone | -7.7% | +2.8% |  |
-| sauna | -3.4% | +2.8% |  |
-| vr_room | +11.5% | +10.9% |  |
-| corridor_01 | +2.0% |  | -3.4% |
-| corridor_08 | -22.4% |  |  |
-| corridor_09 | -14.9% |  |  |
-| kitchen_06 | +9.0% |  |  |
-| lab_08 | +8.3% |  |  |
-| lab_09 | -1.5% |  |  |
-| lab_10 | +8.5% |  |  |
-| lectureroom_01 | -17.2% |  |  |
-| lectureroom_02 | -27.9% |  |  |
-| lectureroom_08 | -30.0% |  |  |
-| livingroom_02 | -16.1% |  |  |
-| livingroom_03 | +13.4% |  |  |
-| livingroom_06 | -18.0% |  |  |
-| livingroom_07 | -0.4% |  |  |
-| meetingroom_04 | can't tell |  |  |
-| office_03 | can't tell |  |  |
-| office_06 | +0.3% |  |  |
-| restaurant_05 | -4.6% |  |  |
-| restaurant_06 | +21.2% |  |  |
-| restaurant_09 | +20.2% |  |  |
-| storageroom_06 | -15.3% |  |  |
-| corridor_02 |  | -3.7% |  |
-| corridor_03 |  | +0.1% |  |
-| factory_02 |  | -0.1% |  |
-| factory_03 |  | -4.2% |  |
-| lab_05 |  | +4.6% |  |
-| livingroom_08 |  | +4.5% |  |
-| restaurant_02 |  | +0.5% |  |
+| Room | Distance to one side wall | Ceiling height | Camera to far wall | Wall to wall |
+| --- | --- | --- | --- | --- |
+| koivu | +13.1% | +11.4% | +3.2% |  |
+| kokko | +0.5% | +2.4% | +3.5% |  |
+| olohuone | -7.4% | +0.8% | -23.1% |  |
+| sauna | +2.0% | +3.1% | +1.1% |  |
+| vr_room | +7.7% | +11.0% | +8.1% |  |
+| corridor_01 | +0.2% |  |  | -2.4% |
+| corridor_08 | -23.7% |  |  |  |
+| corridor_09 | -14.1% |  | -7.4% |  |
+| kitchen_06 | +8.7% |  | +5.8% |  |
+| lab_08 | +5.8% |  | -29.0% |  |
+| lab_09 | -3.8% |  | +12.9% |  |
+| lab_10 | +8.1% |  | -2.7% |  |
+| lectureroom_01 | -10.1% |  |  |  |
+| lectureroom_02 | -21.3% |  | -10.0% |  |
+| lectureroom_08 | can't tell |  |  |  |
+| livingroom_02 | -19.2% |  | -10.4% |  |
+| livingroom_03 | +7.0% |  | -8.9% |  |
+| livingroom_06 | -19.6% |  | -20.8% |  |
+| livingroom_07 | -3.9% |  | +4.0% |  |
+| meetingroom_04 | can't tell |  | +9.5% |  |
+| office_03 | can't tell |  | +64.1% |  |
+| office_06 | +0.0% |  | +0.6% |  |
+| restaurant_05 | -4.2% |  | +31.1% |  |
+| restaurant_06 | +18.5% |  | +14.8% |  |
+| restaurant_09 | +16.2% |  | -2.7% |  |
+| storageroom_06 | -12.7% |  | -13.8% |  |
+| corridor_02 |  | -3.2% |  |  |
+| corridor_03 |  | +0.6% | -15.7% |  |
+| factory_02 |  | +2.1% |  |  |
+| factory_03 |  | -5.5% |  |  |
+| kitchen_07 |  | -3.3% | -37.3% |  |
+| lab_05 |  | can't tell |  |  |
+| livingroom_08 |  | +3.4% | -23.2% |  |
+| restaurant_02 |  | +0.7% | -1.0% |  |
+| restaurant_04 |  | +3.5% |  |  |
+| corridor_05 |  |  | -18.5% |  |
+| corridor_06 |  |  | -32.8% |  |
+| corridor_07 |  |  | -12.2% |  |
+| corridor_10 |  |  | -49.2% |  |
+| factory_01 |  |  | -15.5% |  |
+| factory_06 |  |  | -23.7% |  |
+| factory_07 |  |  | -11.8% |  |
+| kitchen_01 |  |  | -17.4% |  |
+| kitchen_02 |  |  | -38.4% |  |
+| kitchen_03 |  |  | -43.5% |  |
+| kitchen_04 |  |  | -6.7% |  |
+| kitchen_05 |  |  | -25.2% |  |
+| kitchen_08 |  |  | +6.8% |  |
+| lab_04 |  |  | -6.2% |  |
+| lab_06 |  |  | -12.1% |  |
+| lab_07 |  |  | -23.0% |  |
+| lectureroom_03 |  |  | can't tell |  |
+| lectureroom_04 |  |  | -29.3% |  |
+| lectureroom_05 |  |  | -2.4% |  |
+| livingroom_01 |  |  | -30.6% |  |
+| livingroom_04 |  |  | -0.8% |  |
+| livingroom_05 |  |  | +5.7% |  |
+| livingroom_13 |  |  | -62.3% |  |
+| livingroom_15 |  |  | -25.8% |  |
+| meetingroom_01 |  |  | -0.1% |  |
+| meetingroom_03 |  |  | -14.4% |  |
+| meetingroom_05 |  |  | +5.4% |  |
+| meetingroom_06 |  |  | -4.6% |  |
+| meetingroom_07 |  |  | -20.6% |  |
+| meetingroom_08 |  |  | -22.2% |  |
+| office_01 |  |  | -27.6% |  |
+| office_02 |  |  | +22.2% |  |
+| office_05 |  |  | -4.4% |  |
+| restaurant_03 |  |  | -3.8% |  |
+| restaurant_07 |  |  | -12.9% |  |
+| restaurant_08 |  |  | -9.7% |  |
+| restaurant_10 |  |  | -25.8% |  |
+| restaurant_11 |  |  | +20.4% |  |
+| restaurant_12 |  |  | -30.2% |  |
+| storageroom_01 |  |  | -9.9% |  |
+| storageroom_02 |  |  | -40.2% |  |
+| storageroom_03 |  |  | +2.4% |  |
+| storageroom_04 |  |  | -28.1% |  |
+| storageroom_05 |  |  | -0.9% |  |
+| storageroom_07 |  |  | -32.1% |  |
+| storageroom_08 |  |  | -23.7% |  |
 
 Make it again: `python tools/get_data.py && python -m eval.real_sizes`
 
-## The small model that runs in a visitor's browser
+## Marks of AI
 
-A visitor's own photo is measured on their own device by a much smaller model. Its scale was set on other photos, and those rooms are left out here.
+Google's Gemini app puts a four-point star in the corner of pictures its AI made or changed, unless it is switched off. On 777 untouched real photos our finder raised 0 false
+alarms. We pasted such a star into the same photos, shrank them and saved them again like a website does, and it found 726 of 777. We could check it on only one real picture from Gemini.
 
-| What | Real rooms | Photos it could measure | Typical error (median room) | Worst room | Photos where the range held the truth |
-| --- | --- | --- | --- | --- | --- |
-| Distance to one side wall | 13 | 22 of 49 | 9.9% | 35.8% | 20 of 22 |
-| Ceiling height | 9 | 18 of 24 | 6.3% | 27.4% | too few rooms |
-| Wall to wall | 0 | 0 of 1 |  |  |  |
-
-An idea that didn't work: we hoped that typing in a known ceiling height would make the other sizes much surer. In the 8 photos where we could try it, the typical error of the side wall went from 17.9% to 16.2% and the worst from 31.4% to 39.2%. So the site doesn't offer it.
-
-Make it again: `python -m eval.small_scale && python -m eval.real_sizes small`
+Make it again: `python -m eval.marks`
 
 ## Photos that don't agree, real rooms
 
@@ -158,6 +224,7 @@ Make it again: `node tools/draw/draw_rooms.mjs 101 112 && python -m eval.drawn`
 ## What these tests can't tell you
 
 - How it does on real listings. The real rooms are mostly offices, meeting rooms and a holiday flat, photographed by researchers.
+- Photos from a doorway. We know the true size of none, so that rule was only tested in simulated rooms (tests/test_walls.py).
 - Whole widths. We could check almost none of them directly, only one side at a time.
 - How it does on other edits. Only removed windows and doors were tested, not moved walls, bigger rooms or new furniture.
 - "Nothing found" doesn't mean the photos are unedited.

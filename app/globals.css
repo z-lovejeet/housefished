@@ -47,6 +47,10 @@ button:disabled { cursor: default; }
 }
 .tabs button:hover { background: #c8d5c6; }
 .tabs button[aria-pressed="true"] { background: var(--sheet); border-bottom-color: var(--sheet); z-index: 1; }
+/* The visitor's own photo is what the site is for, so its tab stands out. */
+.tabs .yours { margin-left: auto; background: var(--ink); color: var(--sheet); }
+.tabs .yours:hover { background: #31454f; }
+.tabs .yours[aria-pressed="true"] { color: var(--ink); }
 
 /* A visitor's own photo, before it is measured. */
 .own { background: var(--sheet); border: 2px solid var(--ink); min-height: min(62vh, 44rem); display: grid; }
@@ -74,14 +78,43 @@ progress:indeterminate { background: repeating-linear-gradient(-45deg, var(--ink
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(19rem, 25rem);
   background: var(--sheet); border: 2px solid var(--ink);
 }
-.sheet { display: grid; grid-template-rows: 1fr auto auto; min-width: 0; }
-.stage { position: relative; overflow: hidden; min-height: min(62vh, 44rem); }
+.sheet { display: grid; grid-template-rows: 1fr auto auto auto; min-width: 0; }
+.stage { position: relative; overflow: hidden; min-height: min(56vh, 44rem); }
 .stage img, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .stage img { object-fit: contain; }
 .stage canvas { opacity: 0; }
 .stage[data-state="ready"] canvas { opacity: 1; cursor: grab; }
 .stage[data-state="ready"] canvas:active { cursor: grabbing; }
-.stage[data-state="ready"]:not([data-view="photo"]) img { visibility: hidden; }
+.stage[data-state="ready"]:not([data-view="photo"], [data-view="tape"]) img { visibility: hidden; }
+.stage[data-view="tape"] canvas { visibility: hidden; }
+.stage { container-type: size; }
+
+/* The tape measure lies on the flat photo. Its box is exactly as big as the photo inside the stage. */
+.tape {
+  position: absolute; inset: 0; margin: auto; cursor: crosshair; touch-action: pan-y;
+  width: min(100cqw, 100cqh * var(--ratio)); aspect-ratio: var(--ratio);
+}
+.tape svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tape line { stroke: var(--ink); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.tape line.under { stroke: var(--trace); stroke-width: 8; }
+.tape button {
+  position: absolute; width: 2.75rem; height: 2.75rem; margin: -1.375rem; padding: 0; border: 0; border-radius: 50%;
+  background: radial-gradient(circle, var(--ink) 0 0.16rem, var(--trace) 0.2rem 0.5rem, var(--ink) 0.54rem 0.64rem, transparent 0.68rem);
+  cursor: grab; touch-action: none;
+}
+.tape button[data-held="true"] { cursor: grabbing; }
+.tape output {
+  position: absolute; transform: translate(-50%, calc(-100% - 0.7rem)); white-space: nowrap; pointer-events: none;
+  padding: 0.05rem 0.45rem; background: var(--trace); border: 1.5px solid var(--ink); font-weight: 700; font-size: clamp(1rem, 1.7vw, 1.35rem);
+}
+/* Shows the spot under your finger, three times as big. */
+.magnifier {
+  position: absolute; top: 0.6rem; width: 8rem; height: 8rem; border: 2px solid var(--ink); border-radius: 50%; pointer-events: none;
+  background-repeat: no-repeat; background-position: var(--x) var(--y); background-color: var(--sheet);
+}
+.magnifier[data-side="left"] { left: 0.6rem; }
+.magnifier[data-side="right"] { right: 0.6rem; }
+.magnifier::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--ink), var(--ink)) center / 1.5px 1.4rem no-repeat, linear-gradient(var(--ink), var(--ink)) center / 1.4rem 1.5px no-repeat; }
 
 .label { position: absolute; top: 0; left: 0; visibility: hidden; pointer-events: none; }
 .label span {
@@ -97,25 +130,30 @@ progress:indeterminate { background: repeating-linear-gradient(-45deg, var(--ink
 .views button:last-child { border-right: 0; }
 .views button:not(:disabled, [aria-pressed="true"]):hover { background: #eef2ec; }
 .views button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
-.caption { padding: 0.75rem 1.1rem 0.85rem; min-height: 4.6rem; color: var(--ink-soft); border-top: 1px solid var(--ink); }
+.caption { padding: 0.75rem 1.2rem 0.85rem; min-height: 4.6rem; color: var(--ink-soft); border-top: 1px solid var(--ink); }
 
-.block { border-left: 2px solid var(--ink); display: grid; grid-template-rows: auto auto auto 1fr; }
+.block { border-left: 2px solid var(--ink); display: grid; grid-template-rows: auto auto 1fr; }
 .cell { padding: 1rem 1.2rem 1.1rem; border-bottom: 1px solid var(--ink); }
 .cell:last-child { border-bottom: 0; }
 .cell p { color: var(--ink-soft); }
 .cell h2 { font-size: 1.3rem; line-height: 1.2; font-weight: 700; }
 .cell h3 { font-size: 1.0625rem; font-weight: 650; }
 .cell .size { color: var(--ink); font-size: 2.35rem; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; margin: 0.15rem 0 0.35rem; }
-.cell .size small { display: block; font-size: 1.0625rem; font-weight: 450; letter-spacing: 0; line-height: 1.5; }
-.pair { display: grid; grid-template-columns: 2fr 3fr; padding: 0; }
-.pair > div { padding: 0.85rem 1.2rem 1rem; }
+.cell .size::first-letter { text-transform: uppercase; }
+.cell .size small { font-size: 1.0625rem; font-weight: 450; letter-spacing: 0; white-space: nowrap; }
+.pair { display: grid; grid-template-columns: 2fr 3fr; border-top: 1px solid var(--ink); }
+.pair > div { padding: 0.75rem 1.2rem 0.9rem; }
+.pair h3 { font-size: 1.0625rem; font-weight: 650; }
+.pair p { color: var(--ink-soft); }
+.pair b { color: var(--ink); font-weight: 650; }
 .pair > div + div { border-left: 1px solid var(--ink); }
 
 .bedtest { background: var(--trace); display: grid; gap: 0.7rem; align-content: start; }
 .bedtest p { color: var(--ink); }
 .beds { display: grid; grid-template-columns: 1fr 1fr; border: 1.5px solid var(--ink); }
 .beds button { border: 0; background: none; padding: 0.5rem 0.4rem; min-height: 3.2rem; font-weight: 600; line-height: 1.25; }
-.beds button + button { border-left: 1.5px solid var(--ink); }
+.beds button:nth-child(even) { border-left: 1.5px solid var(--ink); }
+.beds button:nth-child(n + 3) { border-top: 1.5px solid var(--ink); }
 .beds button small { display: block; font-weight: 400; }
 .beds button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
 .verdict { font-size: 1.15rem; line-height: 1.4; }
@@ -123,6 +161,23 @@ progress:indeterminate { background: repeating-linear-gradient(-45deg, var(--ink
 .slide input { width: 100%; height: 2.75rem; margin: 0; accent-color: var(--ink); cursor: ew-resize; }
 
 .warn { color: var(--red); font-weight: 650; }
+
+/* A quick look first, while the accurate model is on its way. */
+.better { margin-top: 0.8rem; padding: 0.7rem 0.8rem 0.8rem; border: 2px solid var(--blue); display: grid; gap: 0.5rem; }
+.better p { color: var(--ink); font-weight: 550; }
+.better .copy { justify-self: start; }
+
+/* What the photo does, what it says about itself, and what to ask. */
+.checks { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr) 1.35fr; border-top: 2px solid var(--ink); }
+.checks > div { padding: 1.1rem 1.2rem 1.3rem; min-width: 0; }
+.checks > div + div { border-left: 1px solid var(--ink); }
+.checks h3 { font-size: 1.0625rem; font-weight: 650; margin-bottom: 0.3rem; }
+.checks p + p, .checks .mark + p { margin-top: 0.5rem; }
+.checks input { width: 100%; min-height: 2.75rem; margin: 0.2rem 0 0.5rem; padding: 0.4rem 0.6rem; font: inherit; color: inherit; background: var(--sheet); border: 2px solid var(--ink); border-radius: 0; }
+.checks input::placeholder { color: var(--ink-soft); opacity: 1; }
+.checks .ask blockquote { white-space: pre-line; }
+.mark { display: grid; grid-template-columns: 5.5rem 1fr; gap: 0.8rem; align-items: start; }
+.mark > div { width: 5.5rem; aspect-ratio: 1; border: 2px solid var(--ink); background-repeat: no-repeat; }
 
 /* The photo check. Red pencil appears only here and on links to it. */
 .check { padding: clamp(3rem, 7vw, 5.5rem) var(--edge) 0; }
@@ -166,6 +221,7 @@ progress:indeterminate { background: repeating-linear-gradient(-45deg, var(--ink
 
 .accuracy .part { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; margin-top: 1.6rem; }
 .accuracy .part + .part { margin-top: clamp(2rem, 4vw, 3.2rem); }
+.accuracy .single { grid-template-columns: minmax(0, 46rem); }
 .accuracy h3 { font-size: 1.3rem; font-weight: 650; margin-bottom: 0.4rem; }
 .score { width: 100%; border-collapse: collapse; background: var(--sheet); border: 2px solid var(--ink); }
 .score th, .score td { padding: 0.6rem 0.8rem; border: 1px solid var(--ink); text-align: center; font-weight: 400; line-height: 1.25; }
@@ -192,6 +248,9 @@ progress:indeterminate { background: repeating-linear-gradient(-45deg, var(--ink
 @media (max-width: 60rem) {
   .test { grid-template-columns: minmax(0, 1fr); }
   .block { border-left: 0; border-top: 2px solid var(--ink); }
+  .checks { grid-template-columns: 1fr 1fr; }
+  .checks > div:nth-child(odd) { border-left: 0; }
+  .checks > div:nth-child(n + 3) { border-top: 1px solid var(--ink); }
   .stage { min-height: 0; aspect-ratio: 1 / 1; max-height: 76vh; }
   .how ol, .accuracy .part { grid-template-columns: minmax(0, 1fr); }
 }
@@ -206,6 +265,8 @@ progress:indeterminate { background: repeating-linear-gradient(-45deg, var(--ink
   .test, .own { border-left: 0; border-right: 0; }
   .tabs { padding: 0 0.5rem; gap: 0.25rem; }
   .tabs button { flex: 1; padding: 0.4rem 0.5rem 0.5rem; font-size: 0.95rem; }
+  .checks { grid-template-columns: minmax(0, 1fr); }
+  .checks > div + div { border-left: 0; border-top: 1px solid var(--ink); }
   .check { padding-left: 0; padding-right: 0; }
   .check > h2, .check > p { padding: 0 var(--edge); }
   .problem { border-left: 0; border-right: 0; }

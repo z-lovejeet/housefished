@@ -1,6 +1,7 @@
 import drawn from "@/eval/agree.json";
+import star from "@/eval/marks.json";
 import real from "@/eval/real_pairs.json";
-import sizes from "@/eval/real_sizes.json";
+import sizes from "@/eval/real_sizes_browser.json";
 import small from "@/eval/real_sizes_small.json";
 
 /** Every number here comes from the files in eval/, which the test scripts write. See eval/RESULTS.md for how to run them. */
@@ -10,6 +11,7 @@ export function Accuracy() {
       <h2>How accurate it is</h2>
       <Sizes />
       <Photos />
+      <Star />
     </section>
   );
 }
@@ -22,21 +24,33 @@ interface Tested {
 const summary = (test: Tested) => ({ rooms: Object.values(test.room_errors_pct), middle: test.gate.median_error_pct!, worst: test.gate.worst_error_pct! });
 
 function Sizes() {
-  const side = summary(sizes.side), ceiling = summary(sizes.height), own = summary(small.side), { truth_inside_range: inside, photos } = sizes.side.range as { truth_inside_range: number; photos: number };
+  const side = summary(sizes.side), ceiling = summary(sizes.height), far = summary(sizes.far), quick = summary(small.side), tape = sizes.tape.corners, { truth_inside_range: inside, photos } = sizes.side.range as { truth_inside_range: number; photos: number };
   const reach = Math.ceil(Math.max(side.worst, ceiling.worst) / 10) * 10;
   return (
     <div className="part">
       <div>
         <h3>Room sizes</h3>
-        <p>We measured real rooms that laser scanners and depth cameras had already measured, each from ordinary photos. For half of the {side.rooms.length} rooms, the distance to a side wall came out within {side.middle}% of the truth. The worst was {side.worst}% off. Ceilings are easier: half of {ceiling.rooms.length} rooms came out within {ceiling.middle}%, the worst {ceiling.worst}% off.</p>
-        <p>A room’s width is two of those distances added up. We tested them one at a time, because almost no public photo with known sizes shows both side walls. The range we show held the true distance in {inside} of {photos} photos, each time using only the mistakes from other rooms.</p>
-        <p>Your own photos are measured by a smaller model that fits in a browser. On the rooms we could test it on, half came out within {own.middle}% and the worst was {own.worst}% off, so its ranges are wider.</p>
+        <p>We measured real rooms that laser scanners and depth cameras had already measured, each from ordinary photos. For half of the {side.rooms.length} rooms, the distance to a side wall came out within {side.middle}% of the truth. The worst was {side.worst}% off. Ceilings are easier: half of {ceiling.rooms.length} rooms came out within {ceiling.middle}%, the worst {ceiling.worst}% off. The far wall is harder, because it depends on the lens: {far.middle}% for half of {far.rooms.length} rooms, and {far.worst}% off in the worst.</p>
+        <p>The tape measure was typically {tape.median_error_pct}% off over {tape.tapes.toLocaleString("en")} random distances in {tape.rooms} real rooms.</p>
+        <p>A room’s width is two side distances added up. We tested them one at a time, because almost no public photo with known sizes shows both side walls. The range we show held the true distance in {inside} of {photos} photos, each time using only the mistakes from other rooms.</p>
+        <p>The quick look at your own photo uses a much smaller model. It was typically {quick.middle}% off, and {quick.worst}% in the worst room, so its ranges are wider.</p>
       </div>
       <figure>
         <Scale name="Distance to a side wall" errors={side.rooms} reach={reach} />
         <Scale name="Ceiling height" errors={ceiling.rooms} reach={reach} words />
         <figcaption>Each dot is one real room.</figcaption>
       </figure>
+    </div>
+  );
+}
+
+function Star() {
+  return (
+    <div className="part single">
+      <div>
+        <h3>Marks of AI</h3>
+        <p>On {star.photos.toLocaleString("en")} untouched real photos, the star finder raised {star.false_alarms === 0 ? "no false alarms" : `${star.false_alarms} false ${star.false_alarms === 1 ? "alarm" : "alarms"}`}. We pasted a star like Gemini’s into the same photos, shrank them and saved them again like a website does, and it found {star.stars_found.toLocaleString("en")} of {star.stars_pasted.toLocaleString("en")}. It only knows this one mark. Most AI pictures carry no visible mark at all.</p>
+      </div>
     </div>
   );
 }

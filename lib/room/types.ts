@@ -16,6 +16,7 @@ export interface RoomView {
   depthSize: [number, number];
   /** Focal length in pixels of the depth map. */
   focal: number;
+  /** Trusted if the photo file or the room itself told us the lens. Otherwise it's a guess, and the page doesn't claim to know it. */
   lens: { degrees: number; trusted: boolean };
   rotation: [number, number, number, number, number, number, number, number, number];
   walls: { left: number | null; right: number | null; ceiling: number | null; floor: number | null; far: number | null };
@@ -30,7 +31,21 @@ export interface Room {
   widthAtLeast: number | null;
   /** Null when the photos don't show both the floor and the ceiling. */
   ceiling: Range | null;
+  /** From the camera to the far wall. Null when the photo doesn't show that wall, or doesn't tell us its lens. */
+  toFarWall: Range | null;
+  /** How far off the tape measure can be in this photo, as a logarithm. See `within` in doubt.ts. */
+  tapeReach: number;
   view: RoomView;
+}
+
+/** What a photo says about how it was made. All of it is optional, so finding nothing proves nothing. */
+export interface Marks {
+  /** The four-point star that Google's Gemini app puts on its pictures. Shares of the photo's width, height and shorter side. */
+  star: { x: number; y: number; size: number } | null;
+  /** The standard label for pictures that AI made or changed. */
+  ai: "made" | "changed" | null;
+  /** The program that saved the file. */
+  software: string | null;
 }
 
 /** A place in a photo, as shares of its width and height: top left is [0, 0], bottom right is [1, 1]. */
@@ -78,6 +93,8 @@ export interface Listing {
   photos: string[];
   /** Width and height of the photos in pixels. All photos of one listing have the same shape. */
   shape: [number, number];
+  /** What the first photo says about how it was made. */
+  marks: Marks;
   rooms: Room[];
   pairs: PhotoPair[];
 }

@@ -24,6 +24,11 @@
   738,
   994
  ],
+ "marks": {
+  "star": null,
+  "ai": null,
+  "software": null
+ },
  "pairs": [
   {
    "photos": [
@@ -153,8 +158,13 @@
    "id": "1",
    "name": "Room with a green sofa",
    "width": null,
-   "widthAtLeast": 2.911,
+   "widthAtLeast": 3.101,
    "ceiling": null,
+   "toFarWall": {
+    "low": 2.429,
+    "high": 5.044
+   },
+   "tapeReach": 0.2029,
    "view": {
     "photo": "1.jpg",
     "depth": "1.depth",
@@ -162,28 +172,28 @@
      189,
      252
     ],
-    "focal": 202.656,
+    "focal": 216.285,
     "lens": {
-     "degrees": 50.0,
+     "degrees": 47.2,
      "trusted": true
     },
     "rotation": [
-     0.715655,
-     -0.241958,
-     0.655205,
-     0.016232,
-     0.943588,
-     0.330724,
-     -0.698265,
-     -0.226049,
-     0.679211
+     0.713247,
+     -0.231354,
+     0.66163,
+     0.010885,
+     0.947497,
+     0.319579,
+     -0.700828,
+     -0.220737,
+     0.678317
     ],
     "walls": {
      "left": null,
-     "right": 3.5281,
+     "right": null,
      "ceiling": null,
-     "floor": 1.5255,
-     "far": 3.3716
+     "floor": 1.5515,
+     "far": 3.5005
     }
    }
   }
