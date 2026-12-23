@@ -53,10 +53,8 @@ def lens_rows(test: dict) -> list[list]:
 
 def ceiling_known(test: dict) -> str:
     known, without = test["with_ceiling_known"], test["same_photos_without"]
-    if known["measured"] < 5:
-        return ""
-    return (f"\nA visitor can type in the ceiling height if they know it. In the {known['measured']} photos where we could try that, the typical error of the side wall went from "
-            f"{without['median_error_pct']}% to {known['median_error_pct']}%, and the worst from {without['worst_error_pct']}% to {known['worst_error_pct']}%.\n")
+    return (f"\nAn idea that didn't work: we hoped that typing in a known ceiling height would make the other sizes much surer. In the {known['measured']} photos where we could try it, the typical "
+            f"error of the side wall went from {without['median_error_pct']}% to {known['median_error_pct']}% and the worst from {without['worst_error_pct']}% to {known['worst_error_pct']}%. So the site doesn't offer it.\n")
 
 
 # Photos that don't agree

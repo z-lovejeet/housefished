@@ -17,14 +17,17 @@ export function PhotoCheck({ listing, folder }: { listing: Listing; folder: stri
     <section className="check" id="photos" aria-labelledby="check-title">
       <h2 id="check-title">{title}</h2>
       {listing.editedByUs.length > 0 && (
-        <p className="ours">This is a sample. We painted over the window in photo {list(listing.editedByUs.map((i) => `${i + 1}`))} ourselves, to show what the check finds.</p>
+        <p className="ours">
+          {listing.source.note} We painted over the {listing.editedThing} in photo {list(listing.editedByUs.map((i) => `${i + 1}`))} ourselves, to show what the check finds.
+          {listing.source.credit && <> <a href={listing.source.credit.link}>Photos: {listing.source.credit.text}</a></>}
+        </p>
       )}
       {!problems.length && (
         <p>{compared.length
           ? "Every window, door and radiator we could compare shows up in both photos. That doesn’t prove the photos are unedited."
           : "No two photos show enough of the same place, so we can’t tell whether they agree."}</p>
       )}
-      {problems.map(({ pair, finding }) => <Problem key={`${finding.shownIn}-${finding.other}-${finding.thing}`} finding={finding} pair={pair} alsoAgree={pair.findings.filter((f) => f.state === "agree").map((f) => f.thing)} listing={listing} folder={folder} />)}
+      {problems.map(({ pair, finding }) => <Problem key={`${finding.shownIn}-${finding.other}-${finding.thing}`} finding={finding} pair={pair} alsoAgree={pair.findings.filter((f) => f.state === "agree" && f.thing !== finding.thing).map((f) => f.thing)} listing={listing} folder={folder} />)}
       {compared.length > 0 && alone.map((i) => (
         <div className="skipped" key={i}>
           <img src={`${folder}/${listing.photos[i]}`} alt={`Photo ${i + 1}`} loading="lazy" />

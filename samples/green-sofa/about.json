@@ -1,0 +1,19 @@
+{
+  "id": "green-sofa",
+  "name": "Room with a green sofa",
+  "rooms": "Room with a green sofa",
+  "drawn": false,
+  "truth": null,
+  "lens_degrees": null,
+  "edited": [
+    false,
+    true,
+    false
+  ],
+  "edited_thing": "door",
+  "note": "Real photos of one room, from a public research collection.",
+  "credit": {
+    "text": "MuSHRoom, Tampere University, CC BY 4.0",
+    "link": "https://github.com/TUTvision/MuSHRoom"
+  }
+}

@@ -17,18 +17,18 @@ export function honestRange(size: number, errorsPct: number[], cover = 0.9): Ran
   return { low: size / reach, high: size * reach };
 }
 
-interface TestedPhoto { room: string; trusted: boolean }
+interface TestedPhoto { room: string; trusted: boolean; error_pct: number | null }
 
 const middle = (values: number[]) => {
   const s = [...values].sort((a, b) => a - b), half = s.length >> 1;
   return s.length % 2 ? s[half]! : (s[half - 1]! + s[half]!) / 2;
 };
 
-/** One error per room: the middle one of its photos. With fewer than 9 rooms of one kind no range can be made, so both kinds are used together. */
-export function errorsByRoom<P extends TestedPhoto>(photos: P[], error: (photo: P) => number | null): PastErrors {
-  const pick = (kind: (photo: P) => boolean) => {
+/** One error per room: the middle one of its photos. With fewer than 9 rooms of one kind no range can be made, so then all rooms are used. */
+export function errorsByRoom(photos: TestedPhoto[]): PastErrors {
+  const pick = (kind: (photo: TestedPhoto) => boolean) => {
     const rooms = new Map<string, number[]>();
-    for (const p of photos) if (kind(p) && error(p) !== null) rooms.set(p.room, [...(rooms.get(p.room) ?? []), error(p)!]);
+    for (const p of photos) if (kind(p) && p.error_pct !== null) rooms.set(p.room, [...(rooms.get(p.room) ?? []), p.error_pct]);
     return [...rooms.values()].map(middle);
   };
   const all = pick(() => true), some = (trusted: boolean) => { const errors = pick((p) => p.trusted === trusted); return errors.length < 9 ? all : errors; };

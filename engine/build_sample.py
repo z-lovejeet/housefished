@@ -88,7 +88,7 @@ def build(name: str) -> dict:
     result = {
         "id": name, "name": about["name"],
         "source": {"kind": "drawn" if about["drawn"] else "real", "note": about["note"], **({"credit": about["credit"]} if "credit" in about else {})},
-        "editedByUs": [i for i, edited in enumerate(about["edited"]) if edited],
+        "editedByUs": [i for i, edited in enumerate(about["edited"]) if edited], "editedThing": about.get("edited_thing", "window"),
         "truth": about["truth"], "trueLens": about["lens_degrees"],
         "photos": [f"{i}.jpg" for i in range(1, len(shots) + 1)], "shape": list(site.shape[1::-1]),
         "pairs": compare_all(shots, target),

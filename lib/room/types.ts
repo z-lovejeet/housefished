@@ -71,6 +71,8 @@ export interface Listing {
   trueLens?: number;
   /** Photos we changed ourselves to show what the check finds, as positions in `photos`. Always said on screen. */
   editedByUs: number[];
+  /** What we painted over in them. */
+  editedThing: string;
   /** The true sizes, when we know them, so visitors can check us. */
   truth?: { width: number; ceiling: number };
   photos: string[];

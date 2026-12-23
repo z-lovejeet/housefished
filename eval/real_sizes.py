@@ -14,8 +14,8 @@ and their TRUE depth, but before looking at any result of ours on that point, be
   * + The distance to one side wall is tested too, because only 1 photo in 1,332 truly shows both. A room's width is two such distances added up,
     found by the same code in the same photo. A photo counts if its true depth shows a side wall at least 1 m from the camera. If it shows both, the
     further one is used. For iBims-1 the authors must have marked that side as wall. Same choosing, same limits.
-  * + If the same photo also truly shows floor and ceiling, we note what the error would be if somebody told us the true ceiling height. On the site a
-    visitor can type it in.
+  * + If the same photo also truly shows floor and ceiling, we note what the error would be if somebody told us the true ceiling height. (It
+    didn't help enough, so the site doesn't ask for it.)
   * What we do with each: exactly what the site does. The true lens is never used, because listing photos don't have it. The lens comes from the
     corners if trust is at least 0.05, otherwise it is a fixed guess of 75 degrees.
   * A photo where we don't find both side walls counts as "can't tell", not as an error. We report how often that happens.

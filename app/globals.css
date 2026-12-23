@@ -66,11 +66,6 @@ progress:indeterminate { background: repeating-linear-gradient(-45deg, var(--ink
 @keyframes slide { to { background-position: -1.4142rem 0; } }
 .again { margin-top: 0.8rem; background: none; border: 2px solid var(--ink); padding: 0.5rem 0.9rem; min-height: 2.75rem; font-weight: 600; }
 .again:hover { background: #eef2ec; }
-.known-ceiling { display: grid; grid-template-columns: auto auto; gap: 0.35rem 0.5rem; justify-content: start; align-items: center; margin-top: 0.6rem; }
-.known-ceiling label { grid-column: 1 / -1; font-weight: 550; }
-.known-ceiling input { width: 4.2rem; min-height: 2.5rem; font: inherit; color: inherit; background: none; border: 2px solid var(--ink); padding: 0.2rem 0.5rem; }
-.known-ceiling button { min-height: 2.5rem; padding: 0.2rem 0.8rem; font-weight: 600; background: none; border: 2px solid var(--ink); }
-.known-ceiling button:disabled { opacity: 0.45; }
 
 /* The sheet and its title block, joined the way they are on a real drawing. */
 .test {
@@ -84,7 +79,7 @@ progress:indeterminate { background: repeating-linear-gradient(-45deg, var(--ink
 .stage canvas { opacity: 0; }
 .stage[data-state="ready"] canvas { opacity: 1; cursor: grab; }
 .stage[data-state="ready"] canvas:active { cursor: grabbing; }
-.stage[data-state="ready"] img { visibility: hidden; }
+.stage[data-state="ready"]:not([data-view="photo"]) img { visibility: hidden; }
 
 .label { position: absolute; top: 0; left: 0; visibility: hidden; pointer-events: none; }
 .label span {
@@ -147,8 +142,8 @@ progress:indeterminate { background: repeating-linear-gradient(-45deg, var(--ink
 .known, .ask { padding: 1.1rem 1.2rem 1.3rem; }
 .known h3, .ask h3 { font-size: 1.0625rem; font-weight: 650; margin-bottom: 0.3rem; }
 .known p + p, .straight + p { margin-top: 0.6rem; }
-.straight { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-top: 0.8rem; }
-.straight img { display: block; width: 100%; max-height: 15rem; object-fit: cover; border: 2px solid var(--ink); }
+.straight { display: flex; gap: 0.8rem; margin-top: 0.8rem; }
+.straight img { display: block; height: 17rem; width: auto; max-width: 100%; object-fit: contain; border: 2px solid var(--ink); }
 .problem .straight figcaption { border: 0; padding: 0.3rem 0 0; font-size: 0.95rem; font-weight: 400; color: var(--ink-soft); }
 .ask blockquote { margin: 0 0 0.9rem; }
 .copy { background: var(--ink); color: var(--sheet); border: 0; padding: 0.65rem 1.1rem; font-weight: 600; min-height: 2.75rem; }

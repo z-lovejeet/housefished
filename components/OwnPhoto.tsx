@@ -3,14 +3,13 @@
 import { type DragEvent, useCallback, useEffect, useRef, useState } from "react";
 import { RoomTest } from "@/components/RoomTest";
 import { measurePhoto, openPhoto, type Progress } from "@/lib/measure/client";
-import type { Measured } from "@/lib/measure/messages";
-import { asListing, CEILINGS, type Doubt, millimetres, scaledTo } from "@/lib/room/own";
+import { asListing, type Doubt, millimetres } from "@/lib/room/own";
 import type { Listing } from "@/lib/room/types";
 
 type State =
   | { step: "waiting"; problem?: string }
   | { step: "working"; picture: string; progress: Progress | null }
-  | { step: "done"; listing: Listing; measured: Measured; picture: string };
+  | { step: "done"; listing: Listing };
 
 const firstPicture = (files: FileList | undefined | null) => [...(files ?? [])].find((f) => f.type.startsWith("image/") || /\.(heic|heif)$/i.test(f.name));
 
@@ -21,11 +20,6 @@ export function OwnPhoto({ doubt }: { doubt: Doubt }) {
 
   const clear = useCallback(() => { links.current.forEach((l) => URL.revokeObjectURL(l)); links.current = []; }, []);
   const link = (blob: Blob) => { const url = URL.createObjectURL(blob); links.current.push(url); return url; };
-
-  const show = useCallback((measured: Measured, picture: string, ceiling: number | null) => {
-    const depth = link(new Blob([millimetres(ceiling ? scaledTo(ceiling, measured) : measured) as Uint16Array<ArrayBuffer>]));
-    setState({ step: "done", measured, picture, listing: asListing(`own-${turn.current}-${ceiling ?? "unknown"}`, measured, picture, depth, doubt, ceiling) });
-  }, [doubt]);
 
   const measure = useCallback(async (file: File | undefined) => {
     if (!file) return setState({ step: "waiting", problem: "That isn’t a photo. Use a JPG or PNG, or a screenshot of the listing." });
@@ -38,11 +32,12 @@ export function OwnPhoto({ doubt }: { doubt: Doubt }) {
       setState({ step: "working", picture: shown, progress: null });
       const measured = await measurePhoto(photo, (progress) => current() && setState({ step: "working", picture: shown, progress }));
       if (!current()) return;
-      show(measured, shown, null);
+      const depth = link(new Blob([millimetres(measured) as Uint16Array<ArrayBuffer>]));
+      setState({ step: "done", listing: asListing(`own-${mine}`, measured, shown, depth, doubt) });
     } catch (error) {
       if (current()) setState({ step: "waiting", problem: error instanceof Error ? error.message : "Something went wrong with this photo." });
     }
-  }, [clear, show]);
+  }, [clear, doubt]);
 
   useEffect(() => {
     const paste = (e: ClipboardEvent) => { const file = firstPicture(e.clipboardData?.files); if (file) { e.preventDefault(); void measure(file); } };
@@ -60,8 +55,7 @@ export function OwnPhoto({ doubt }: { doubt: Doubt }) {
   if (state.step === "done") return (
     <div {...drop}>
       {choose}
-      <RoomTest key={state.listing.id} listing={state.listing} folder="" action={<button type="button" className="again" onClick={() => chooser.current?.click()}>Measure another photo</button>}
-        ceiling={state.listing.rooms[0]!.ceiling && <KnownCeiling use={(metres) => show(state.measured, state.picture, metres)} />} />
+      <RoomTest key={state.listing.id} listing={state.listing} folder="" action={<button type="button" className="again" onClick={() => chooser.current?.click()}>Measure another photo</button>} />
     </div>
   );
   return (
@@ -85,17 +79,5 @@ export function OwnPhoto({ doubt }: { doubt: Doubt }) {
         </div>
       )}
     </section>
-  );
-}
-
-/** One size the visitor knows makes every other size much surer. */
-function KnownCeiling({ use }: { use: (metres: number) => void }) {
-  const [text, setText] = useState(""), metres = Number(text.replace(",", ".")), fits = metres >= CEILINGS.low && metres <= CEILINGS.high;
-  return (
-    <form className="known-ceiling" onSubmit={(e) => { e.preventDefault(); if (fits) use(metres); }}>
-      <label htmlFor="ceiling-height">Know the real height?</label>
-      <span><input id="ceiling-height" inputMode="decimal" autoComplete="off" placeholder="2.5" value={text} onChange={(e) => setText(e.target.value)} /> m</span>
-      <button type="submit" disabled={!fits}>Use it</button>
-    </form>
   );
 }

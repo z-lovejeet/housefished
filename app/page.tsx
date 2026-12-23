@@ -5,17 +5,14 @@ import small from "@/eval/real_sizes_small.json";
 import { errorsByRoom } from "@/lib/room/doubt";
 import type { Listing } from "@/lib/room/types";
 import bedroom from "@/public/samples/empty-bedroom/listing.json";
+import sofa from "@/public/samples/green-sofa/listing.json";
 import drawn from "@/public/samples/small-double/listing.json";
 
 const at = (listing: unknown) => ({ listing: listing as Listing, folder: `/samples/${(listing as Listing).id}` });
 const ROOMS = [{ tab: "Real empty bedroom", ...at(bedroom) }, { tab: "Drawn bedroom", ...at(drawn) }];
-const CHECKED = at(drawn);
+const CHECKED = at(sofa);
 /** How wrong the small model was on real rooms. A visitor's own photo gets its ranges from this. */
-const DOUBT = {
-  width: errorsByRoom(small.side.photos, (p) => p.error_pct),
-  ceiling: errorsByRoom(small.height.photos, (p) => p.error_pct),
-  widthWithCeiling: errorsByRoom(small.side.photos, (p) => p.error_with_ceiling_pct),
-};
+const DOUBT = { width: errorsByRoom(small.side.photos), ceiling: errorsByRoom(small.height.photos) };
 
 export default function Home() {
   return (

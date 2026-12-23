@@ -10,7 +10,7 @@ const measured: Measured = {
   raw: new Float32Array([300, 600]), width: 2, height: 1, focal: 1, squareCorners: true,
   walls: { turn: [1, 0, 0, 0, 1, 0, 0, 0, 1], left: 1, right: 2, ceiling: 1, floor: 1.4, far: 3, reach: [1, 2] },
 };
-const twelve = Array.from({ length: 12 }, (_, i) => (i % 2 ? i : -i)), doubt = { width: { lensFound: twelve, lensGuessed: twelve }, ceiling: { lensFound: twelve, lensGuessed: twelve }, widthWithCeiling: { lensFound: twelve.map((e) => e / 4), lensGuessed: twelve } };
+const twelve = Array.from({ length: 12 }, (_, i) => (i % 2 ? i : -i)), doubt = { width: { lensFound: twelve, lensGuessed: twelve }, ceiling: { lensFound: twelve, lensGuessed: twelve } };
 
 test("a range covers nine out of ten past mistakes, and needs at least 9 rooms", () => {
   const { low, high } = honestRange(3, twelve);
@@ -19,8 +19,8 @@ test("a range covers nine out of ten past mistakes, and needs at least 9 rooms",
 });
 
 test("a room's error is the middle one of its photos", () => {
-  const photos = Array.from({ length: 10 }, (_, i) => [1, 5, 30].map((e) => ({ room: `${i}`, trusted: i < 9, error: e }))).flat();
-  const { lensFound, lensGuessed } = errorsByRoom(photos, (p) => p.error);
+  const photos = Array.from({ length: 10 }, (_, i) => [1, 5, 30].map((e) => ({ room: `${i}`, trusted: i < 9, error_pct: e }))).flat();
+  const { lensFound, lensGuessed } = errorsByRoom(photos);
   assert.deepEqual(lensFound, Array(9).fill(5));
   assert.equal(lensGuessed.length, 10); // only one such room, so all rooms are used
 });
@@ -31,13 +31,6 @@ test("a measured photo becomes a room with ranges, and the lens is never claimed
   assert.equal(room.view.lens.trusted, false);
   assert.deepEqual([room.view.walls.left, room.view.walls.right, room.view.walls.ceiling, room.view.walls.floor], [-1, 2, -1, 1.4]);
   assert.deepEqual([...millimetres(measured)], [1000, 2000]);
-});
-
-test("a known ceiling height scales everything and narrows the range", () => {
-  const before = asListing("x", measured, "p", "d", doubt).rooms[0]!.width!, after = asListing("x", measured, "p", "d", doubt, 3).rooms[0]!;
-  assert.deepEqual(after.ceiling, { low: 3, high: 3 });
-  assert.ok(Math.abs(Math.sqrt(after.width!.low * after.width!.high) - 3 * 1.25) < 1e-6);
-  assert.ok(after.width!.high / after.width!.low < before.high / before.low);
 });
 
 test("a photo without both side walls says at least how wide the room is", () => {

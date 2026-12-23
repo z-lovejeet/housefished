@@ -56,7 +56,7 @@ async function measure({ id, photo }: ToWorker): Promise<void> {
     rows: new ort.Tensor("float32", mix(rows), [rows, mix(rows).length / rows]),
     columns: new ort.Tensor("float32", mix(columns), [columns, mix(columns).length / columns]),
   });
-  const raw = toRaw(await answer.metres!.getData() as Float32Array), lens = findLens(raw, w, h), squareCorners = lens.trust >= LENS_TRUST;
+  const raw = toRaw(await answer.metres!.getData() as Float32Array, w, h), lens = findLens(raw, w, h), squareCorners = lens.trust >= LENS_TRUST;
   const focal = squareCorners ? lens.focal : w / 2 / Math.tan((FIXED_LENS * Math.PI) / 360);
   scope.postMessage({ id, kind: "done", measured: { raw, width: w, height: h, focal, squareCorners, walls: seenWalls(raw, focal, w, h) } }, [raw.buffer as ArrayBuffer]);
 }

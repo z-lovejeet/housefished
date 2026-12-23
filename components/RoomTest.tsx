@@ -40,7 +40,7 @@ async function load(listing: Listing, folder: string) {
   return { Stage, shell: buildShell(view, new Uint16Array(depth)), texture };
 }
 
-export function RoomTest({ listing, folder, action, ceiling }: { listing: Listing; folder: string; action?: ReactNode; ceiling?: ReactNode }) {
+export function RoomTest({ listing, folder, action }: { listing: Listing; folder: string; action?: ReactNode }) {
   const room = listing.rooms[0]!, { lens } = room.view;
   const canvas = useRef<HTMLCanvasElement>(null), stage = useRef<Stage | null>(null), touched = useRef(false);
   const labels = { width: useRef<HTMLDivElement>(null), left: useRef<HTMLDivElement>(null), right: useRef<HTMLDivElement>(null) };
@@ -98,8 +98,9 @@ export function RoomTest({ listing, folder, action, ceiling }: { listing: Listin
   return (
     <section className="test" aria-label="Room size and bed test">
       <div className="sheet">
-        <div className="stage" data-state={state}>
-          {/* The same photo sits underneath, so there is something to see before the 3D is ready, or if it can't run. */}
+        <div className="stage" data-state={state} data-view={view}>
+          {/* The same photo sits underneath, so there is something to see before the 3D is ready, or if it can't run. It also fills the thin
+              cracks where the 3D surface is cut between near and far things. */}
           <img src={file(folder, room.view.photo)} alt={`${room.name} as shown in the listing`} />
           <canvas ref={canvas} role="img" aria-label={room.width ? `3D view of the room, about ${metres(room.width)} wide, with a ${bed.name} bed` : "3D view of the room"} />
           <div className="label wide" ref={labels.width}><span>{room.width && metres(room.width)}</span></div>
@@ -133,7 +134,6 @@ export function RoomTest({ listing, folder, action, ceiling }: { listing: Listin
           <div>
             <h3>Ceiling</h3>
             <p>{room.ceiling ? metres(room.ceiling) : "Can’t tell."}</p>
-            {ceiling}
           </div>
           <div>
             <h3>Room length</h3>

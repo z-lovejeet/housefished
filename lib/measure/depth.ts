@@ -1,4 +1,5 @@
 /** Everything around the depth model that runs in the browser: the size it wants the photo in, its position tables, and the scale of its answer. */
+import scale from "../../engine/small_scale.json" with { type: "json" };
 
 /** The model works in squares of 14 x 14 pixels. */
 export const PATCH = 14;
@@ -29,4 +30,13 @@ export function colours(pixels: Uint8ClampedArray, width: number, height: number
   const size = width * height, out = new Float32Array(size * 3);
   for (let i = 0; i < size; i++) for (let c = 0; c < 3; c++) out[c * size + i] = pixels[i * 4 + c]! / 255;
   return out;
+}
+
+/**
+ * From the model's metres, which are only right for the lens it has in mind, to the rule the rest of the code uses:
+ * metres = focal length in pixels * raw / 300. See engine/small_depth.py.
+ */
+export function toRaw(metres: Float32Array, width: number, height: number): Float32Array {
+  const inMind = (height > width ? scale.upright : scale.wide) * Math.max(width, height);
+  return metres.map((m) => (m * 300) / inMind);
 }

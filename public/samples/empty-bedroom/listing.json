@@ -6,10 +6,11 @@
   "note": "A real empty room. We cut this view out of a 360\u00b0 photo, brightened it, and made up the title.",
   "credit": {
    "text": "Sergej Majboroda, Poly Haven",
-   "link": "https://polyhaven.com/a/small_empty_room_1"
+   "link": "https://polyhaven.com/a/small_empty_room_4"
   }
  },
  "editedByUs": [],
+ "editedThing": "window",
  "truth": null,
  "trueLens": 100,
  "photos": [
@@ -25,13 +26,13 @@
    "id": "1",
    "name": "Bedroom",
    "width": {
-    "low": 2.394,
-    "high": 3.517
+    "low": 2.361,
+    "high": 3.469
    },
    "widthAtLeast": null,
    "ceiling": {
-    "low": 2.267,
-    "high": 2.703
+    "low": 2.381,
+    "high": 2.84
    },
    "view": {
     "photo": "1.jpg",
@@ -46,22 +47,22 @@
      "trusted": true
     },
     "rotation": [
-     0.954707,
-     -0.018496,
-     0.296971,
-     -0.009097,
-     0.995785,
-     0.091266,
-     -0.297407,
-     -0.089834,
-     0.950515
+     0.966945,
+     0.022123,
+     -0.254024,
+     0.00318,
+     0.995105,
+     0.098768,
+     0.254966,
+     -0.096311,
+     0.962142
     ],
     "walls": {
-     "left": -1.5619,
-     "right": 1.3399,
-     "ceiling": -0.9713,
-     "floor": 1.5038,
-     "far": 2.9078
+     "left": -1.2651,
+     "right": 1.5969,
+     "ceiling": -1.0075,
+     "floor": 1.593,
+     "far": 2.4008
     }
    }
   }
