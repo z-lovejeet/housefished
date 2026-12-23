@@ -1,6 +1,6 @@
 """Compares two photos of a home and says where they don't agree.
 
-The limits below were chosen on drawn rooms 201 to 212, 301 to 312 and 401 to 412, and committed before rooms 501 to 512 were drawn.
+The limits below were chosen on drawn rooms 201 to 212, 301 to 312 and 401 to 412, and committed before rooms 501 to 512 were scored.
 Don't tune them on test rooms.
 """
 from dataclasses import dataclass, field, replace

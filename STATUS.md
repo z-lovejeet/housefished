@@ -1,11 +1,13 @@
 # STATUS
 
-Updated: 22 December 2026, evening (IST). Submit on the evening of 24 December. Hard deadline: 26 December, 3:30 am IST (seen in the Devpost header on 22 December).
+Updated: 23 December 2026 (IST). Submit on the evening of 24 December. Hard deadline: 26 December, 3:30 am IST (seen in the Devpost header on 22 December).
 
 Full brief: `../../slay-hacks-2026/05-decision/build-files/HOUSEFISHED.md` (outside this repo). Read it first, especially sections 1, 12 and 13.
 
 ## Where we are
-**The website and the 3D bed test work on this Mac** (not online yet). They run on one computer-drawn room, labelled as drawn on the page.
+**The website works on this Mac** (not online yet): room size, 3D room with a true-size bed, and the check for photos that don't agree.
+It runs on one computer-drawn listing with three photos, labelled as drawn on the page. We painted over the window in photo 2 ourselves, and the page says so.
+All scores are in `eval/RESULTS.md`, written by `python -m eval.report`.
 **Phase 0 still waits for the builder's photos and tape measurements.** No real photo has been tested, so there is no real accuracy number.
 The builder asked on 22 December to start the website before phase 0. The gate still stands: if real rooms fail it, stop and show the numbers.
 
@@ -20,11 +22,15 @@ Over 30%: stop, show the numbers, recommend FullTape (already built and live).
 
 ## Commands
 Use `.venv/bin/python`. `uv sync` rebuilds the environment.
-- `-m pytest -q`: 21 tests, about 9 seconds
+- `-m pytest -q`: 46 tests, about 10 seconds
 - `-m eval.simulate`: 960 simulated photos, about 50 seconds, writes `eval/simulation.json`
 - `npm run dev`, `npm run build`: the site
-- `npm run typecheck` and `npm test`: the web code, 26 tests, under a second
-- `npm run sample`: draws the sample room, measures it, writes `public/samples/`, about 30 seconds
+- `npm run typecheck` and `npm test`: the web code, 32 tests, under a second
+- `npm run test:site`: 22 checks in real Chrome, desktop and phone, about 15 seconds. Needs the site running on port 3210, or give it an address.
+  One check compares the numbers on the page with the saved results. If it fails on `npm run dev`, restart the server first: it can hold on to an old file.
+- `npm run sample`: draws the sample room, measures it, writes `public/samples/`, about 2 minutes. `-m engine.build_sample` alone, without drawing, is 30 seconds
+- `node tools/draw/draw_pairs.mjs 501 512 && .venv/bin/python -m eval.agree`: the photo-check test. Drawing takes about 7 minutes the first time, scoring 4 to 5
+- `-m eval.report`: writes `eval/RESULTS.md`
 - `node tools/draw/draw_rooms.mjs 101 112 && .venv/bin/python -m eval.drawn`: the drawn-room test, about 4 minutes the first time, then 20 seconds. Writes `eval/drawn.json`
 - `-m eval.phase0`: the real-room test, writes `eval/phase0.json`
 
@@ -39,7 +45,23 @@ Use `.venv/bin/python`. `uv sync` rebuilds the environment.
 - `eval/drawn.py`: 12 random drawn rooms, one photo facing a wall and one from a corner. **Not real rooms**, and the page says so.
 - `engine/build_sample.py`: photo to `listing.json` plus a depth file. Ranges come from the errors on the drawn rooms, until there are 9 real ones.
 - `lib/room/`: photo and depth to a 3D surface, bed test, rounding. `lib/scene/`: the three.js stage. `components/RoomTest.tsx`: the page's main part.
-- Checked in real Chrome at desktop and iPhone size, on the production build: views, bed choice, slider by keyboard, turning, page scrolling over the 3D, less-motion setting, and a browser without 3D.
+
+- `engine/place.py`: where both cameras stood. Three methods propose, and four checks must agree (depth, colour, slide test, facing).
+- `engine/compare.py`: agree, disagree or can't tell, for each window, door and fireplace. `engine/agree.py` holds the geometry, `engine/see.py` the models.
+- `components/PhotoCheck.tsx`: two photos side by side, the spot circled in red pencil, how we know, and a question to copy.
+
+## The photo check: how it got here
+Each version was locked in a commit, then scored on drawn rooms it had never seen. **Keep doing this: change a rule, then draw fresh rooms (601 to 612 next).**
+1. One 3D model places the photos: 0 false alarms, 2 of 12 edits caught.
+2. A fixed number of matching points: 0 false alarms, 1 of 12 caught. Bare rooms can't have that many points.
+3. The slide test: never scored on unseen rooms. The sample itself showed a false alarm: a photo looking the other way in the same room.
+   The tests had no such photos. Now every room has one (`c.jpg`).
+4. Now: the big model must agree which way the cameras faced, and something else on the same wall must match before any alarm.
+   **On unseen rooms 501 to 512: 0 false alarms in 24 honest pairs, 0 of 12 different-room pairs compared, and 2 of 12 edits caught.**
+   8 of the 12 edited pairs were placed. The misses: 4 not placed, 3 where the detector wasn't sure the drawn window was a window, 3 partly hidden.
+   So it is safe but misses most edits. Drawn windows have flat grey glass, so test on real photos before tuning again.
+
+Two mistakes in my own test photos were fixed on the way: "edited" rooms had changed colours and light everywhere, not only at the window.
 
 ## Found so far
 - **Drawn rooms, photo facing a wall: typical width error 9.4%, worst 16.5%, both walls found in 12 of 12.** All 12 came out too small.
@@ -70,7 +92,8 @@ Use `.venv/bin/python`. `uv sync` rebuilds the environment.
 - `samples/` may hold drawn photos only. Original photos are never committed. Remove GPS data from any photo before it becomes a sample.
 
 ## Next
-1. Contradictions between two photos (phase 2), tested on drawn pairs where we know the answer: honest pairs, and pairs with a window removed.
-2. Phase 0 on the real photos, as soon as they arrive. Report every number, good or bad.
+1. Phase 0 on the real photos, as soon as they arrive. Then compare the four photos of each real room with each other: every pair is honest, so any alarm is a false one.
+2. Paint over the window in a few real photos and see how many are caught. Real photos have more detail than the drawn ones, so this may go better. Not known yet.
 3. Use doors to correct the size. Decide the rule on drawn rooms, then test it on real ones.
-4. Ask before putting it online on Vercel.
+4. When the new keys are in `.env.local`: use `lib/vision` as a second opinion before an alarm. Try it on drawn photos first.
+5. Ask before putting it online on Vercel, and before pushing to GitHub. The builder picks a licence for the repo.

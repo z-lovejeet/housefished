@@ -57,11 +57,11 @@ function Photos() {
       <div>
         <h3>Photos that don’t agree</h3>
         <p>We tested {rows.reduce((n, r) => n + r.total, 0)} pairs of drawn photos of rooms the check had never seen. It raised {honest.alarm === 0 ? "no false alarms" : `${honest.alarm} false ${honest.alarm === 1 ? "alarm" : "alarms"}`} on {honest.total} honest pairs, and caught {edited.alarm} of {edited.total} missing windows.</p>
-        <p>It’s built to stay quiet when it isn’t sure. So “nothing found” never means the photos are unedited. We haven’t tested it on real listings yet.</p>
+        <p>It’s built to stay quiet when it isn’t sure, so it misses most edits today. “Nothing found” never means the photos are unedited. We haven’t tested it on real listings yet.</p>
       </div>
       <table className="score">
         <thead>
-          <tr><td /><th scope="col">Says they don’t agree</th><th scope="col">Finds nothing wrong</th><th scope="col">Says it can’t compare</th></tr>
+          <tr><td /><th scope="col">Says they don’t agree</th><th scope="col">Raises nothing</th><th scope="col">Says it can’t compare</th></tr>
         </thead>
         <tbody>
           {rows.map((r) => (

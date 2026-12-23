@@ -25,16 +25,16 @@ const VERDICT: Record<BedTest["fit"], string> = {
 /** How long the plain listing photo stays before the room opens up. */
 const LOOK_FIRST = 1600;
 
-async function loadStage(canvas: HTMLCanvasElement, listing: Listing, folder: string, onLabels: (labels: Labels) => void): Promise<Stage> {
-  const room = listing.rooms[0]!;
-  const [scene, three, depth] = await Promise.all([
+/** Fetches everything the 3D view needs. Touches nothing on the page, so it's safe to throw away. */
+async function load(listing: Listing, folder: string) {
+  const { view } = listing.rooms[0]!;
+  const [{ Stage }, three, depth] = await Promise.all([
     import("@/lib/scene/stage"),
     import("three"),
-    fetch(`${folder}/${room.view.depth}`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`depth map: ${r.status}`)))),
+    fetch(`${folder}/${view.depth}`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`depth map: ${r.status}`)))),
   ]);
-  const texture = await new three.TextureLoader().loadAsync(`${folder}/${room.view.photo}`);
-  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  return new scene.Stage(canvas, room, buildShell(room.view, new Uint16Array(depth)), texture, still, onLabels);
+  const texture = await new three.TextureLoader().loadAsync(`${folder}/${view.photo}`);
+  return { Stage, shell: buildShell(view, new Uint16Array(depth)), texture };
 }
 
 export function RoomTest({ listing, folder }: { listing: Listing; folder: string }) {
@@ -58,8 +58,10 @@ export function RoomTest({ listing, folder }: { listing: Listing; folder: string
         if (p) label.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
       }
     };
-    loadStage(canvas.current!, listing, folder, place).then((made) => {
-      if (gone) return made.dispose();
+    load(listing, folder).then(({ Stage, shell, texture }) => {
+      if (gone) return;
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const made = new Stage(canvas.current!, room, shell, texture, still, place);
       stage.current = made;
       made.setBed(BEDS[0]!, 0.5);
       setState("ready");

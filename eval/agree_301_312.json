@@ -11,6 +11,12 @@
    "caught": 0,
    "pairs_with_a_false_alarm": 0
   },
+  "other_way": {
+   "pairs": 12,
+   "compared": 0,
+   "caught": 0,
+   "pairs_with_a_false_alarm": 0
+  },
   "edited": {
    "pairs": 12,
    "compared": 9,
@@ -40,7 +46,8 @@
     "slid": 24.17,
     "depth": 0.99,
     "colour": 0.98,
-    "overlap": 0.71
+    "overlap": 0.71,
+    "facing": 6.08
    },
    "findings": [
     {
@@ -72,7 +79,8 @@
     "slid": 94.67,
     "depth": 0.98,
     "colour": 0.63,
-    "overlap": 0.75
+    "overlap": 0.75,
+    "facing": 1.75
    },
    "findings": [
     {
@@ -116,7 +124,8 @@
     "slid": 90.08,
     "depth": 0.99,
     "colour": 0.6,
-    "overlap": 0.64
+    "overlap": 0.64,
+    "facing": 2.89
    },
    "findings": [
     {
@@ -148,7 +157,8 @@
     "slid": 131.08,
     "depth": 0.99,
     "colour": 0.88,
-    "overlap": 0.66
+    "overlap": 0.66,
+    "facing": 5.03
    },
    "findings": [
     {
@@ -192,7 +202,8 @@
     "slid": 143.33,
     "depth": 0.97,
     "colour": 0.83,
-    "overlap": 0.63
+    "overlap": 0.63,
+    "facing": 2.88
    },
    "findings": [
     {
@@ -236,7 +247,8 @@
     "slid": 42.33,
     "depth": 0.97,
     "colour": 0.94,
-    "overlap": 0.54
+    "overlap": 0.54,
+    "facing": 2.3
    },
    "findings": [
     {
@@ -274,7 +286,8 @@
     "slid": 68.83,
     "depth": 1.0,
     "colour": 0.91,
-    "overlap": 0.63
+    "overlap": 0.63,
+    "facing": 1.44
    },
    "findings": [
     {
@@ -324,7 +337,8 @@
     "slid": 102.17,
     "depth": 0.99,
     "colour": 0.96,
-    "overlap": 0.59
+    "overlap": 0.59,
+    "facing": 5.24
    },
    "findings": [
     {
@@ -362,7 +376,8 @@
     "slid": 10.42,
     "depth": 0.92,
     "colour": 0.95,
-    "overlap": 0.24
+    "overlap": 0.24,
+    "facing": 8.41
    },
    "findings": []
   },
@@ -381,7 +396,8 @@
     "slid": 72.33,
     "depth": 0.92,
     "colour": 0.63,
-    "overlap": 0.44
+    "overlap": 0.44,
+    "facing": 9.65
    },
    "findings": []
   },
@@ -400,7 +416,8 @@
     "slid": 128.25,
     "depth": 0.99,
     "colour": 0.96,
-    "overlap": 0.6
+    "overlap": 0.6,
+    "facing": 2.48
    },
    "findings": [
     {
@@ -438,7 +455,8 @@
     "slid": 82.83,
     "depth": 0.96,
     "colour": 0.93,
-    "overlap": 0.69
+    "overlap": 0.69,
+    "facing": 4.79
    },
    "findings": [
     {
@@ -462,6 +480,246 @@
    ]
   },
   {
+   "kind": "other_way",
+   "photos": [
+    "301-a",
+    "301-c"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 22,
+    "slid": 6.08,
+    "depth": 0.85,
+    "colour": 0.92,
+    "overlap": 0.77,
+    "facing": 178.94
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "302-a",
+    "302-c"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 216,
+    "slid": 88.5,
+    "depth": 0.87,
+    "colour": 0.43,
+    "overlap": 0.77,
+    "facing": 177.68
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "303-a",
+    "303-c"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 283,
+    "slid": 123.58,
+    "depth": 0.98,
+    "colour": 0.33,
+    "overlap": 0.9,
+    "facing": 177.76
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "304-a",
+    "304-c"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 62,
+    "slid": 19.58,
+    "depth": 0.89,
+    "colour": 0.66,
+    "overlap": 0.47,
+    "facing": 177.14
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "305-a",
+    "305-c"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 127,
+    "slid": 35.58,
+    "depth": 1.0,
+    "colour": 0.8,
+    "overlap": 0.46,
+    "facing": 88.59
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "306-a",
+    "306-c"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 111,
+    "slid": 37.17,
+    "depth": 0.9,
+    "colour": 0.82,
+    "overlap": 0.72,
+    "facing": 124.85
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "307-a",
+    "307-c"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 91,
+    "slid": 10.92,
+    "depth": 0.87,
+    "colour": 0.42,
+    "overlap": 0.34,
+    "facing": 178.7
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "308-a",
+    "308-c"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 117,
+    "slid": 50.75,
+    "depth": 0.93,
+    "colour": 0.7,
+    "overlap": 0.52,
+    "facing": 179.45
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "309-a",
+    "309-c"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 7,
+    "slid": 2.42,
+    "depth": 0.96,
+    "colour": 0.69,
+    "overlap": 0.68,
+    "facing": 89.95
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "310-a",
+    "310-c"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 73,
+    "slid": 24.0,
+    "depth": 0.87,
+    "colour": 0.4,
+    "overlap": 0.74,
+    "facing": 95.69
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "311-a",
+    "311-c"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 104,
+    "slid": 28.83,
+    "depth": 0.82,
+    "colour": 0.8,
+    "overlap": 0.68,
+    "facing": 89.63
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "312-a",
+    "312-c"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 10,
+    "slid": 2.67,
+    "depth": 0.95,
+    "colour": 0.93,
+    "overlap": 0.51,
+    "facing": 89.37
+   },
+   "findings": []
+  },
+  {
    "kind": "edited",
    "photos": [
     "301-a",
@@ -476,7 +734,8 @@
     "slid": 5.08,
     "depth": 0.98,
     "colour": 0.95,
-    "overlap": 0.94
+    "overlap": 0.94,
+    "facing": 18.68
    },
    "findings": []
   },
@@ -495,7 +754,8 @@
     "slid": 82.17,
     "depth": 0.98,
     "colour": 0.61,
-    "overlap": 0.67
+    "overlap": 0.67,
+    "facing": 7.5
    },
    "findings": [
     {
@@ -533,7 +793,8 @@
     "slid": 80.92,
     "depth": 0.99,
     "colour": 0.54,
-    "overlap": 0.63
+    "overlap": 0.63,
+    "facing": 2.67
    },
    "findings": []
   },
@@ -544,22 +805,23 @@
     "304-b-edited"
    ],
    "compared": true,
-   "caught": false,
+   "caught": true,
    "false_alarms": 0,
-   "agreed": 3,
+   "agreed": 2,
    "evidence": {
     "lined_up": 448,
     "slid": 115.08,
     "depth": 0.97,
     "colour": 0.71,
-    "overlap": 0.66
+    "overlap": 0.66,
+    "facing": 0.02
    },
    "findings": [
     {
-     "state": "agree",
+     "state": "disagree",
      "thing": "window",
      "seen_in": "304-a",
-     "why": "both photos show it"
+     "why": "the other photo shows plain wall there"
     },
     {
      "state": "agree",
@@ -590,7 +852,8 @@
     "slid": 137.92,
     "depth": 0.98,
     "colour": 0.79,
-    "overlap": 0.48
+    "overlap": 0.48,
+    "facing": 0.02
    },
    "findings": [
     {
@@ -622,7 +885,8 @@
     "slid": 39.92,
     "depth": 0.97,
     "colour": 0.86,
-    "overlap": 0.56
+    "overlap": 0.56,
+    "facing": 0.0
    },
    "findings": [
     {
@@ -654,7 +918,8 @@
     "slid": 68.83,
     "depth": 1.0,
     "colour": 0.88,
-    "overlap": 0.6
+    "overlap": 0.6,
+    "facing": 2.18
    },
    "findings": [
     {
@@ -690,28 +955,29 @@
     "308-b-edited"
    ],
    "compared": true,
-   "caught": true,
+   "caught": false,
    "false_alarms": 0,
-   "agreed": 1,
+   "agreed": 0,
    "evidence": {
-    "lined_up": 280,
-    "slid": 41.5,
-    "depth": 0.99,
-    "colour": 0.91,
-    "overlap": 0.62
+    "lined_up": 218,
+    "slid": 26.0,
+    "depth": 0.98,
+    "colour": 0.78,
+    "overlap": 0.67,
+    "facing": 13.54
    },
    "findings": [
     {
-     "state": "disagree",
+     "state": "cant_tell",
      "thing": "window",
      "seen_in": "308-a",
-     "why": "the other photo shows plain wall there"
+     "why": "partly hidden, at the edge of the photo, or too small"
     },
     {
-     "state": "agree",
+     "state": "cant_tell",
      "thing": "radiator",
      "seen_in": "308-b-edited",
-     "why": "both photos show it"
+     "why": "partly hidden, at the edge of the photo, or too small"
     }
    ]
   },
@@ -730,7 +996,8 @@
     "slid": 10.75,
     "depth": 0.91,
     "colour": 0.92,
-    "overlap": 0.25
+    "overlap": 0.25,
+    "facing": 9.66
    },
    "findings": []
   },
@@ -749,7 +1016,8 @@
     "slid": 75.25,
     "depth": 0.94,
     "colour": 0.56,
-    "overlap": 0.47
+    "overlap": 0.47,
+    "facing": 94.38
    },
    "findings": []
   },
@@ -768,7 +1036,8 @@
     "slid": 104.92,
     "depth": 0.99,
     "colour": 0.85,
-    "overlap": 0.62
+    "overlap": 0.62,
+    "facing": 3.48
    },
    "findings": [
     {
@@ -800,7 +1069,8 @@
     "slid": 10.5,
     "depth": 0.95,
     "colour": 0.87,
-    "overlap": 0.73
+    "overlap": 0.73,
+    "facing": 3.22
    },
    "findings": [
     {
@@ -832,7 +1102,8 @@
     "slid": 1.75,
     "depth": 0.72,
     "colour": 0.42,
-    "overlap": 0.15
+    "overlap": 0.15,
+    "facing": 11.63
    },
    "findings": []
   },
@@ -851,7 +1122,8 @@
     "slid": 33.42,
     "depth": 0.84,
     "colour": 0.4,
-    "overlap": 0.21
+    "overlap": 0.21,
+    "facing": 5.05
    },
    "findings": []
   },
@@ -870,7 +1142,8 @@
     "slid": 63.25,
     "depth": 0.8,
     "colour": 0.37,
-    "overlap": 0.49
+    "overlap": 0.49,
+    "facing": 15.75
    },
    "findings": []
   },
@@ -889,7 +1162,8 @@
     "slid": 18.67,
     "depth": 0.87,
     "colour": 0.59,
-    "overlap": 0.4
+    "overlap": 0.4,
+    "facing": 127.87
    },
    "findings": []
   },
@@ -908,7 +1182,8 @@
     "slid": 46.25,
     "depth": 0.89,
     "colour": 0.53,
-    "overlap": 0.77
+    "overlap": 0.77,
+    "facing": 172.9
    },
    "findings": []
   },
@@ -927,7 +1202,8 @@
     "slid": 5.67,
     "depth": 0.57,
     "colour": 0.59,
-    "overlap": 0.41
+    "overlap": 0.41,
+    "facing": 8.78
    },
    "findings": []
   },
@@ -946,7 +1222,8 @@
     "slid": 5.25,
     "depth": 0.67,
     "colour": 0.48,
-    "overlap": 0.62
+    "overlap": 0.62,
+    "facing": 169.17
    },
    "findings": []
   },
@@ -965,7 +1242,8 @@
     "slid": 2.58,
     "depth": 0.55,
     "colour": 0.74,
-    "overlap": 0.18
+    "overlap": 0.18,
+    "facing": 37.94
    },
    "findings": []
   },
@@ -984,7 +1262,8 @@
     "slid": 3.17,
     "depth": 0.85,
     "colour": 0.51,
-    "overlap": 0.3
+    "overlap": 0.3,
+    "facing": 4.11
    },
    "findings": []
   },
@@ -1003,7 +1282,8 @@
     "slid": 2.58,
     "depth": 0.98,
     "colour": 0.51,
-    "overlap": 0.45
+    "overlap": 0.45,
+    "facing": 92.33
    },
    "findings": []
   },
@@ -1022,7 +1302,8 @@
     "slid": 20.0,
     "depth": 0.68,
     "colour": 0.71,
-    "overlap": 0.55
+    "overlap": 0.55,
+    "facing": 23.39
    },
    "findings": []
   },
@@ -1041,7 +1322,8 @@
     "slid": 35.75,
     "depth": 0.81,
     "colour": 0.79,
-    "overlap": 0.94
+    "overlap": 0.94,
+    "facing": 160.9
    },
    "findings": []
   }

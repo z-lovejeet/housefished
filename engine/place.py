@@ -7,7 +7,7 @@ details line up than anywhere near it. That works in a bare room as well as in a
 Why the facing test: a room looks much the same in both directions. Walls and floorboards alone once lined up a photo of the window wall with
 a photo of the wall opposite, and then the window seemed to be missing.
 
-The limits were chosen on drawn rooms 201 to 212, 301 to 312 and 401 to 412, and committed before rooms 501 to 512 were drawn.
+The limits were chosen on drawn rooms 201 to 212, 301 to 312 and 401 to 412, and committed before rooms 501 to 512 were scored.
 """
 from dataclasses import dataclass, replace
 

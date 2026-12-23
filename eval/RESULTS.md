@@ -24,37 +24,41 @@ Make it again: `node tools/draw/draw_rooms.mjs 101 112 && python -m eval.drawn`
 
 In the edited photos only the window is painted over, the way a photo editor would do it. Everything else stays the same, pixel for pixel.
 
-### Final test: rooms 401 to 412
+### Final test: rooms 501 to 512
 
-The rules were committed before these rooms were drawn.
-
-| Pairs | Number | Edit caught | Pairs with a false alarm | Nothing found, or can't tell | Not compared |
-| --- | --- | --- | --- | --- | --- |
-| Honest photos of one room | 12 |  | 0 | 12 | 0 |
-| Window painted over in one photo | 12 | 1 | 0 | 3 | 8 |
-| Photos of two different rooms | 12 |  | 0 | 1 | 11 |
-
-Make it again: `node tools/draw/draw_pairs.mjs 401 412 && python -m eval.agree`
-
-### Practice rooms: 201 to 212 and 301 to 312
-
-These rooms were used to choose the rules, so the score flatters us.
+The rules were committed before these photos were scored or looked at.
 
 | Pairs | Number | Edit caught | Pairs with a false alarm | Nothing found, or can't tell | Not compared |
 | --- | --- | --- | --- | --- | --- |
-| Honest photos of one room | 24 |  | 1 | 23 | 0 |
-| Window painted over in one photo | 24 | 13 | 0 | 6 | 5 |
-| Photos of two different rooms | 24 |  | 0 | 0 | 24 |
-
-### The first version did much worse
-
-It was locked and tested on rooms 301 to 312 when they were still unseen. It caught too little, so placing the photos was rebuilt, and those rooms became practice rooms.
-
-| Pairs | Number | Edit caught | Pairs with a false alarm | Nothing found, or can't tell | Not compared |
-| --- | --- | --- | --- | --- | --- |
-| Honest photos of one room | 12 |  | 0 | 8 | 4 |
-| Window painted over in one photo | 12 | 2 | 0 | 2 | 8 |
+| Honest photos of one room | 12 |  | 0 | 11 | 1 |
+| Honest, but the second photo looks the other way | 12 |  | 0 | 0 | 12 |
+| Window painted over in one photo | 12 | 2 | 0 | 6 | 4 |
 | Photos of two different rooms | 12 |  | 0 | 0 | 12 |
+
+Make it again: `node tools/draw/draw_pairs.mjs 501 512 && python -m eval.agree`
+
+### How we got here
+
+Each version was locked, then tested on rooms it had never seen. When a version did badly, those rooms became practice rooms and the next version got fresh ones. We never went back to pick the best score.
+
+The first form of version 3 was locked too, but never scored. Our own sample listing showed a false alarm that the tests had missed: an honest photo that looks the other way in the same room. We fixed that, and since then every test includes such photos.
+
+| Version | Unseen rooms | Honest pairs with a false alarm | Edits caught | Different rooms compared by mistake |
+| --- | --- | --- | --- | --- |
+| 1. One 3D model places the photos | 301 to 312 | 0 of 12 | 2 of 12 | 0 of 12 |
+| 2. Several methods, a fixed number of matching points | 401 to 412 | 0 of 12 | 1 of 12 | 1 of 12 |
+| 3. The slide test (now) | 501 to 512 | 0 of 12 | 2 of 12 | 0 of 12 |
+
+### Practice rooms: 201 to 212, 301 to 312 and 401 to 412
+
+These rooms were used to choose the rules, so this score flatters us.
+
+| Pairs | Number | Edit caught | Pairs with a false alarm | Nothing found, or can't tell | Not compared |
+| --- | --- | --- | --- | --- | --- |
+| Honest photos of one room | 36 |  | 0 | 34 | 2 |
+| Honest, but the second photo looks the other way | 36 |  | 0 | 2 | 34 |
+| Window painted over in one photo | 36 | 22 | 0 | 8 | 6 |
+| Photos of two different rooms | 36 |  | 0 | 0 | 36 |
 
 ## What these tests can't tell you
 

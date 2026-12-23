@@ -59,7 +59,7 @@ def main() -> None:
     final = load("agree")
     practice = [load(f"agree_{rooms}") for rooms in ("201_212", "301_312", "401_412")]
     joined = {"pairs": [p for d in practice for p in d["pairs"]]}
-    versions = [("1. One 3D model places the photos", load("agree_301_312_first_version")), ("2. Four methods, a fixed number of matching points", load("agree_401_412_second_version")), ("3. The slide test (now)", final)]
+    versions = [("1. One 3D model places the photos", load("agree_301_312_first_version")), ("2. Several methods, a fixed number of matching points", load("agree_401_412_second_version")), ("3. The slide test (now)", final)]
     text = f"""# Results
 
 Written by `python -m eval.report` from the saved test results. Nothing here is typed by hand.
@@ -83,7 +83,7 @@ In the edited photos only the window is painted over, the way a photo editor wou
 
 ### Final test: rooms {final["rooms"][0]} to {final["rooms"][1]}
 
-The rules were committed before these rooms were drawn.
+The rules were committed before these photos were scored or looked at.
 
 {table(HEAD, outcome(final))}
 
@@ -92,6 +92,8 @@ Make it again: `node tools/draw/draw_pairs.mjs 501 512 && python -m eval.agree`
 ### How we got here
 
 Each version was locked, then tested on rooms it had never seen. When a version did badly, those rooms became practice rooms and the next version got fresh ones. We never went back to pick the best score.
+
+The first form of version 3 was locked too, but never scored. Our own sample listing showed a false alarm that the tests had missed: an honest photo that looks the other way in the same room. We fixed that, and since then every test includes such photos.
 
 {table(["Version", "Unseen rooms", "Honest pairs with a false alarm", "Edits caught", "Different rooms compared by mistake"], [history(name, d) for name, d in versions])}
 

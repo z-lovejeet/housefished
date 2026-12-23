@@ -12,7 +12,8 @@
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --test 'tests/web/*.test.ts'",
-    "sample": "node tools/draw/draw_sample.mjs && .venv/bin/python -m engine.build_sample"
+    "sample": "node tools/draw/draw_sample.mjs && .venv/bin/python -m engine.build_sample",
+    "test:site": "node tests/browser/check_site.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

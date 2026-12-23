@@ -11,7 +11,8 @@ export function PencilRing({ corners, delay = 0 }: { corners: Point[]; delay?: n
   const svg = useRef<SVGSVGElement>(null);
   const [seen, setSeen] = useState(false);
   useEffect(() => {
-    const watcher = new IntersectionObserver(([entry]) => entry?.isIntersecting && setSeen(true), { threshold: 0.45 });
+    // The margin counts everything above the screen as seen, so jumping past a photo doesn't leave it without its ring.
+    const watcher = new IntersectionObserver(([entry]) => entry?.isIntersecting && setSeen(true), { threshold: 0.45, rootMargin: "100000px 0px 0px 0px" });
     watcher.observe(svg.current!);
     return () => watcher.disconnect();
   }, []);
