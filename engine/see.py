@@ -59,11 +59,13 @@ def find_things(image: np.ndarray, threshold: float = 0.35, things: tuple[str, .
 @lru_cache(maxsize=1)
 def _matcher():
     # The library looks for its weights in PyTorch's download folder. Point that at the files we already have, so it never downloads.
+    # The links don't name the whole path, so the project can be moved to another place.
     folder = MODELS / "hub/checkpoints"
     folder.mkdir(parents=True, exist_ok=True)
     for name, file in (("aliked-n16.pth", "aliked-n16.pth"), ("aliked_lightglue_v0-1_arxiv.pth", "aliked_lightglue.pth")):
         if not (folder / name).exists():
-            (folder / name).symlink_to(MODELS / file)
+            (folder / name).unlink(missing_ok=True)
+            (folder / name).symlink_to(Path("../..") / file)
     torch.hub.set_dir(str(folder.parent))
     from lightglue.aliked import ALIKED
     from lightglue.lightglue import LightGlue

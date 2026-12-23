@@ -2,7 +2,10 @@
 
 Updated: 23 December 2026, evening (IST). Submit on the evening of 24 December. Hard deadline: 26 December, 3:30 am IST.
 
-Full brief: `../../slay-hacks-2026/05-decision/build-files/HOUSEFISHED.md` (outside this repo). Read sections 1, 5 and 16 first.
+Full brief: `HOUSEFISHED.md` in this folder (kept out of git). Read sections 1, 5 and 16 first.
+
+**The project lives on the builder's Seagate SSD since 23 December**, in `Projects/Hackathon Projects/housefished`. The drive has to be plugged in to work on it.
+The SSD holds the only copy until the repo is on GitHub.
 
 ## Where we are
 **The website is finished and tested on this Mac. It isn't online yet.** It has:
