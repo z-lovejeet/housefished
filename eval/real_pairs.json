@@ -1,11 +1,6 @@
 {
  "what": "real rooms, photographed with an iPhone",
  "rooms": [
-  "activity",
-  "classroom",
-  "coffee_room",
-  "computer",
-  "honka",
   "koivu",
   "kokko",
   "olohuone",
@@ -14,19 +9,25 @@
  ],
  "summary": {
   "honest": {
-   "pairs": 30,
-   "compared": 6,
+   "pairs": 46,
+   "compared": 23,
    "caught": 0,
    "pairs_with_a_false_alarm": 0
   },
   "other_way": {
    "pairs": 20,
-   "compared": 0,
+   "compared": 1,
    "caught": 0,
    "pairs_with_a_false_alarm": 0
   },
-  "different_rooms": {
+  "edited": {
    "pairs": 10,
+   "compared": 9,
+   "caught": 6,
+   "pairs_with_a_false_alarm": 0
+  },
+  "different_rooms": {
+   "pairs": 5,
    "compared": 0,
    "caught": 0,
    "pairs_with_a_false_alarm": 0
@@ -36,8 +37,8 @@
   {
    "kind": "honest",
    "photos": [
-    "activity/frame_00265",
-    "activity/frame_00628"
+    "koivu/frame_00001",
+    "koivu/frame_00121"
    ],
    "painted_over": null,
    "compared": false,
@@ -45,532 +46,13 @@
    "false_alarms": 0,
    "agreed": 0,
    "evidence": {
-    "lined_up": 4.0,
-    "slid": 0.08,
-    "depth": 0.99,
+    "lined_up": 6.0,
+    "slid": 2.58,
+    "depth": 0.91,
     "colour": 0.23,
-    "overlap": 0.11,
-    "facing": 0.01
-   },
-   "findings": []
-  },
-  {
-   "kind": "honest",
-   "photos": [
-    "activity/frame_00370",
-    "activity/frame_00735"
-   ],
-   "painted_over": null,
-   "compared": false,
-   "caught": false,
-   "false_alarms": 0,
-   "agreed": 0,
-   "evidence": {
-    "lined_up": 242.0,
-    "slid": 21.25,
-    "depth": 0.88,
-    "colour": 0.57,
-    "overlap": 0.24,
-    "facing": 2.19
-   },
-   "findings": []
-  },
-  {
-   "kind": "honest",
-   "photos": [
-    "activity/frame_00508",
-    "activity/frame_00688"
-   ],
-   "painted_over": null,
-   "compared": false,
-   "caught": false,
-   "false_alarms": 0,
-   "agreed": 0,
-   "evidence": {
-    "lined_up": 5.0,
-    "slid": 0.08,
-    "depth": 0.89,
-    "colour": 0.19,
-    "overlap": 0.97,
-    "facing": 160.14
-   },
-   "findings": []
-  },
-  {
-   "kind": "other_way",
-   "photos": [
-    "activity/frame_00250",
-    "activity/frame_00508"
-   ],
-   "painted_over": null,
-   "compared": false,
-   "caught": false,
-   "false_alarms": 0,
-   "agreed": 0,
-   "evidence": {
-    "lined_up": 0.0,
-    "slid": 0.0,
-    "depth": 0.0,
-    "colour": 0.0,
-    "overlap": 0.0,
-    "facing": 0.0
-   },
-   "findings": []
-  },
-  {
-   "kind": "other_way",
-   "photos": [
-    "activity/frame_00448",
-    "activity/frame_00553"
-   ],
-   "painted_over": null,
-   "compared": false,
-   "caught": false,
-   "false_alarms": 0,
-   "agreed": 0,
-   "evidence": {
-    "lined_up": 14.0,
-    "slid": 0.0,
-    "depth": 0.49,
-    "colour": 0.03,
-    "overlap": 0.11,
-    "facing": 87.14
-   },
-   "findings": []
-  },
-  {
-   "kind": "honest",
-   "photos": [
-    "classroom/frame_00153",
-    "classroom/frame_00621"
-   ],
-   "painted_over": null,
-   "compared": false,
-   "caught": false,
-   "false_alarms": 0,
-   "agreed": 0,
-   "evidence": {
-    "lined_up": 76.0,
-    "slid": 7.42,
-    "depth": 0.99,
-    "colour": 0.65,
-    "overlap": 0.13,
-    "facing": 1.74
-   },
-   "findings": []
-  },
-  {
-   "kind": "honest",
-   "photos": [
-    "classroom/frame_00365",
-    "classroom/frame_00576"
-   ],
-   "painted_over": null,
-   "compared": false,
-   "caught": false,
-   "false_alarms": 0,
-   "agreed": 0,
-   "evidence": {
-    "lined_up": 40.0,
-    "slid": 4.67,
-    "depth": 1.0,
-    "colour": 0.65,
-    "overlap": 0.13,
-    "facing": 0.74
-   },
-   "findings": []
-  },
-  {
-   "kind": "honest",
-   "photos": [
-    "classroom/frame_00576",
-    "classroom/frame_00636"
-   ],
-   "painted_over": null,
-   "compared": true,
-   "caught": false,
-   "false_alarms": 0,
-   "agreed": 0,
-   "evidence": {
-    "lined_up": 535.0,
-    "slid": 148.5,
-    "depth": 0.98,
-    "colour": 0.89,
-    "overlap": 0.63,
-    "facing": 0.02
-   },
-   "findings": []
-  },
-  {
-   "kind": "other_way",
-   "photos": [
-    "classroom/frame_00133",
-    "classroom/frame_00561"
-   ],
-   "painted_over": null,
-   "compared": false,
-   "caught": false,
-   "false_alarms": 0,
-   "agreed": 0,
-   "evidence": {
-    "lined_up": 0.0,
-    "slid": 0.0,
-    "depth": 0.0,
-    "colour": 0.0,
-    "overlap": 0.0,
-    "facing": 0.01
-   },
-   "findings": []
-  },
-  {
-   "kind": "other_way",
-   "photos": [
-    "classroom/frame_00561",
-    "classroom/frame_00636"
-   ],
-   "painted_over": null,
-   "compared": false,
-   "caught": false,
-   "false_alarms": 0,
-   "agreed": 0,
-   "evidence": {
-    "lined_up": 0.0,
-    "slid": 0.0,
-    "depth": 0.0,
-    "colour": 0.0,
-    "overlap": 0.0,
-    "facing": 0.0
-   },
-   "findings": []
-  },
-  {
-   "kind": "honest",
-   "photos": [
-    "coffee_room/frame_00076",
-    "coffee_room/frame_00091"
-   ],
-   "painted_over": null,
-   "compared": true,
-   "caught": false,
-   "false_alarms": 0,
-   "agreed": 0,
-   "evidence": {
-    "lined_up": 838.0,
-    "slid": 104.58,
-    "depth": 1.0,
-    "colour": 0.68,
-    "overlap": 0.37,
-    "facing": 1.78
-   },
-   "findings": []
-  },
-  {
-   "kind": "honest",
-   "photos": [
-    "coffee_room/frame_00106",
-    "coffee_room/frame_00349"
-   ],
-   "painted_over": null,
-   "compared": false,
-   "caught": false,
-   "false_alarms": 0,
-   "agreed": 0,
-   "evidence": {
-    "lined_up": 0.0,
-    "slid": 0.0,
-    "depth": 0.95,
-    "colour": 0.18,
-    "overlap": 0.14,
-    "facing": 0.02
-   },
-   "findings": []
-  },
-  {
-   "kind": "honest",
-   "photos": [
-    "coffee_room/frame_00244",
-    "coffee_room/frame_00379"
-   ],
-   "painted_over": null,
-   "compared": false,
-   "caught": false,
-   "false_alarms": 0,
-   "agreed": 0,
-   "evidence": {
-    "lined_up": 0.0,
-    "slid": 0.0,
-    "depth": 0.85,
-    "colour": 0.21,
-    "overlap": 0.21,
-    "facing": 0.0
-   },
-   "findings": []
-  },
-  {
-   "kind": "other_way",
-   "photos": [
-    "coffee_room/frame_00031",
-    "coffee_room/frame_00244"
-   ],
-   "painted_over": null,
-   "compared": false,
-   "caught": false,
-   "false_alarms": 0,
-   "agreed": 0,
-   "evidence": {
-    "lined_up": 0.0,
-    "slid": 0.0,
-    "depth": 0.0,
-    "colour": 0.0,
-    "overlap": 0.0,
-    "facing": 0.01
-   },
-   "findings": []
-  },
-  {
-   "kind": "other_way",
-   "photos": [
-    "coffee_room/frame_00184",
-    "coffee_room/frame_00274"
-   ],
-   "painted_over": null,
-   "compared": false,
-   "caught": false,
-   "false_alarms": 0,
-   "agreed": 0,
-   "evidence": {
-    "lined_up": 0.0,
-    "slid": 0.0,
-    "depth": 0.0,
-    "colour": 0.0,
-    "overlap": 0.0,
-    "facing": 0.0
-   },
-   "findings": []
-  },
-  {
-   "kind": "honest",
-   "photos": [
-    "computer/frame_00031",
-    "computer/frame_00253"
-   ],
-   "painted_over": null,
-   "compared": false,
-   "caught": false,
-   "false_alarms": 0,
-   "agreed": 0,
-   "evidence": {
-    "lined_up": 39.0,
-    "slid": 6.58,
-    "depth": 0.75,
-    "colour": 0.74,
-    "overlap": 0.16,
-    "facing": 0.0
-   },
-   "findings": []
-  },
-  {
-   "kind": "honest",
-   "photos": [
-    "computer/frame_00106",
-    "computer/frame_00502"
-   ],
-   "painted_over": null,
-   "compared": false,
-   "caught": false,
-   "false_alarms": 0,
-   "agreed": 0,
-   "evidence": {
-    "lined_up": 47.0,
-    "slid": 1.33,
-    "depth": 0.93,
-    "colour": 0.81,
-    "overlap": 0.16,
-    "facing": 6.39
-   },
-   "findings": []
-  },
-  {
-   "kind": "honest",
-   "photos": [
-    "computer/frame_00299",
-    "computer/frame_00456"
-   ],
-   "painted_over": null,
-   "compared": false,
-   "caught": false,
-   "false_alarms": 0,
-   "agreed": 0,
-   "evidence": {
-    "lined_up": 100.0,
-    "slid": 3.5,
-    "depth": 0.99,
-    "colour": 0.54,
-    "overlap": 0.14,
-    "facing": 0.0
-   },
-   "findings": []
-  },
-  {
-   "kind": "other_way",
-   "photos": [
-    "computer/frame_00091",
-    "computer/frame_00518"
-   ],
-   "painted_over": null,
-   "compared": false,
-   "caught": false,
-   "false_alarms": 0,
-   "agreed": 0,
-   "evidence": {
-    "lined_up": 186.0,
-    "slid": 105.5,
-    "depth": 0.58,
-    "colour": 0.6,
-    "overlap": 0.64,
-    "facing": 22.91
-   },
-   "findings": []
-  },
-  {
-   "kind": "other_way",
-   "photos": [
-    "computer/frame_00315",
-    "computer/frame_00456"
-   ],
-   "painted_over": null,
-   "compared": false,
-   "caught": false,
-   "false_alarms": 0,
-   "agreed": 0,
-   "evidence": {
-    "lined_up": 1.0,
-    "slid": 0.5,
-    "depth": 0.7,
-    "colour": 0.02,
-    "overlap": 0.25,
-    "facing": 72.49
-   },
-   "findings": []
-  },
-  {
-   "kind": "honest",
-   "photos": [
-    "honka/frame_00031",
-    "honka/frame_00272"
-   ],
-   "painted_over": null,
-   "compared": true,
-   "caught": false,
-   "false_alarms": 0,
-   "agreed": 0,
-   "evidence": {
-    "lined_up": 76.0,
-    "slid": 8.42,
-    "depth": 0.96,
-    "colour": 0.7,
-    "overlap": 0.47,
-    "facing": 2.42
-   },
-   "findings": [
-    {
-     "state": "cant_tell",
-     "thing": "window",
-     "seen_in_first": false,
-     "score": 0.41,
-     "why": "partly hidden, at the edge of the photo, or too small"
-    }
-   ]
-  },
-  {
-   "kind": "honest",
-   "photos": [
-    "honka/frame_00061",
-    "honka/frame_00227"
-   ],
-   "painted_over": null,
-   "compared": false,
-   "caught": false,
-   "false_alarms": 0,
-   "agreed": 0,
-   "evidence": {
-    "lined_up": 82.0,
-    "slid": 20.25,
-    "depth": 0.97,
-    "colour": 0.57,
-    "overlap": 0.24,
-    "facing": 0.0
-   },
-   "findings": []
-  },
-  {
-   "kind": "honest",
-   "photos": [
-    "honka/frame_00257",
-    "honka/frame_00332"
-   ],
-   "painted_over": null,
-   "compared": true,
-   "caught": false,
-   "false_alarms": 0,
-   "agreed": 0,
-   "evidence": {
-    "lined_up": 93.0,
-    "slid": 14.5,
-    "depth": 0.99,
-    "colour": 0.69,
-    "overlap": 0.42,
-    "facing": 0.99
-   },
-   "findings": [
-    {
-     "state": "cant_tell",
-     "thing": "window",
-     "seen_in_first": false,
-     "score": 0.46,
-     "why": "partly hidden, at the edge of the photo, or too small"
-    }
-   ]
-  },
-  {
-   "kind": "other_way",
-   "photos": [
-    "honka/frame_00061",
-    "honka/frame_00106"
-   ],
-   "painted_over": null,
-   "compared": false,
-   "caught": false,
-   "false_alarms": 0,
-   "agreed": 0,
-   "evidence": {
-    "lined_up": 14.0,
-    "slid": 2.5,
-    "depth": 0.9,
-    "colour": 0.15,
-    "overlap": 0.28,
-    "facing": 8.7
-   },
-   "findings": []
-  },
-  {
-   "kind": "other_way",
-   "photos": [
-    "honka/frame_00182",
-    "honka/frame_00272"
-   ],
-   "painted_over": null,
-   "compared": false,
-   "caught": false,
-   "false_alarms": 0,
-   "agreed": 0,
-   "evidence": {
-    "lined_up": 0.0,
-    "slid": 0.0,
-    "depth": 0.07,
-    "colour": 0.0,
-    "overlap": 0.2,
-    "facing": 0.01
+    "overlap": 0.15,
+    "facing": 86.64,
+    "second": 0.46
    },
    "findings": []
   },
@@ -581,7 +63,7 @@
     "koivu/frame_00136"
    ],
    "painted_over": null,
-   "compared": false,
+   "compared": true,
    "caught": false,
    "false_alarms": 0,
    "agreed": 0,
@@ -591,7 +73,67 @@
     "depth": 0.95,
     "colour": 0.66,
     "overlap": 0.17,
-    "facing": 0.01
+    "facing": 0.01,
+    "second": 0.02
+   },
+   "findings": [
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in_first": true,
+     "score": 0.4,
+     "why": "partly hidden, at the edge of the photo, or too small"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "radiator",
+     "seen_in_first": true,
+     "score": 0.47,
+     "why": "partly hidden, at the edge of the photo, or too small"
+    }
+   ]
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "koivu/frame_00016",
+    "koivu/frame_00241"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 0.0,
+    "depth": 0.98,
+    "colour": 0.62,
+    "overlap": 0.18,
+    "facing": 0.02,
+    "second": 0.05
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "koivu/frame_00031",
+    "koivu/frame_00226"
+   ],
+   "painted_over": null,
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 145.0,
+    "slid": 21.25,
+    "depth": 0.97,
+    "colour": 0.38,
+    "overlap": 0.3,
+    "facing": 3.73,
+    "second": 0.02
    },
    "findings": []
   },
@@ -607,14 +149,81 @@
    "false_alarms": 0,
    "agreed": 0,
    "evidence": {
-    "lined_up": 7.0,
-    "slid": 0.08,
+    "lined_up": 5.0,
+    "slid": 0.17,
     "depth": 0.52,
-    "colour": 0.3,
+    "colour": 0.44,
     "overlap": 0.08,
-    "facing": 87.38
+    "facing": 91.4,
+    "second": 0.42
    },
    "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "koivu/frame_00091",
+    "koivu/frame_00196"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 26.0,
+    "slid": 6.17,
+    "depth": 0.92,
+    "colour": 0.18,
+    "overlap": 0.22,
+    "facing": 23.44,
+    "second": 0.11
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "koivu/frame_00106",
+    "koivu/frame_00286"
+   ],
+   "painted_over": null,
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 4.0,
+    "slid": 0.25,
+    "depth": 0.97,
+    "colour": 0.8,
+    "overlap": 0.13,
+    "facing": 9.74,
+    "second": 0.05
+   },
+   "findings": [
+    {
+     "state": "cant_tell",
+     "thing": "radiator",
+     "seen_in_first": true,
+     "score": 0.51,
+     "why": "something is there, but not clearly the same thing"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in_first": true,
+     "score": 0.49,
+     "why": "something is there, but not clearly the same thing"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "radiator",
+     "seen_in_first": false,
+     "score": 0.4,
+     "why": "partly hidden, at the edge of the photo, or too small"
+    }
+   ]
   },
   {
    "kind": "honest",
@@ -623,7 +232,7 @@
     "koivu/frame_00136"
    ],
    "painted_over": null,
-   "compared": false,
+   "compared": true,
    "caught": false,
    "false_alarms": 0,
    "agreed": 0,
@@ -633,15 +242,104 @@
     "depth": 0.92,
     "colour": 0.48,
     "overlap": 0.6,
-    "facing": 3.19
+    "facing": 3.19,
+    "second": 0.01
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "koivu/frame_00121",
+    "koivu/frame_00211"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 7.0,
+    "slid": 1.0,
+    "depth": 0.8,
+    "colour": 0.67,
+    "overlap": 0.36,
+    "facing": 0.02,
+    "second": 0.26
    },
    "findings": []
   },
   {
    "kind": "other_way",
    "photos": [
-    "koivu/frame_00016",
-    "koivu/frame_00271"
+    "koivu/frame_00001",
+    "koivu/frame_00286"
+   ],
+   "painted_over": null,
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 49.0,
+    "slid": 17.75,
+    "depth": 0.89,
+    "colour": 0.44,
+    "overlap": 0.65,
+    "facing": 2.95,
+    "second": 0.02
+   },
+   "findings": [
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in_first": true,
+     "score": 0.4,
+     "why": "partly hidden, at the edge of the photo, or too small"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "radiator",
+     "seen_in_first": true,
+     "score": 0.47,
+     "why": "partly hidden, at the edge of the photo, or too small"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "radiator",
+     "seen_in_first": false,
+     "score": 0.4,
+     "why": "partly hidden, at the edge of the photo, or too small"
+    }
+   ]
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "koivu/frame_00046",
+    "koivu/frame_00241"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 0.0,
+    "depth": 0.8,
+    "colour": 0.42,
+    "overlap": 0.17,
+    "facing": 2.83,
+    "second": 0.25
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "koivu/frame_00106",
+    "koivu/frame_00256"
    ],
    "painted_over": null,
    "compared": false,
@@ -654,15 +352,16 @@
     "depth": 0.0,
     "colour": 0.0,
     "overlap": 0.0,
-    "facing": 0.0
+    "facing": 0.0,
+    "second": 9.0
    },
    "findings": []
   },
   {
    "kind": "other_way",
    "photos": [
-    "koivu/frame_00164",
-    "koivu/frame_00226"
+    "koivu/frame_00211",
+    "koivu/frame_00271"
    ],
    "painted_over": null,
    "compared": false,
@@ -670,12 +369,35 @@
    "false_alarms": 0,
    "agreed": 0,
    "evidence": {
-    "lined_up": 0.0,
-    "slid": 0.0,
-    "depth": 0.91,
-    "colour": 0.67,
-    "overlap": 0.09,
-    "facing": 0.0
+    "lined_up": 47.0,
+    "slid": 4.25,
+    "depth": 0.85,
+    "colour": 0.21,
+    "overlap": 0.1,
+    "facing": 2.08,
+    "second": 0.06
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "kokko/frame_00001",
+    "kokko/frame_00127"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 9.0,
+    "slid": 1.58,
+    "depth": 0.84,
+    "colour": 0.22,
+    "overlap": 0.22,
+    "facing": 32.13,
+    "second": 0.27
    },
    "findings": []
   },
@@ -689,22 +411,74 @@
    "compared": true,
    "caught": false,
    "false_alarms": 0,
-   "agreed": 1,
+   "agreed": 3,
    "evidence": {
     "lined_up": 394.0,
     "slid": 58.17,
     "depth": 0.97,
     "colour": 0.64,
     "overlap": 0.53,
-    "facing": 1.9
+    "facing": 1.9,
+    "second": 0.0
    },
    "findings": [
     {
      "state": "agree",
      "thing": "window",
      "seen_in_first": true,
+     "score": 0.43,
+     "why": "both photos show it"
+    },
+    {
+     "state": "agree",
+     "thing": "window",
+     "seen_in_first": true,
      "score": 0.47,
      "why": "both photos show it"
+    },
+    {
+     "state": "agree",
+     "thing": "window",
+     "seen_in_first": false,
+     "score": 0.46,
+     "why": "both photos show it"
+    }
+   ]
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "kokko/frame_00040",
+    "kokko/frame_00127"
+   ],
+   "painted_over": null,
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 91.0,
+    "slid": 10.17,
+    "depth": 0.9,
+    "colour": 0.33,
+    "overlap": 0.27,
+    "facing": 9.11,
+    "second": 0.01
+   },
+   "findings": [
+    {
+     "state": "cant_tell",
+     "thing": "door",
+     "seen_in_first": true,
+     "score": 0.52,
+     "why": "partly hidden, at the edge of the photo, or too small"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "door",
+     "seen_in_first": false,
+     "score": 0.52,
+     "why": "partly hidden, at the edge of the photo, or too small"
     }
    ]
   },
@@ -725,7 +499,30 @@
     "depth": 0.59,
     "colour": 0.16,
     "overlap": 0.25,
-    "facing": 0.0
+    "facing": 0.0,
+    "second": 9.0
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "kokko/frame_00153",
+    "kokko/frame_00249"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 0.42,
+    "depth": 0.92,
+    "colour": 0.37,
+    "overlap": 0.08,
+    "facing": 0.0,
+    "second": 0.4
    },
    "findings": []
   },
@@ -741,12 +538,35 @@
    "false_alarms": 0,
    "agreed": 0,
    "evidence": {
-    "lined_up": 6.0,
-    "slid": 0.58,
-    "depth": 0.77,
-    "colour": 0.22,
+    "lined_up": 5.0,
+    "slid": 0.83,
+    "depth": 0.81,
+    "colour": 0.25,
     "overlap": 0.2,
-    "facing": 99.71
+    "facing": 100.74,
+    "second": 0.29
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "kokko/frame_00001",
+    "kokko/frame_00331"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 0.0,
+    "depth": 0.88,
+    "colour": 0.13,
+    "overlap": 0.24,
+    "facing": 91.46,
+    "second": 0.36
    },
    "findings": []
   },
@@ -754,7 +574,29 @@
    "kind": "other_way",
    "photos": [
     "kokko/frame_00040",
-    "kokko/frame_00064"
+    "kokko/frame_00249"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 0.17,
+    "depth": 0.92,
+    "colour": 0.1,
+    "overlap": 0.46,
+    "facing": 102.2,
+    "second": 0.46
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "kokko/frame_00127",
+    "kokko/frame_00408"
    ],
    "painted_over": null,
    "compared": false,
@@ -767,15 +609,38 @@
     "depth": 0.0,
     "colour": 0.0,
     "overlap": 0.0,
-    "facing": 0.0
+    "facing": 0.01,
+    "second": 9.0
    },
    "findings": []
   },
   {
    "kind": "other_way",
    "photos": [
-    "kokko/frame_00249",
-    "kokko/frame_00316"
+    "kokko/frame_00331",
+    "kokko/frame_00426"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 1.0,
+    "slid": 0.08,
+    "depth": 0.78,
+    "colour": 0.2,
+    "overlap": 0.34,
+    "facing": 14.73,
+    "second": 0.3
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "olohuone/frame_00091",
+    "olohuone/frame_00186"
    ],
    "painted_over": null,
    "compared": false,
@@ -784,11 +649,12 @@
    "agreed": 0,
    "evidence": {
     "lined_up": 0.0,
-    "slid": 0.0,
-    "depth": 0.38,
-    "colour": 0.0,
-    "overlap": 0.01,
-    "facing": 0.01
+    "slid": 0.33,
+    "depth": 0.94,
+    "colour": 0.54,
+    "overlap": 0.1,
+    "facing": 0.0,
+    "second": 0.09
    },
    "findings": []
   },
@@ -809,7 +675,52 @@
     "depth": 0.72,
     "colour": 0.63,
     "overlap": 0.04,
-    "facing": 0.0
+    "facing": 0.0,
+    "second": 9.0
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "olohuone/frame_00106",
+    "olohuone/frame_00477"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 0.0,
+    "depth": 0.0,
+    "colour": 0.0,
+    "overlap": 0.0,
+    "facing": 0.0,
+    "second": 9.0
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "olohuone/frame_00186",
+    "olohuone/frame_00321"
+   ],
+   "painted_over": null,
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 147.0,
+    "slid": 25.92,
+    "depth": 0.99,
+    "colour": 0.86,
+    "overlap": 0.3,
+    "facing": 0.8,
+    "second": 0.01
    },
    "findings": []
   },
@@ -830,9 +741,62 @@
     "depth": 0.67,
     "colour": 0.17,
     "overlap": 0.29,
-    "facing": 21.93
+    "facing": 21.93,
+    "second": 0.02
    },
    "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "olohuone/frame_00321",
+    "olohuone/frame_00477"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 0.42,
+    "depth": 0.74,
+    "colour": 0.26,
+    "overlap": 0.27,
+    "facing": 101.43,
+    "second": 0.36
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "olohuone/frame_00477",
+    "olohuone/frame_00783"
+   ],
+   "painted_over": null,
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 85.0,
+    "slid": 2.75,
+    "depth": 0.97,
+    "colour": 0.49,
+    "overlap": 0.29,
+    "facing": 3.8,
+    "second": 0.02
+   },
+   "findings": [
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in_first": true,
+     "score": 0.36,
+     "why": "partly hidden, at the edge of the photo, or too small"
+    }
+   ]
   },
   {
    "kind": "honest",
@@ -851,15 +815,38 @@
     "depth": 0.93,
     "colour": 0.72,
     "overlap": 0.13,
-    "facing": 0.0
+    "facing": 0.0,
+    "second": 0.63
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "olohuone/frame_00627",
+    "olohuone/frame_00843"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 19.0,
+    "slid": 2.67,
+    "depth": 0.66,
+    "colour": 0.79,
+    "overlap": 0.15,
+    "facing": 56.48,
+    "second": 0.01
    },
    "findings": []
   },
   {
    "kind": "other_way",
    "photos": [
-    "olohuone/frame_00091",
-    "olohuone/frame_00813"
+    "olohuone/frame_00076",
+    "olohuone/frame_00186"
    ],
    "painted_over": null,
    "compared": false,
@@ -869,18 +856,19 @@
    "evidence": {
     "lined_up": 0.0,
     "slid": 0.0,
-    "depth": 0.72,
-    "colour": 0.2,
-    "overlap": 0.64,
-    "facing": 60.64
+    "depth": 0.95,
+    "colour": 0.0,
+    "overlap": 0.02,
+    "facing": 0.01,
+    "second": 9.0
    },
    "findings": []
   },
   {
    "kind": "other_way",
    "photos": [
-    "olohuone/frame_00321",
-    "olohuone/frame_00843"
+    "olohuone/frame_00171",
+    "olohuone/frame_00321"
    ],
    "painted_over": null,
    "compared": false,
@@ -888,12 +876,494 @@
    "false_alarms": 0,
    "agreed": 0,
    "evidence": {
-    "lined_up": 31.0,
-    "slid": 13.75,
+    "lined_up": 35.0,
+    "slid": 9.08,
+    "depth": 0.7,
+    "colour": 0.56,
+    "overlap": 0.58,
+    "facing": 34.94,
+    "second": 0.04
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "olohuone/frame_00246",
+    "olohuone/frame_00783"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 0.75,
+    "depth": 0.75,
+    "colour": 0.39,
+    "overlap": 0.35,
+    "facing": 90.01,
+    "second": 9.0
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "olohuone/frame_00597",
+    "olohuone/frame_00612"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 180.0,
+    "slid": 95.67,
+    "depth": 0.67,
+    "colour": 0.42,
+    "overlap": 0.32,
+    "facing": 11.8,
+    "second": 0.35
+   },
+   "findings": []
+  },
+  {
+   "kind": "edited",
+   "photos": [
+    "olohuone/frame_00662",
+    "olohuone/frame_00740"
+   ],
+   "painted_over": "door",
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 211.0,
+    "slid": 37.08,
     "depth": 0.91,
-    "colour": 0.43,
-    "overlap": 0.43,
-    "facing": 1.05
+    "colour": 0.63,
+    "overlap": 0.56,
+    "facing": 0.0,
+    "second": 0.05
+   },
+   "findings": [
+    {
+     "state": "cant_tell",
+     "thing": "door",
+     "seen_in_first": true,
+     "score": 0.57,
+     "why": "a closer look suggests it is there"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in_first": true,
+     "score": 0.45,
+     "why": "something is there, but not clearly the same thing"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in_first": false,
+     "score": 0.4,
+     "why": "something is there, but not clearly the same thing"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "door",
+     "seen_in_first": false,
+     "score": 0.39,
+     "why": "something is there, but not clearly the same thing"
+    }
+   ]
+  },
+  {
+   "kind": "edited",
+   "photos": [
+    "olohuone/frame_00662",
+    "olohuone/frame_00741"
+   ],
+   "painted_over": "door",
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 243.0,
+    "slid": 18.08,
+    "depth": 0.96,
+    "colour": 0.67,
+    "overlap": 0.62,
+    "facing": 3.42,
+    "second": 0.02
+   },
+   "findings": [
+    {
+     "state": "cant_tell",
+     "thing": "door",
+     "seen_in_first": true,
+     "score": 0.57,
+     "why": "something is there, but not clearly the same thing"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in_first": true,
+     "score": 0.45,
+     "why": "something is there, but not clearly the same thing"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in_first": false,
+     "score": 0.39,
+     "why": "something is there, but not clearly the same thing"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "door",
+     "seen_in_first": false,
+     "score": 0.37,
+     "why": "something is there, but not clearly the same thing"
+    }
+   ]
+  },
+  {
+   "kind": "edited",
+   "photos": [
+    "olohuone/frame_00663",
+    "olohuone/frame_00740"
+   ],
+   "painted_over": "door",
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 295.0,
+    "slid": 41.5,
+    "depth": 0.98,
+    "colour": 0.48,
+    "overlap": 0.48,
+    "facing": 4.92,
+    "second": 0.02
+   },
+   "findings": [
+    {
+     "state": "cant_tell",
+     "thing": "door",
+     "seen_in_first": true,
+     "score": 0.55,
+     "why": "something is there, but not clearly the same thing"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in_first": true,
+     "score": 0.41,
+     "why": "something is there, but not clearly the same thing"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in_first": false,
+     "score": 0.4,
+     "why": "something is there, but not clearly the same thing"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "door",
+     "seen_in_first": false,
+     "score": 0.39,
+     "why": "something is there, but not clearly the same thing"
+    }
+   ]
+  },
+  {
+   "kind": "edited",
+   "photos": [
+    "olohuone/frame_00663",
+    "olohuone/frame_00741"
+   ],
+   "painted_over": "door",
+   "compared": true,
+   "caught": true,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 234.0,
+    "slid": 36.0,
+    "depth": 0.97,
+    "colour": 0.62,
+    "overlap": 0.54,
+    "facing": 0.03,
+    "second": 0.04
+   },
+   "findings": [
+    {
+     "state": "disagree",
+     "thing": "door",
+     "seen_in_first": true,
+     "score": 0.55,
+     "why": "the other photo shows plain wall there"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in_first": true,
+     "score": 0.41,
+     "why": "something is there, but not clearly the same thing"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in_first": false,
+     "score": 0.39,
+     "why": "something is there, but not clearly the same thing"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "door",
+     "seen_in_first": false,
+     "score": 0.37,
+     "why": "something is there, but not clearly the same thing"
+    }
+   ]
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "olohuone/frame_00662",
+    "olohuone/frame_00740"
+   ],
+   "painted_over": null,
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 2,
+   "evidence": {
+    "lined_up": 158.0,
+    "slid": 15.42,
+    "depth": 0.97,
+    "colour": 0.78,
+    "overlap": 0.5,
+    "facing": 1.38,
+    "second": 0.03
+   },
+   "findings": [
+    {
+     "state": "agree",
+     "thing": "door",
+     "seen_in_first": true,
+     "score": 0.57,
+     "why": "both photos show it"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in_first": true,
+     "score": 0.45,
+     "why": "something is there, but not clearly the same thing"
+    },
+    {
+     "state": "agree",
+     "thing": "door",
+     "seen_in_first": false,
+     "score": 0.61,
+     "why": "both photos show it"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in_first": false,
+     "score": 0.49,
+     "why": "something is there, but not clearly the same thing"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in_first": false,
+     "score": 0.38,
+     "why": "partly hidden, at the edge of the photo, or too small"
+    }
+   ]
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "olohuone/frame_00662",
+    "olohuone/frame_00741"
+   ],
+   "painted_over": null,
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 2,
+   "evidence": {
+    "lined_up": 177.0,
+    "slid": 18.92,
+    "depth": 0.96,
+    "colour": 0.74,
+    "overlap": 0.57,
+    "facing": 2.91,
+    "second": 0.03
+   },
+   "findings": [
+    {
+     "state": "agree",
+     "thing": "door",
+     "seen_in_first": true,
+     "score": 0.57,
+     "why": "both photos show it"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in_first": true,
+     "score": 0.45,
+     "why": "something is there, but not clearly the same thing"
+    },
+    {
+     "state": "agree",
+     "thing": "door",
+     "seen_in_first": false,
+     "score": 0.66,
+     "why": "both photos show it"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in_first": false,
+     "score": 0.47,
+     "why": "something is there, but not clearly the same thing"
+    }
+   ]
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "olohuone/frame_00663",
+    "olohuone/frame_00740"
+   ],
+   "painted_over": null,
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 2,
+   "evidence": {
+    "lined_up": 238.0,
+    "slid": 41.83,
+    "depth": 0.98,
+    "colour": 0.67,
+    "overlap": 0.47,
+    "facing": 0.0,
+    "second": 0.03
+   },
+   "findings": [
+    {
+     "state": "agree",
+     "thing": "door",
+     "seen_in_first": true,
+     "score": 0.55,
+     "why": "both photos show it"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in_first": true,
+     "score": 0.41,
+     "why": "something is there, but not clearly the same thing"
+    },
+    {
+     "state": "agree",
+     "thing": "door",
+     "seen_in_first": false,
+     "score": 0.61,
+     "why": "both photos show it"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in_first": false,
+     "score": 0.49,
+     "why": "something is there, but not clearly the same thing"
+    }
+   ]
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "olohuone/frame_00663",
+    "olohuone/frame_00741"
+   ],
+   "painted_over": null,
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 2,
+   "evidence": {
+    "lined_up": 273.0,
+    "slid": 27.83,
+    "depth": 0.97,
+    "colour": 0.74,
+    "overlap": 0.59,
+    "facing": 6.44,
+    "second": 0.01
+   },
+   "findings": [
+    {
+     "state": "agree",
+     "thing": "door",
+     "seen_in_first": true,
+     "score": 0.55,
+     "why": "both photos show it"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in_first": true,
+     "score": 0.41,
+     "why": "something is there, but not clearly the same thing"
+    },
+    {
+     "state": "agree",
+     "thing": "door",
+     "seen_in_first": false,
+     "score": 0.66,
+     "why": "both photos show it"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in_first": false,
+     "score": 0.47,
+     "why": "something is there, but not clearly the same thing"
+    }
+   ]
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "sauna/frame_00068",
+    "sauna/frame_00277"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 342.0,
+    "slid": 93.33,
+    "depth": 0.79,
+    "colour": 0.31,
+    "overlap": 0.35,
+    "facing": 7.59,
+    "second": 0.04
    },
    "findings": []
   },
@@ -914,7 +1384,30 @@
     "depth": 0.0,
     "colour": 0.0,
     "overlap": 0.0,
-    "facing": 0.0
+    "facing": 0.0,
+    "second": 9.0
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "sauna/frame_00135",
+    "sauna/frame_00174"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 110.0,
+    "slid": 11.83,
+    "depth": 0.98,
+    "colour": 0.37,
+    "overlap": 0.04,
+    "facing": 4.92,
+    "second": 0.04
    },
    "findings": []
   },
@@ -935,7 +1428,30 @@
     "depth": 0.62,
     "colour": 0.02,
     "overlap": 0.63,
-    "facing": 5.94
+    "facing": 5.94,
+    "second": 9.0
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "sauna/frame_00307",
+    "sauna/frame_00337"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 372.0,
+    "slid": 52.08,
+    "depth": 0.94,
+    "colour": 0.27,
+    "overlap": 0.46,
+    "facing": 3.82,
+    "second": 0.05
    },
    "findings": []
   },
@@ -956,15 +1472,38 @@
     "depth": 0.88,
     "colour": 0.32,
     "overlap": 0.2,
-    "facing": 23.95
+    "facing": 23.95,
+    "second": 9.0
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "sauna/frame_00322",
+    "sauna/frame_00337"
+   ],
+   "painted_over": null,
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 16.0,
+    "slid": 2.25,
+    "depth": 0.94,
+    "colour": 0.52,
+    "overlap": 0.19,
+    "facing": 1.18,
+    "second": 0.02
    },
    "findings": []
   },
   {
    "kind": "other_way",
    "photos": [
-    "sauna/frame_00174",
-    "sauna/frame_00243"
+    "sauna/frame_00135",
+    "sauna/frame_00322"
    ],
    "painted_over": null,
    "compared": false,
@@ -973,19 +1512,20 @@
    "agreed": 0,
    "evidence": {
     "lined_up": 0.0,
-    "slid": 1.0,
-    "depth": 0.38,
+    "slid": 0.0,
+    "depth": 0.0,
     "colour": 0.0,
-    "overlap": 0.03,
-    "facing": 0.02
+    "overlap": 0.0,
+    "facing": 0.0,
+    "second": 9.0
    },
    "findings": []
   },
   {
    "kind": "other_way",
    "photos": [
-    "sauna/frame_00425",
-    "sauna/frame_00474"
+    "sauna/frame_00174",
+    "sauna/frame_00553"
    ],
    "painted_over": null,
    "compared": false,
@@ -993,12 +1533,57 @@
    "false_alarms": 0,
    "agreed": 0,
    "evidence": {
-    "lined_up": 3.0,
-    "slid": 1.08,
-    "depth": 0.34,
-    "colour": 0.29,
-    "overlap": 0.49,
-    "facing": 96.09
+    "lined_up": 0.0,
+    "slid": 0.0,
+    "depth": 0.79,
+    "colour": 0.11,
+    "overlap": 0.03,
+    "facing": 8.95,
+    "second": 9.0
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "sauna/frame_00322",
+    "sauna/frame_00425"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 0.0,
+    "depth": 0.21,
+    "colour": 0.07,
+    "overlap": 0.57,
+    "facing": 47.52,
+    "second": 9.0
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "sauna/frame_00459",
+    "sauna/frame_00651"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 6.0,
+    "slid": 4.0,
+    "depth": 0.97,
+    "colour": 0.5,
+    "overlap": 0.45,
+    "facing": 24.05,
+    "second": 0.42
    },
    "findings": []
   },
@@ -1019,9 +1604,47 @@
     "depth": 0.97,
     "colour": 0.85,
     "overlap": 0.45,
-    "facing": 2.21
+    "facing": 2.21,
+    "second": 0.0
    },
    "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "vr_room/frame_00016",
+    "vr_room/frame_00301"
+   ],
+   "painted_over": null,
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 91.0,
+    "slid": 19.08,
+    "depth": 1.0,
+    "colour": 0.82,
+    "overlap": 0.13,
+    "facing": 3.93,
+    "second": 0.03
+   },
+   "findings": [
+    {
+     "state": "cant_tell",
+     "thing": "door",
+     "seen_in_first": true,
+     "score": 0.61,
+     "why": "partly hidden, at the edge of the photo, or too small"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "door",
+     "seen_in_first": false,
+     "score": 0.46,
+     "why": "partly hidden, at the edge of the photo, or too small"
+    }
+   ]
   },
   {
    "kind": "honest",
@@ -1030,7 +1653,7 @@
     "vr_room/frame_00346"
    ],
    "painted_over": null,
-   "compared": false,
+   "compared": true,
    "caught": false,
    "false_alarms": 0,
    "agreed": 0,
@@ -1040,7 +1663,38 @@
     "depth": 1.0,
     "colour": 0.85,
     "overlap": 0.11,
-    "facing": 4.24
+    "facing": 4.24,
+    "second": 0.02
+   },
+   "findings": [
+    {
+     "state": "cant_tell",
+     "thing": "door",
+     "seen_in_first": true,
+     "score": 0.61,
+     "why": "partly hidden, at the edge of the photo, or too small"
+    }
+   ]
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "vr_room/frame_00211",
+    "vr_room/frame_00256"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 0.0,
+    "depth": 0.96,
+    "colour": 0.76,
+    "overlap": 0.14,
+    "facing": 8.01,
+    "second": 0.03
    },
    "findings": []
   },
@@ -1051,7 +1705,7 @@
     "vr_room/frame_00391"
    ],
    "painted_over": null,
-   "compared": false,
+   "compared": true,
    "caught": false,
    "false_alarms": 0,
    "agreed": 0,
@@ -1061,7 +1715,8 @@
     "depth": 0.94,
     "colour": 0.79,
     "overlap": 0.25,
-    "facing": 1.15
+    "facing": 1.15,
+    "second": 0.01
    },
    "findings": []
   },
@@ -1069,7 +1724,7 @@
    "kind": "other_way",
    "photos": [
     "vr_room/frame_00091",
-    "vr_room/frame_00346"
+    "vr_room/frame_00181"
    ],
    "painted_over": null,
    "compared": false,
@@ -1082,135 +1737,498 @@
     "depth": 0.0,
     "colour": 0.0,
     "overlap": 0.0,
-    "facing": 0.0
+    "facing": 0.01,
+    "second": 9.0
    },
    "findings": []
   },
   {
    "kind": "other_way",
    "photos": [
-    "vr_room/frame_00256",
+    "vr_room/frame_00151",
+    "vr_room/frame_00406"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 34.0,
+    "slid": 20.83,
+    "depth": 0.7,
+    "colour": 0.67,
+    "overlap": 0.53,
+    "facing": 106.15,
+    "second": 0.36
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "vr_room/frame_00181",
+    "vr_room/frame_00421"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 7.0,
+    "slid": 1.0,
+    "depth": 0.64,
+    "colour": 0.41,
+    "overlap": 0.59,
+    "facing": 88.29,
+    "second": 0.47
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "vr_room/frame_00301",
+    "vr_room/frame_00376"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 12.0,
+    "slid": 6.67,
+    "depth": 0.89,
+    "colour": 0.54,
+    "overlap": 0.24,
+    "facing": 86.48,
+    "second": 0.29
+   },
+   "findings": []
+  },
+  {
+   "kind": "edited",
+   "photos": [
+    "vr_room/frame_00006",
+    "vr_room/frame_00010"
+   ],
+   "painted_over": "door",
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 529.0,
+    "slid": 51.08,
+    "depth": 0.76,
+    "colour": 0.72,
+    "overlap": 0.37,
+    "facing": 1.11,
+    "second": 0.01
+   },
+   "findings": []
+  },
+  {
+   "kind": "edited",
+   "photos": [
+    "vr_room/frame_00007",
+    "vr_room/frame_00348"
+   ],
+   "painted_over": "door",
+   "compared": true,
+   "caught": true,
+   "false_alarms": 0,
+   "agreed": 1,
+   "evidence": {
+    "lined_up": 96.0,
+    "slid": 14.75,
+    "depth": 0.97,
+    "colour": 0.75,
+    "overlap": 0.55,
+    "facing": 0.0,
+    "second": 0.05
+   },
+   "findings": [
+    {
+     "state": "disagree",
+     "thing": "door",
+     "seen_in_first": true,
+     "score": 0.61,
+     "why": "the other photo shows plain wall there"
+    },
+    {
+     "state": "agree",
+     "thing": "door",
+     "seen_in_first": false,
+     "score": 0.38,
+     "why": "both photos show it"
+    }
+   ]
+  },
+  {
+   "kind": "edited",
+   "photos": [
+    "vr_room/frame_00009",
+    "vr_room/frame_00302"
+   ],
+   "painted_over": "door",
+   "compared": true,
+   "caught": true,
+   "false_alarms": 0,
+   "agreed": 1,
+   "evidence": {
+    "lined_up": 138.0,
+    "slid": 16.17,
+    "depth": 0.96,
+    "colour": 0.75,
+    "overlap": 0.57,
+    "facing": 0.03,
+    "second": 0.06
+   },
+   "findings": [
+    {
+     "state": "disagree",
+     "thing": "door",
+     "seen_in_first": true,
+     "score": 0.67,
+     "why": "the other photo shows plain wall there"
+    },
+    {
+     "state": "agree",
+     "thing": "door",
+     "seen_in_first": false,
+     "score": 0.39,
+     "why": "both photos show it"
+    }
+   ]
+  },
+  {
+   "kind": "edited",
+   "photos": [
+    "vr_room/frame_00010",
+    "vr_room/frame_00346"
+   ],
+   "painted_over": "door",
+   "compared": true,
+   "caught": true,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 35.0,
+    "slid": 3.33,
+    "depth": 0.95,
+    "colour": 0.77,
+    "overlap": 0.48,
+    "facing": 0.0,
+    "second": 0.02
+   },
+   "findings": [
+    {
+     "state": "disagree",
+     "thing": "door",
+     "seen_in_first": true,
+     "score": 0.67,
+     "why": "the other photo shows plain wall there"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "door",
+     "seen_in_first": false,
+     "score": 0.37,
+     "why": "partly hidden, at the edge of the photo, or too small"
+    }
+   ]
+  },
+  {
+   "kind": "edited",
+   "photos": [
+    "vr_room/frame_00012",
+    "vr_room/frame_00347"
+   ],
+   "painted_over": "door",
+   "compared": true,
+   "caught": true,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 184.0,
+    "slid": 16.08,
+    "depth": 0.95,
+    "colour": 0.8,
+    "overlap": 0.38,
+    "facing": 1.25,
+    "second": 0.02
+   },
+   "findings": [
+    {
+     "state": "disagree",
+     "thing": "door",
+     "seen_in_first": true,
+     "score": 0.83,
+     "why": "the other photo shows plain wall there"
+    }
+   ]
+  },
+  {
+   "kind": "edited",
+   "photos": [
+    "vr_room/frame_00233",
+    "vr_room/frame_00302"
+   ],
+   "painted_over": "door",
+   "compared": true,
+   "caught": true,
+   "false_alarms": 0,
+   "agreed": 1,
+   "evidence": {
+    "lined_up": 354.0,
+    "slid": 40.08,
+    "depth": 0.99,
+    "colour": 0.76,
+    "overlap": 0.55,
+    "facing": 3.99,
+    "second": 0.02
+   },
+   "findings": [
+    {
+     "state": "disagree",
+     "thing": "door",
+     "seen_in_first": true,
+     "score": 0.65,
+     "why": "the other photo shows plain wall there"
+    },
+    {
+     "state": "agree",
+     "thing": "door",
+     "seen_in_first": false,
+     "score": 0.39,
+     "why": "both photos show it"
+    }
+   ]
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "vr_room/frame_00006",
+    "vr_room/frame_00010"
+   ],
+   "painted_over": null,
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 2,
+   "evidence": {
+    "lined_up": 833.0,
+    "slid": 79.25,
+    "depth": 0.98,
+    "colour": 0.84,
+    "overlap": 0.37,
+    "facing": 0.92,
+    "second": 0.0
+   },
+   "findings": [
+    {
+     "state": "agree",
+     "thing": "door",
+     "seen_in_first": true,
+     "score": 0.58,
+     "why": "both photos show it"
+    },
+    {
+     "state": "agree",
+     "thing": "door",
+     "seen_in_first": false,
+     "score": 0.67,
+     "why": "both photos show it"
+    }
+   ]
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "vr_room/frame_00007",
+    "vr_room/frame_00348"
+   ],
+   "painted_over": null,
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 2,
+   "evidence": {
+    "lined_up": 254.0,
+    "slid": 28.17,
+    "depth": 0.96,
+    "colour": 0.77,
+    "overlap": 0.55,
+    "facing": 0.0,
+    "second": 0.05
+   },
+   "findings": [
+    {
+     "state": "agree",
+     "thing": "door",
+     "seen_in_first": true,
+     "score": 0.61,
+     "why": "both photos show it"
+    },
+    {
+     "state": "agree",
+     "thing": "door",
+     "seen_in_first": false,
+     "score": 0.53,
+     "why": "both photos show it"
+    }
+   ]
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "vr_room/frame_00009",
+    "vr_room/frame_00302"
+   ],
+   "painted_over": null,
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 2,
+   "evidence": {
+    "lined_up": 153.0,
+    "slid": 21.75,
+    "depth": 0.96,
+    "colour": 0.78,
+    "overlap": 0.57,
+    "facing": 0.01,
+    "second": 0.04
+   },
+   "findings": [
+    {
+     "state": "agree",
+     "thing": "door",
+     "seen_in_first": true,
+     "score": 0.67,
+     "why": "both photos show it"
+    },
+    {
+     "state": "agree",
+     "thing": "door",
+     "seen_in_first": false,
+     "score": 0.49,
+     "why": "both photos show it"
+    }
+   ]
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "vr_room/frame_00010",
     "vr_room/frame_00346"
    ],
    "painted_over": null,
-   "compared": false,
+   "compared": true,
    "caught": false,
    "false_alarms": 0,
-   "agreed": 0,
+   "agreed": 2,
    "evidence": {
-    "lined_up": 1.0,
-    "slid": 0.92,
-    "depth": 0.82,
-    "colour": 0.39,
-    "overlap": 0.7,
-    "facing": 89.46
+    "lined_up": 203.0,
+    "slid": 22.67,
+    "depth": 0.96,
+    "colour": 0.81,
+    "overlap": 0.47,
+    "facing": 3.99,
+    "second": 0.02
    },
-   "findings": []
+   "findings": [
+    {
+     "state": "agree",
+     "thing": "door",
+     "seen_in_first": true,
+     "score": 0.67,
+     "why": "both photos show it"
+    },
+    {
+     "state": "agree",
+     "thing": "door",
+     "seen_in_first": false,
+     "score": 0.48,
+     "why": "both photos show it"
+    }
+   ]
   },
   {
-   "kind": "different_rooms",
+   "kind": "honest",
    "photos": [
-    "activity/frame_00265",
-    "classroom/frame_00153"
+    "vr_room/frame_00012",
+    "vr_room/frame_00347"
    ],
    "painted_over": null,
-   "compared": false,
+   "compared": true,
    "caught": false,
    "false_alarms": 0,
-   "agreed": 0,
+   "agreed": 2,
    "evidence": {
-    "lined_up": 0.0,
-    "slid": 0.0,
-    "depth": 0.0,
-    "colour": 0.0,
-    "overlap": 0.0,
-    "facing": 0.02
-   },
-   "findings": []
-  },
-  {
-   "kind": "different_rooms",
-   "photos": [
-    "classroom/frame_00153",
-    "coffee_room/frame_00076"
-   ],
-   "painted_over": null,
-   "compared": false,
-   "caught": false,
-   "false_alarms": 0,
-   "agreed": 0,
-   "evidence": {
-    "lined_up": 0.0,
-    "slid": 0.0,
-    "depth": 0.0,
-    "colour": 0.0,
-    "overlap": 0.0,
-    "facing": 0.0
-   },
-   "findings": []
-  },
-  {
-   "kind": "different_rooms",
-   "photos": [
-    "coffee_room/frame_00076",
-    "computer/frame_00031"
-   ],
-   "painted_over": null,
-   "compared": false,
-   "caught": false,
-   "false_alarms": 0,
-   "agreed": 0,
-   "evidence": {
-    "lined_up": 1.0,
-    "slid": 0.75,
-    "depth": 0.93,
-    "colour": 0.13,
-    "overlap": 0.31,
-    "facing": 13.1
-   },
-   "findings": []
-  },
-  {
-   "kind": "different_rooms",
-   "photos": [
-    "computer/frame_00031",
-    "honka/frame_00031"
-   ],
-   "painted_over": null,
-   "compared": false,
-   "caught": false,
-   "false_alarms": 0,
-   "agreed": 0,
-   "evidence": {
-    "lined_up": 4.0,
-    "slid": 0.67,
-    "depth": 0.77,
-    "colour": 0.37,
+    "lined_up": 205.0,
+    "slid": 22.58,
+    "depth": 0.98,
+    "colour": 0.82,
     "overlap": 0.39,
-    "facing": 92.02
+    "facing": 3.26,
+    "second": 0.0
    },
-   "findings": []
+   "findings": [
+    {
+     "state": "agree",
+     "thing": "door",
+     "seen_in_first": true,
+     "score": 0.83,
+     "why": "both photos show it"
+    },
+    {
+     "state": "agree",
+     "thing": "door",
+     "seen_in_first": false,
+     "score": 0.48,
+     "why": "both photos show it"
+    }
+   ]
   },
   {
-   "kind": "different_rooms",
+   "kind": "honest",
    "photos": [
-    "honka/frame_00031",
-    "koivu/frame_00001"
+    "vr_room/frame_00233",
+    "vr_room/frame_00302"
    ],
    "painted_over": null,
-   "compared": false,
+   "compared": true,
    "caught": false,
    "false_alarms": 0,
-   "agreed": 0,
+   "agreed": 1,
    "evidence": {
-    "lined_up": 1.0,
-    "slid": 0.17,
-    "depth": 0.94,
-    "colour": 0.04,
-    "overlap": 0.66,
-    "facing": 5.05
+    "lined_up": 364.0,
+    "slid": 47.5,
+    "depth": 0.99,
+    "colour": 0.81,
+    "overlap": 0.55,
+    "facing": 2.98,
+    "second": 0.02
    },
-   "findings": []
+   "findings": [
+    {
+     "state": "cant_tell",
+     "thing": "door",
+     "seen_in_first": true,
+     "score": 0.65,
+     "why": "something is there, but not clearly the same thing"
+    },
+    {
+     "state": "agree",
+     "thing": "door",
+     "seen_in_first": false,
+     "score": 0.49,
+     "why": "both photos show it"
+    }
+   ]
   },
   {
    "kind": "different_rooms",
@@ -1229,7 +2247,8 @@
     "depth": 0.83,
     "colour": 0.19,
     "overlap": 0.55,
-    "facing": 87.98
+    "facing": 87.98,
+    "second": 0.6
    },
    "findings": []
   },
@@ -1250,7 +2269,8 @@
     "depth": 0.51,
     "colour": 0.17,
     "overlap": 0.65,
-    "facing": 3.08
+    "facing": 3.08,
+    "second": 0.59
    },
    "findings": []
   },
@@ -1267,11 +2287,12 @@
    "agreed": 0,
    "evidence": {
     "lined_up": 0.0,
-    "slid": 0.0,
-    "depth": 0.0,
-    "colour": 0.0,
-    "overlap": 0.0,
-    "facing": 0.01
+    "slid": 0.08,
+    "depth": 0.62,
+    "colour": 0.08,
+    "overlap": 0.71,
+    "facing": 16.19,
+    "second": 0.64
    },
    "findings": []
   },
@@ -1288,11 +2309,12 @@
    "agreed": 0,
    "evidence": {
     "lined_up": 0.0,
-    "slid": 0.0,
-    "depth": 0.43,
-    "colour": 0.0,
-    "overlap": 0.19,
-    "facing": 0.0
+    "slid": 1.58,
+    "depth": 0.76,
+    "colour": 0.11,
+    "overlap": 0.39,
+    "facing": 24.1,
+    "second": 0.33
    },
    "findings": []
   },
@@ -1300,7 +2322,7 @@
    "kind": "different_rooms",
    "photos": [
     "vr_room/frame_00001",
-    "activity/frame_00265"
+    "koivu/frame_00001"
    ],
    "painted_over": null,
    "compared": false,
@@ -1310,10 +2332,11 @@
    "evidence": {
     "lined_up": 0.0,
     "slid": 0.0,
-    "depth": 0.4,
-    "colour": 0.0,
-    "overlap": 0.02,
-    "facing": 0.0
+    "depth": 0.82,
+    "colour": 0.3,
+    "overlap": 0.21,
+    "facing": 2.43,
+    "second": 1.95
    },
    "findings": []
   }
