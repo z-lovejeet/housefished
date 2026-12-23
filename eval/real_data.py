@@ -6,7 +6,8 @@ iBims-1 (Technical University of Munich, CC BY 4.0): 100 photos of indoor places
 
 Neither is on the list of collections that Depth Anything 3 says it was trained on.
 
-The true width of the room in a photo is measured from its true depth, by the same definition HouseFished uses: from one side wall to the other.
+The true width of the room in a photo is measured from its true depth, by the same definition HouseFished uses (engine/walls.py), and then has to be
+backed up by a second source: see `confirmed`.
 """
 import json
 from dataclasses import dataclass
@@ -19,7 +20,8 @@ from PIL import Image
 
 from engine.agree import Pair, View
 from engine.depth import ROOT, to_model_size
-from engine.rooms import layout
+from engine.rooms import points
+from engine.walls import CLOSE, Walls, seen_walls
 
 DATA = ROOT / "data"
 # Length, width and height of each MuSHRoom room in metres, from the laser scans, as published in table 1 of the paper.
@@ -59,45 +61,51 @@ class RealPhoto:
         return View(small, float(np.sqrt(fx * fy)) * k, cx * k, cy * k)
 
     @cached_property
-    def walls(self) -> dict | None:
-        """The walls in the true depth, in room axes. None if the camera was tilted more than 15 degrees or too little of the depth is known."""
+    def walls(self) -> Walls | None:
+        """The walls in the true depth. None if the camera was tilted more than 15 degrees or too little of the depth is known."""
         t = self.truth
         if (t.depth > 0).mean() < 0.7:
             return None
-        filled = np.where(t.depth > 0, t.depth, np.nan)
-        turn, _, walls, _ = _layout_with_holes(filled * 300 / t.focal, t.focal, t.cx, t.cy)
-        return walls if turn is not None and turn[1, 1] >= LEVEL else None
+        # The sensor can see a little less than the photo. Leave out the rows and columns at the edges where it mostly saw nothing.
+        known = t.depth > 0
+        rows, columns = (np.flatnonzero(known.mean(axis) > 0.5) for axis in (1, 0))
+        part = np.s_[rows[0]:rows[-1] + 1, columns[0]:columns[-1] + 1]
+        walls = seen_walls(_fill_holes(t.depth)[part] * 300 / t.focal, t.focal, t.cx - columns[0], t.cy - rows[0])
+        return walls if walls.turn[1, 1] >= LEVEL else None
 
     @property
     def width(self) -> float | None:
         """True distance between the two side walls, if the photo shows both."""
-        return _span(self.walls, "x")
+        return self.walls.width if self.walls else None
 
     @property
     def ceiling(self) -> float | None:
-        return _span(self.walls, "height")
+        return self.walls.height if self.walls else None
 
     @property
     def lens_degrees(self) -> float:
         return float(np.degrees(2 * np.arctan(self.truth.depth.shape[1] / 2 / self.truth.focal)))
 
+    def labelled_as_wall(self) -> float:
+        """iBims-1 only: how much of the less certain side wall its authors marked as wall, 0 to 1."""
+        file = self.image_path.parents[1] / "mask_wall" / f"{self.name}.png"
+        if not file.exists() or self.width is None:
+            return 0.0
+        t, w = self.truth, self.walls
+        marked = cv2.resize(cv2.imread(str(file), cv2.IMREAD_UNCHANGED), t.depth.shape[::-1], interpolation=cv2.INTER_NEAREST) > 0
+        across = points(t.depth * 300 / t.focal, t.focal, t.cx, t.cy) @ w.turn[0]
+        return min(float(marked[(np.abs(side * across - at) < CLOSE * at) & (t.depth > 0)].mean()) for side, at in ((-1, w.left), (1, w.right)))
 
-def _span(walls: dict | None, name: str) -> float | None:
-    return None if not walls or None in walls[name] else walls[name][1] - walls[name][0]
 
-
-def _layout_with_holes(raw: np.ndarray, focal: float, cx: float, cy: float):
-    """engine.rooms.layout, for depth maps with holes. Holes are filled with the nearest reading so the arithmetic works, then the walls found
-    are the ones with real readings, because a filled hole makes no flat surface of its own."""
-    holes = ~np.isfinite(raw)
-    if holes.all():
-        return None, 0, {}, None
-    if holes.any():
-        _, labels = cv2.distanceTransformWithLabels(holes.astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
-        values = np.zeros(labels.max() + 1)
-        values[labels[~holes]] = raw[~holes]
-        raw = np.where(holes, values[labels], raw)
-    return layout(raw, focal, cx, cy)
+def _fill_holes(depth: np.ndarray) -> np.ndarray:
+    """Gives places without a reading the value of the nearest place that has one, so the arithmetic works."""
+    holes = depth <= 0
+    if not holes.any():
+        return depth
+    _, labels = cv2.distanceTransformWithLabels(holes.astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+    values = np.zeros(labels.max() + 1)
+    values[labels[~holes]] = depth[~holes]
+    return np.where(holes, values[labels], depth)
 
 
 def between(a: RealPhoto, b: RealPhoto) -> Pair:
@@ -134,8 +142,29 @@ def ibims() -> list[RealPhoto]:
 
 
 def confirmed(photo: RealPhoto, within: float = 0.05) -> bool:
-    """Is the width we call true within 5% of a size the laser scanner gave for that room? Rooms with alcoves can fail this."""
-    return photo.width is not None and any(abs(photo.width / size - 1) <= within for size in PUBLISHED.get(photo.room, ())[:2])
+    """Is the width we call true backed up by somebody else? MuSHRoom: within 5% of a size the laser scanner gave for that room (rooms with
+    alcoves can fail this). iBims-1: its authors marked at least half of each side wall as wall."""
+    if photo.width is None:
+        return False
+    if photo.device == "dslr":
+        return photo.labelled_as_wall() >= 0.5
+    return any(abs(photo.width / size - 1) <= within for size in PUBLISHED.get(photo.room, ())[:2])
+
+
+def ceiling_confirmed(photo: RealPhoto, within: float = 0.1) -> bool:
+    """MuSHRoom: within 10% of the published room height, which covers the whole room, lamps and beams included. iBims-1: its authors marked at
+    least half of what we call the floor as floor."""
+    if photo.ceiling is None:
+        return False
+    if photo.device == "dslr":
+        file = photo.image_path.parents[1] / "mask_floor" / f"{photo.name}.png"
+        if not file.exists():
+            return False
+        t, w = photo.truth, photo.walls
+        marked = cv2.resize(cv2.imread(str(file), cv2.IMREAD_UNCHANGED), t.depth.shape[::-1], interpolation=cv2.INTER_NEAREST) > 0
+        down = points(t.depth * 300 / t.focal, t.focal, t.cx, t.cy) @ w.turn[1]
+        return float(marked[(np.abs(down - w.floor) < CLOSE * w.floor) & (t.depth > 0)].mean()) >= 0.5
+    return photo.room in PUBLISHED and abs(photo.ceiling / PUBLISHED[photo.room][2] - 1) <= within
 
 
 def spread_out(photos: list[RealPhoto], count: int) -> list[RealPhoto]:

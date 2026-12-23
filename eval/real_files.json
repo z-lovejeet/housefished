@@ -1,0 +1,316 @@
+{
+ "sources": {
+  "mushroom": "MuSHRoom: Ren, Wang, Cai, Tuominen, Kannala, Rahtu (Tampere University). CC BY 4.0. https://zenodo.org/communities/mushroom",
+  "ibims": "iBims-1: Koch, Liebel, Fraundorfer, K\u00f6rner (Technical University of Munich). CC BY 4.0. https://mediatum.ub.tum.de/1455541",
+  "polyhaven": "Poly Haven. CC0. https://polyhaven.com",
+  "models": "Depth Anything V2 Metric Hypersim Small. Apache 2.0. https://huggingface.co/depth-anything"
+ },
+ "files": [
+  {
+   "to": "mushroom/koivu_iphone.tar.gz",
+   "url": "https://zenodo.org/records/10230733/files/koivu_iphone.tar.gz?download=1",
+   "size": 146575749,
+   "md5": "a359dba714e7829be11747ce5dee141c",
+   "unpack": true
+  },
+  {
+   "to": "mushroom/honka_iphone.tar.gz",
+   "url": "https://zenodo.org/records/10230733/files/honka_iphone.tar.gz?download=1",
+   "size": 170700232,
+   "md5": "f1ef5f46cd19ad0219f68d74758acf17",
+   "unpack": true
+  },
+  {
+   "to": "mushroom/kokko_iphone.tar.gz",
+   "url": "https://zenodo.org/records/10230733/files/kokko_iphone.tar.gz?download=1",
+   "size": 181421615,
+   "md5": "02ef588eb32fdd741ce3839cd39755e4",
+   "unpack": true
+  },
+  {
+   "to": "mushroom/coffee_room_iphone.tar.gz",
+   "url": "https://zenodo.org/records/10230733/files/coffee_room_iphone.tar.gz?download=1",
+   "size": 183080957,
+   "md5": "cb467b3ad18d8f2c83dbf97a486d378b",
+   "unpack": true
+  },
+  {
+   "to": "mushroom/computer_iphone.tar.gz",
+   "url": "https://zenodo.org/records/10230733/files/computer_iphone.tar.gz?download=1",
+   "size": 216657685,
+   "md5": "69ae7ee64e5e928af0250a2bab4e790e",
+   "unpack": true
+  },
+  {
+   "to": "mushroom/vr_room_iphone.tar.gz",
+   "url": "https://zenodo.org/records/10230733/files/vr_room_iphone.tar.gz?download=1",
+   "size": 244279042,
+   "md5": "6c411b7bad82041e2fb5eb8d6a46fbf9",
+   "unpack": true
+  },
+  {
+   "to": "mushroom/sauna_iphone.tar.gz",
+   "url": "https://zenodo.org/records/10230733/files/sauna_iphone.tar.gz?download=1",
+   "size": 344397637,
+   "md5": "82e97233163679d3834f05f0aea1eab4",
+   "unpack": true
+  },
+  {
+   "to": "mushroom/activity_iphone.tar.gz",
+   "url": "https://zenodo.org/records/10230733/files/activity_iphone.tar.gz?download=1",
+   "size": 362080581,
+   "md5": "3a83c68872c992d34676738f000a83cd",
+   "unpack": true
+  },
+  {
+   "to": "mushroom/olohuone_iphone.tar.gz",
+   "url": "https://zenodo.org/records/10230733/files/olohuone_iphone.tar.gz?download=1",
+   "size": 396322780,
+   "md5": "cd48545ea10c412e4ebb0a9c0410e26f",
+   "unpack": true
+  },
+  {
+   "to": "mushroom/classroom_iphone.tar.gz",
+   "url": "https://zenodo.org/records/10230733/files/classroom_iphone.tar.gz?download=1",
+   "size": 412953755,
+   "md5": "03f1aede7a455dcdb6d46083e15871ca",
+   "unpack": true
+  },
+  {
+   "to": "mushroom/vr_room_kinect.tar.gz",
+   "url": "https://zenodo.org/records/10724477/files/vr_room_kinect.tar.gz?download=1",
+   "size": 1109481675,
+   "md5": "6e0b9c159f4b90357d58200ac37c06cc",
+   "unpack": true
+  },
+  {
+   "to": "mushroom/honka_kinect.tar.gz",
+   "url": "https://zenodo.org/records/10724477/files/honka_kinect.tar.gz?download=1",
+   "size": 1199937484,
+   "md5": "cf43ac874c8768e39202f20fa0a68862",
+   "unpack": true
+  },
+  {
+   "to": "mushroom/koivu_kinect.tar.gz",
+   "url": "https://zenodo.org/records/10724477/files/koivu_kinect.tar.gz?download=1",
+   "size": 1561332655,
+   "md5": "bb8aad22056956ab9347d853ab7cdd92",
+   "unpack": true
+  },
+  {
+   "to": "ibims/ibims1_core_raw.zip",
+   "url": "ftp://m1455541:m1455541@dataserv.ub.tum.de/ibims1_core_raw.zip",
+   "size": 55213144,
+   "unpack": true
+  },
+  {
+   "to": "polyhaven/small_empty_room_1.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/small_empty_room_1.jpg",
+   "size": 28316012,
+   "md5": "3eaac5783a6006d90e3e721c636647f5"
+  },
+  {
+   "to": "polyhaven/small_empty_room_2.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/small_empty_room_2.jpg",
+   "size": 33509360,
+   "md5": "f4bcd651604d983cda2e5050a825b37f"
+  },
+  {
+   "to": "polyhaven/small_empty_room_3.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/small_empty_room_3.jpg",
+   "size": 29775858,
+   "md5": "efe1c093c70c8972f25508a6ae5e7f3a"
+  },
+  {
+   "to": "polyhaven/small_empty_room_4.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/small_empty_room_4.jpg",
+   "size": 31987034,
+   "md5": "7594604bf135e8def1a34dc3e3dd6dc5"
+  },
+  {
+   "to": "polyhaven/small_empty_house.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/small_empty_house.jpg",
+   "size": 3118783,
+   "md5": "c7db2b36b6bbfb3b5d722e93739529b7"
+  },
+  {
+   "to": "polyhaven/lebombo.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/lebombo.jpg",
+   "size": 1873244,
+   "md5": "64ac9ae7e4711d96da237d85e929337a"
+  },
+  {
+   "to": "polyhaven/hotel_room.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/hotel_room.jpg",
+   "size": 2989884,
+   "md5": "5675e838ff32b9ca8ac8ac4635d3adaf"
+  },
+  {
+   "to": "polyhaven/cabin.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/cabin.jpg",
+   "size": 3763887,
+   "md5": "d21a0880f656bb81ceea99c879f45ccb"
+  },
+  {
+   "to": "polyhaven/relax_inn_seaview_suite.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/relax_inn_seaview_suite.jpg",
+   "size": 20978713,
+   "md5": "2f5bdca6a5234d8e66ad1bff803a9626"
+  },
+  {
+   "to": "polyhaven/lythwood_room.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/lythwood_room.jpg",
+   "size": 4190278,
+   "md5": "004ed677597376a17b4642f4d6e61883"
+  },
+  {
+   "to": "polyhaven/lythwood_room/DSC08740.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Backplates/lythwood_room/jpg_plain/DSC08740.jpg",
+   "size": 12294520,
+   "md5": "2e1633a3c4f39431047772fe5b104823"
+  },
+  {
+   "to": "polyhaven/lythwood_room/DSC08741.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Backplates/lythwood_room/jpg_plain/DSC08741.jpg",
+   "size": 12782025,
+   "md5": "d70756300ccb6d59dd7c9b7ae0f92bb8"
+  },
+  {
+   "to": "polyhaven/lythwood_room/DSC08742.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Backplates/lythwood_room/jpg_plain/DSC08742.jpg",
+   "size": 11112442,
+   "md5": "bda7bde7a92d2c97cea0adf3f04432a8"
+  },
+  {
+   "to": "polyhaven/lythwood_room/DSC08743.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Backplates/lythwood_room/jpg_plain/DSC08743.jpg",
+   "size": 12395427,
+   "md5": "d5eaecdb3d4dc0ccdd373217c05dc71d"
+  },
+  {
+   "to": "polyhaven/lythwood_room/DSC08744.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Backplates/lythwood_room/jpg_plain/DSC08744.jpg",
+   "size": 14405417,
+   "md5": "1ca933598f6396885d5d6c33cd1a007e"
+  },
+  {
+   "to": "polyhaven/lythwood_room/DSC08746.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Backplates/lythwood_room/jpg_plain/DSC08746.jpg",
+   "size": 12594778,
+   "md5": "4c3d6709378b8f9e3777ecd6140537c8"
+  },
+  {
+   "to": "polyhaven/lythwood_room/DSC08747.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Backplates/lythwood_room/jpg_plain/DSC08747.jpg",
+   "size": 11350299,
+   "md5": "cfedfed8a2dda57d77d27bbd831a539e"
+  },
+  {
+   "to": "polyhaven/lythwood_room/DSC08748.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Backplates/lythwood_room/jpg_plain/DSC08748.jpg",
+   "size": 10975679,
+   "md5": "356dfbcb9ec2a5c43daa487f9316e5d3"
+  },
+  {
+   "to": "polyhaven/lythwood_room/DSC08749.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Backplates/lythwood_room/jpg_plain/DSC08749.jpg",
+   "size": 12347059,
+   "md5": "62a9f43b82ca2f8366c9ce78b4f4ee00"
+  },
+  {
+   "to": "polyhaven/lythwood_room/DSC08751.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Backplates/lythwood_room/jpg_plain/DSC08751.jpg",
+   "size": 12324940,
+   "md5": "3fab1fb17e711eaaf473b8992178e2d5"
+  },
+  {
+   "to": "polyhaven/lythwood_room/DSC08752.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Backplates/lythwood_room/jpg_plain/DSC08752.jpg",
+   "size": 18691638,
+   "md5": "6a3a9e31b5fd3b6812e03f4f2cb54b54"
+  },
+  {
+   "to": "polyhaven/lythwood_room/DSC08753.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Backplates/lythwood_room/jpg_plain/DSC08753.jpg",
+   "size": 10586398,
+   "md5": "6612a738f0e1da405fd092acc392ec98"
+  },
+  {
+   "to": "polyhaven/lythwood_room/DSC08755.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Backplates/lythwood_room/jpg_plain/DSC08755.jpg",
+   "size": 17335506,
+   "md5": "65a2422b68ccd7fa8bcad22005349181"
+  },
+  {
+   "to": "polyhaven/lythwood_room/DSC08757.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Backplates/lythwood_room/jpg_plain/DSC08757.jpg",
+   "size": 12527187,
+   "md5": "678f6a0241a2314d9419297c18fd76b6"
+  },
+  {
+   "to": "polyhaven/lythwood_room/DSC08758.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Backplates/lythwood_room/jpg_plain/DSC08758.jpg",
+   "size": 14603788,
+   "md5": "15abcc8adee29674253215a91a22f439"
+  },
+  {
+   "to": "polyhaven/lythwood_room/DSC08760.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Backplates/lythwood_room/jpg_plain/DSC08760.jpg",
+   "size": 10637596,
+   "md5": "beca0755d34baaff12ee0de34a6d9691"
+  },
+  {
+   "to": "polyhaven/lythwood_room/DSC08761.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Backplates/lythwood_room/jpg_plain/DSC08761.jpg",
+   "size": 11266698,
+   "md5": "2e8d276120fbb6a02bec03d9edfbd9a9"
+  },
+  {
+   "to": "polyhaven/lythwood_room/DSC08763.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Backplates/lythwood_room/jpg_plain/DSC08763.jpg",
+   "size": 12015467,
+   "md5": "b8e84c141d7e427dc11f65a51580f7a9"
+  },
+  {
+   "to": "polyhaven/lythwood_room/DSC08764.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Backplates/lythwood_room/jpg_plain/DSC08764.jpg",
+   "size": 11130511,
+   "md5": "32fb82db5a5157709976e9ecf289df4a"
+  },
+  {
+   "to": "polyhaven/lythwood_room/DSC08765.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Backplates/lythwood_room/jpg_plain/DSC08765.jpg",
+   "size": 10678146,
+   "md5": "a356defc6aad68d0e580e2f94645cbdc"
+  },
+  {
+   "to": "polyhaven/lythwood_room/DSC08766.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Backplates/lythwood_room/jpg_plain/DSC08766.jpg",
+   "size": 11901676,
+   "md5": "cbf1502d806eacab64f519042ad2a3e2"
+  },
+  {
+   "to": "polyhaven/lythwood_room/DSC08767.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Backplates/lythwood_room/jpg_plain/DSC08767.jpg",
+   "size": 13435653,
+   "md5": "ebbd230e9bf2f8935edc4ab7b5d2bfc3"
+  },
+  {
+   "to": "polyhaven/lythwood_room/DSC08768.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Backplates/lythwood_room/jpg_plain/DSC08768.jpg",
+   "size": 13305893,
+   "md5": "54f9151a772f6a88f0d3a8799922a05a"
+  },
+  {
+   "to": "polyhaven/lythwood_room/DSC08771.jpg",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Backplates/lythwood_room/jpg_plain/DSC08771.jpg",
+   "size": 16580717,
+   "md5": "410bbc83d2b4fa6dec4adb81f00a9f4e"
+  },
+  {
+   "to": "../models/depth-anything-v2-small/depth_anything_v2_metric_hypersim_vits.pth",
+   "url": "https://huggingface.co/depth-anything/Depth-Anything-V2-Metric-Hypersim-Small/resolve/main/depth_anything_v2_metric_hypersim_vits.pth",
+   "size": null
+  }
+ ]
+}
