@@ -12,13 +12,15 @@ from PIL import Image, ImageOps
 from pillow_heif import register_heif_opener
 from safetensors.torch import load_file
 
+from engine.rooms import FILM_DIAGONAL_MM
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "third_party"))
 register_heif_opener()
 
 LONG_SIDE, PATCH = 504, 14
 MEAN, STD = np.array([0.485, 0.456, 0.406]), np.array([0.229, 0.224, 0.225])
-EXIF_IFD, FOCAL_35MM, FILM_DIAGONAL_MM = 0x8769, 0xA405, 43.27
+EXIF_IFD, FOCAL_35MM = 0x8769, 0xA405
 
 
 @dataclass(frozen=True)

@@ -23,12 +23,12 @@ from eval.pano import cut
 OUT = ROOT / "public/models/small-depth.onnx"
 
 
-def mix(places: int, grid: int = 37) -> np.ndarray:
+def mix(places: int, grid: int = 37, extra: float = 0.0) -> np.ndarray:
     """The model learned where things are on a grid of 37 x 37 places. For another number of places, each one is a mix of its four nearest on that
-    grid (bicubic, as in PyTorch). The browser makes the same table: lib/measure/depth.ts."""
+    grid (bicubic, as in PyTorch). The browser makes the same table: lib/measure/depth.ts. The large model was trained with `extra` = 0.1."""
     table, a = np.zeros((places, grid), np.float32), -0.75
     for i in range(places):
-        at = (i + 0.5) * grid / places - 0.5
+        at = (i + 0.5) * grid / (places + extra) - 0.5
         for k in range(int(np.floor(at)) - 1, int(np.floor(at)) + 3):
             d = abs(at - k)
             table[i, min(max(k, 0), grid - 1)] += ((a + 2) * d - (a + 3)) * d * d + 1 if d <= 1 else ((d - 5) * d + 8) * d * a - 4 * a if d < 2 else 0

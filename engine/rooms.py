@@ -2,6 +2,8 @@
 Camera axes: x right, y down, z forward. Units: metres."""
 import numpy as np
 
+FILM_DIAGONAL_MM = 43.27     # lenses are given in millimetres on 35 mm film
+
 def points(out, f, cx, cy):
     """DA3METRIC rule: depth = f * out / 300, with f in pixels of THIS image size. Returns H x W x 3 points."""
     h, w = out.shape; v, u = np.mgrid[0:h, 0:w].astype(float); z = f * out / 300
