@@ -1,12 +1,26 @@
 {
- "honka": [{"photo": "frame_00057", "thing": "window", "corners": [[36, 374], [558, 333], [560, 624], [40, 608]]}],
- "kokko": [
-  {"photo": "frame_00001", "thing": "window", "corners": [[341, 408], [619, 408], [618, 634], [345, 642]]},
-  {"photo": "frame_00001", "thing": "door", "corners": [[221, 410], [340, 410], [340, 654], [222, 647]]}
+ "honka": [
+  {"photo": "frame_00057", "thing": "window", "corners": [[36, 374], [558, 333], [560, 624], [40, 608]]}
  ],
- "vr_room": [{"photo": "frame_00011", "thing": "door", "corners": [[46, 282], [339, 288], [338, 844], [58, 869]]}],
- "classroom": [{"photo": "frame_00610", "thing": "window", "corners": [[198, 409], [604, 419], [598, 643], [198, 650]]}],
- "computer": [{"photo": "frame_00293", "thing": "door", "corners": [[282, 340], [481, 340], [479, 660], [285, 660]]}],
- "coffee_room": [{"photo": "frame_00355", "thing": "door", "corners": [[90, 350], [221, 348], [222, 702], [90, 713]]}],
- "sauna": [{"photo": "frame_00029", "thing": "door", "corners": [[340, 306], [512, 306], [508, 650], [345, 647]]}]
+ "kokko": [
+  {"photo": "frame_00321", "thing": "window", "corners": [[12, 376], [505, 436], [503, 828], [8, 936]]}
+ ],
+ "vr_room": [
+  {"photo": "frame_00011", "thing": "door", "corners": [[46, 282], [339, 288], [338, 844], [58, 869]]}
+ ],
+ "classroom": [
+  {"photo": "frame_00610", "thing": "window", "corners": [[198, 409], [604, 419], [598, 643], [198, 650]]}
+ ],
+ "computer": [
+  {"photo": "frame_00293", "thing": "door", "corners": [[282, 340], [481, 340], [479, 660], [285, 660]]}
+ ],
+ "coffee_room": [
+  {"photo": "frame_00355", "thing": "door", "corners": [[90, 350], [221, 348], [222, 702], [90, 713]]}
+ ],
+ "sauna": [
+  {"photo": "frame_00029", "thing": "door", "corners": [[340, 306], [512, 306], [508, 650], [345, 647]]}
+ ],
+ "olohuone": [
+  {"photo": "frame_00662", "thing": "door", "corners": [[112, 466], [254, 465], [254, 823], [118, 816]]}
+ ]
 }

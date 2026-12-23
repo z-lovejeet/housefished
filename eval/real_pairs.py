@@ -11,7 +11,7 @@ The rule, written and committed before any of these photos was downloaded:
     their curtains and frames, in eval/real_marks.json. The true 3D position says where they are in every other photo. Only spots in full, plain view in both photos count.
   * Pairs are spread evenly over all that qualify. The checking code is the same as on drawn rooms, with the same limits.
   + After the first run: it made no edited pairs, because the wall around 4 of the 5 marked things we looked into wasn't found (the band around them
-    was so wide it took in other walls and furniture). corners_in_3d now fits the wall in a narrow band. Edited pairs come from every frame, not every
+    was so wide it took in other walls and furniture). corners_in_3d now fits a flat surface to the thing itself and a narrow band around it. Edited pairs come from every frame, not every
     15th, because a whole window or door is in plain view in few of them. They still have to pass as honest pairs. Honest pairs are chosen as before.
 """
 import json
@@ -36,10 +36,10 @@ KINDS = ("honest", "other_way", "edited", "different_rooms")
 
 
 def corners_in_3d(view: View, marked: np.ndarray, near: float = 0.05) -> np.ndarray | None:
-    """Four marked corners on the flat wall around them, in the camera's axes. The wall is fitted to the true depth in a narrow band just outside
-    the marked frame. None if there is no flat wall there."""
+    """Four marked corners in the camera's axes, on the flat surface that the thing is on. It is fitted to the true depth of the thing itself (a door,
+    closed blinds) and of a narrow band around it, whichever is flat. None if nothing there is."""
     middle, share = marked.mean(0), np.linspace(0, 1, 60, endpoint=False)[:, None]
-    band = np.concatenate([middle + (marked[k] * (1 - share) + marked[(k + 1) % 4] * share - middle) * grow for k in range(4) for grow in (1.04, 1.08, 1.12, 1.16)])
+    band = np.concatenate([middle + (marked[k] * (1 - share) + marked[(k + 1) % 4] * share - middle) * grow for k in range(4) for grow in (0.3, 0.5, 0.7, 0.85, 1.04, 1.08, 1.12, 1.16)])
     h, w = view.depth.shape
     band = band[(band >= 0).all(1) & (band[:, 0] < w) & (band[:, 1] < h)]
     P = view.lift(band)
