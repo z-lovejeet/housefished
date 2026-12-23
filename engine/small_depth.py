@@ -16,6 +16,9 @@ import torch
 from engine.depth import MEAN, ROOT, STD, best_device
 
 SCALE = Path(__file__).with_name("small_scale.json")     # focal length it has in mind, as a share of the photo's longest side
+# Whatever lens a photo was taken with, this model draws the room as if it was about this one, in millimetres on 35 mm film. So its rooms are read through
+# this lens, and its answers never say anything about the real one. Chosen on the five practice rooms, out of 22, 26, 30 and 34.
+SEES_THROUGH = 26.0
 FILE = ROOT / "models/depth-anything-v2-small/depth_anything_v2_metric_hypersim_vits.pth"
 NAMES = [(r"^pretrained\.blocks\.(\d+)\.ls(\d)\.gamma", r"backbone.encoder.layer.\1.layer_scale\2.lambda1"), (r"^pretrained\.blocks\.(\d+)\.attn\.proj", r"backbone.encoder.layer.\1.attention.o_proj"),
          (r"^pretrained\.blocks\.", "backbone.encoder.layer."), (r"^pretrained\.norm\.", "backbone.layernorm."), (r"^pretrained\.pos_embed", "backbone.embeddings.position_embeddings"),

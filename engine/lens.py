@@ -29,6 +29,11 @@ class Lens:
     def sure(self) -> bool:
         return self.trust >= SURE
 
+    @staticmethod
+    def of(millimetres: float, raw: np.ndarray) -> "Lens":
+        """A lens we simply assume."""
+        return Lens(millimetres, millimetres * float(np.hypot(*raw.shape)) / FILM_DIAGONAL_MM, 0.0)
+
 
 def read_lens(raw: np.ndarray, step: int = 3) -> Lens:
     h, w = raw.shape

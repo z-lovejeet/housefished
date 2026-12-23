@@ -1,4 +1,5 @@
-"""Turns a folder of listing photos into the files the site shows. Photo 1 becomes the 3D room, and every photo is compared with every other.
+"""Turns a folder of listing photos into the files the site shows. Photo 1 becomes the 3D room, measured by the same accurate model that visitors get for
+their own photos, and every photo is compared with every other.
 Run: python -m engine.build_sample small-double   Reads samples/<id>/, writes public/samples/<id>/"""
 import json
 import sys
@@ -9,14 +10,15 @@ import cv2
 import numpy as np
 from PIL import Image
 
+from engine.browser_depth import predict_browser
 from engine.compare import compare
-from engine.depth import Photo, predict
+from engine.lens import read_lens
 from engine.look import straighten
-from engine.rooms import find_lens, honest_range
+from engine.rooms import honest_range
 from engine.see import Shot
 from engine.walls import seen_walls
 from eval.drawn import clean
-from eval.phase0 import FIXED_FOV, ROOT, TRUST, degrees
+from eval.phase0 import ROOT, degrees
 from eval.real_sizes import past_errors
 
 EVERY = 2                # the site gets every 2nd depth reading: enough detail, a quarter of the size
@@ -24,13 +26,16 @@ SITE_PHOTO_LONGEST = 1400
 EXHIBIT, WALL_AROUND = 520, 1.3        # longest side of the straightened spots in pixels, and how much wall to show around them
 
 
+def tests() -> dict:
+    return json.loads((ROOT / "eval/real_sizes_browser.json").read_text())
+
+
 def as_range(size: float | None, what: str, trusted: bool) -> dict | None:
     if size is None:
         return None
     # Made from our mistakes on real rooms. The samples are not among them. For widths these are the errors of one side wall. That is harder than a whole
     # width, where the errors of two sides partly cancel, so the range is on the safe side.
-    tested = json.loads((ROOT / "eval/real_sizes.json").read_text())[{"width": "side", "ceiling": "height"}[what]]["photos"]
-    low, high = honest_range(size, past_errors(tested, trusted))
+    low, high = honest_range(size, past_errors(tests()[{"width": "side", "ceiling": "height", "far": "far"}[what]]["photos"], trusted))
     return {"low": round(low, 3), "high": round(high, 3)}
 
 
@@ -65,13 +70,11 @@ def build(name: str) -> dict:
     target.mkdir(parents=True, exist_ok=True)
     about = json.loads((source / "about.json").read_text())
     shots = [Shot(clean(p)) for p in sorted(source.glob("*.jpg"), key=lambda p: int(p.stem))]
-    photo = Photo(shots[0].small, None)
-    depth = predict(photo.image)
+    depth = predict_browser(shots[0].small)
     h, w = depth.raw.shape
-    corner_focal, trust = find_lens(depth.raw, *photo.centre)
-    trusted = trust >= TRUST
-    focal = corner_focal if trusted else w / 2 / np.tan(np.radians(FIXED_FOV) / 2)
-    walls = seen_walls(depth.raw, focal, *photo.centre)
+    lens = read_lens(depth.raw)
+    focal, trusted = lens.focal, lens.sure
+    walls = seen_walls(depth.raw, focal, w / 2, h / 2)
     metres = np.where(depth.sky, np.inf, focal * depth.raw / 300)[::EVERY, ::EVERY]
     np.clip(np.round(metres * 1000), 0, 65535).astype("<u2").tofile(target / "1.depth")
     for i, shot in enumerate(shots, 1):
@@ -89,6 +92,7 @@ def build(name: str) -> dict:
         "rooms": [{
             "id": "1", "name": about["rooms"], "width": as_range(walls.width, "width", trusted),
             "widthAtLeast": as_range(walls.width_at_least, "width", trusted)["low"] if walls.width is None and walls.width_at_least else None, "ceiling": as_range(walls.height, "ceiling", trusted),
+            "toFarWall": as_range(walls.far, "far", True) if trusted else None, "tapeReach": tests()["tape"]["corners" if trusted else "guess"]["reach"],
             "view": {
                 "photo": "1.jpg", "depth": "1.depth", "depthSize": [metres.shape[1], metres.shape[0]], "focal": round(focal / EVERY, 3),
                 "lens": {"degrees": round(degrees(focal, w), 1), "trusted": trusted}, "rotation": [round(float(x), 6) for x in walls.turn.ravel()],
@@ -97,7 +101,7 @@ def build(name: str) -> dict:
         }],
     }
     (target / "listing.json").write_text(json.dumps(result, indent=1) + "\n")
-    print(f"{name}: lens {degrees(focal, w):.0f} (true {about['lens_degrees']}), trust {trust:.3f}, width {walls.width}, ceiling {walls.height}, "
+    print(f"{name}: lens {degrees(focal, w):.0f} (true {about['lens_degrees']}), trust {lens.trust:.3f}, width {walls.width}, ceiling {walls.height}, far wall {walls.far}, "
           f"truth {about['truth']}, sky {depth.sky.mean():.1%}\n{json.dumps(result['rooms'][0]['width'])} {json.dumps(result['rooms'][0]['ceiling'])}")
     return result
 

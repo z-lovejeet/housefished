@@ -22,6 +22,8 @@ and their TRUE depth, but before looking at any result of ours on that point, be
   * ++ Second version, 23 December, evening. A photo taken from a doorway showed that we lost the side walls there, and read the lens badly. So the
     wall rule (engine/walls.py) was extended and the lens is now read from all surfaces (engine/lens.py). Both were developed on simulated rooms, on
     Poly Haven and on five of the ten MuSHRoom rooms. Those five no longer count here. The first version's results are in eval/real_sizes_first_version.json.
+  * ++ The small model was scored twice with the second version. The new lens reader made it worse (side walls 13.7% off instead of 9.9%), because it draws every
+    room as if through the same lens. Practice rooms showed which one, so now that lens is always used for it. This is its second and last score.
   * ++ Two more things are tested: the distance to the far wall, in photos whose true depth shows one 1 to 8 m away. And a tape measure: 20 random
     pairs of points in each photo, 0.5 to 4 m apart, not on the rim of something. For the tape every iBims-1 photo is used too.
   * A photo where we don't find both side walls counts as "can't tell", not as an error. We report how often that happens.
@@ -38,9 +40,9 @@ import numpy as np
 
 from engine.browser_depth import predict_browser
 from engine.depth import predict, to_model_size
-from engine.lens import read_lens
+from engine.lens import Lens, read_lens
 from engine.rooms import honest_range, points
-from engine.small_depth import predict_small
+from engine.small_depth import SEES_THROUGH, predict_small
 from engine.walls import seen_walls
 from eval.phase0 import ROOT, pct, verdict
 from eval.real_data import RealPhoto, ceiling_confirmed, confirmed, ibims, mushroom, spread_out
@@ -88,7 +90,8 @@ class Seen:
     def __init__(self, photo: RealPhoto, model: str):
         self.raw = MODELS[model](to_model_size(photo.image))
         h, w = self.raw.shape
-        self.lens, self.true_focal, self.middle = read_lens(self.raw), photo.truth.focal, (w / 2, h / 2)
+        self.lens = Lens.of(SEES_THROUGH, self.raw) if model == "small" else read_lens(self.raw)
+        self.true_focal, self.middle = photo.truth.focal, (w / 2, h / 2)
         self.walls, self.with_true_lens = (seen_walls(self.raw, focal, *self.middle) for focal in (self.lens.focal, self.true_focal))
         self.about = {"room": photo.room, "camera": photo.device, "photo": photo.name, "trusted": self.lens.sure, "trust": round(self.lens.trust, 3),
                       "lens_mm": round(self.lens.millimetres, 1), "true_lens_mm": round(self.true_focal / self.lens.focal * self.lens.millimetres, 1)}

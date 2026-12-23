@@ -15,6 +15,7 @@ out/
 __pycache__/
 .pytest_cache/
 .DS_Store
+._*
 # Drawn test photos: made again by the scripts in tools/draw
 eval/drawn/*.jpg
 eval/pairs/*.jpg
