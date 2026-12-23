@@ -3,7 +3,8 @@ https://blog.google/innovation-and-ai/products/nano-banana-pro calls it "a visib
 painted over, so finding none proves nothing. The browser does the same: lib/measure/star.ts.
 
 The star is white and see-through. Its middle always sits 7/6 of its own size from the right edge and from the bottom edge, whatever the size. So
-there is only one place to look for each size, and there we check if the inside is brighter than the outside all along the star's outline.
+there is only one place to look for each size. There we check if the inside is brighter than the outside all along the star's outline, and if the picture
+is otherwise even on both sides of it. A shiny chair leg is brighter inside too, but it keeps getting brighter towards its middle.
 """
 import cv2
 import numpy as np
@@ -16,6 +17,8 @@ WHITE = 0.55                                     # how white it makes the pictur
 INSIDE, OUTSIDE = 0.78, 1.28                     # where we compare, as shares of the way from the middle to the outline
 STEP, LEAST = 0.4, 3.0                           # brighter means: by this share of what the white should do, and at least this much, of 255
 ALL_ROUND = 0.9                                  # share of the outline that must pass
+DEEP, WIDE = 0.4, 1.65                           # further in and further out, where nothing more should change
+EVEN = 0.35                                      # on average, what changes there may be this share of the step at the outline
 
 
 def _outline() -> np.ndarray:
@@ -45,9 +48,9 @@ def best_star(image: np.ndarray) -> tuple[float, float, float, float]:
         for dx in (-0.05, 0.0, 0.05):
             for dy in (-0.05, 0.0, 0.05):
                 x, y = w - size * (FROM_EDGE + dx), h - size * (FROM_EDGE + dy)
-                inside, outside = (_read(grey, x + OUTLINE[:, 0] * size / 2 * r, y + OUTLINE[:, 1] * size / 2 * r) for r in (INSIDE, OUTSIDE))
+                deep, inside, outside, wide = (_read(grey, x + OUTLINE[:, 0] * size / 2 * r, y + OUTLINE[:, 1] * size / 2 * r) for r in (DEEP, INSIDE, OUTSIDE, WIDE))
                 fits = float((inside - outside >= np.maximum(LEAST, STEP * WHITE * (255 - outside))).mean())
-                if fits > best[3]:
+                if fits > best[3] and max(abs((deep - inside).mean()), abs((outside - wide).mean())) <= EVEN * (inside - outside).mean():
                     best = (x / w, y / h, share, fits)
     return best
 

@@ -1,6 +1,8 @@
 """Does the star finder raise false alarms, and does it find Gemini's star? Run: python -m eval.marks   Writes eval/marks.json
 
-The limits in engine/star.py were set on every 12th MuSHRoom photo, on iBims-1 and on our samples. This uses other MuSHRoom photos, from the same rooms.
+The limits in engine/star.py were set on every 6th MuSHRoom photo, on iBims-1 and on our samples. This uses other MuSHRoom photos, from the same rooms.
+The first version was tested on half of that every 6th, and raised 3 false alarms on 777 photos: a shiny chair, a lamp and a table edge. So the finder got one more
+rule (the picture must be even on both sides of the outline), and this second version was tested once, on photos that neither version had seen.
 We have only one real picture with such a star that we may show (public/samples/made-by-gemini.jpg). So we paste the star into real photos ourselves, the
 way it looks there: white, a little over half see-through, its middle 7/6 of its size from both edges. Then we shrink and squeeze the photo like a website.
 """
@@ -15,7 +17,7 @@ from PIL import Image
 from engine.star import CURVE, FROM_EDGE, WHITE, find_star
 from eval.phase0 import ROOT
 
-EVERY, START = 12, 6
+EVERY, START = 12, 3
 LONGEST = 2000
 
 
@@ -62,7 +64,7 @@ def main() -> None:
     files = sorted(f for f in (ROOT / "data/mushroom").glob("**/images/*") if not f.name.startswith("."))[START::EVERY]
     with ProcessPoolExecutor(6) as pool:
         rows = list(pool.map(study, [(f, k) for k, f in enumerate(files)], chunksize=8))
-    result = {"photos": len(rows), "false_alarms": sum(r[0] for r in rows), "stars_pasted": len(rows), "stars_found": sum(r[1] for r in rows)}
+    result = {"photos": len(rows), "false_alarms": sum(map(bool, (r[0] for r in rows))), "stars_pasted": len(rows), "stars_found": sum(map(bool, (r[1] for r in rows)))}
     (ROOT / "eval/marks.json").write_text(json.dumps(result, indent=1) + "\n")
     print(result)
 
