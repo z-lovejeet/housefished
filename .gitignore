@@ -6,7 +6,8 @@ photos/*/
 .env.*
 !.env.example
 .venv/
-models/
+# The big models. The small one that visitors download is in public/models/ and belongs in the repo
+/models/
 node_modules/
 .next/
 out/

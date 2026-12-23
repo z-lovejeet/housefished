@@ -78,7 +78,27 @@ def history(version: str, rooms: str, d: dict) -> list:
     untouched = [s[k] for k in ("honest", "other_way", "different_rooms") if k in s]
     edited = s.get("edited")
     return [version, rooms, f"{sum(k['pairs_with_a_false_alarm'] for k in untouched)} of {sum(k['pairs'] for k in untouched)}", f"{s['honest']['compared']} of {s['honest']['pairs']}",
-            f"{edited['caught']} of {edited['pairs']}" if edited else "not tested"]
+            f"{edited['caught']} of {edited['pairs']}" if edited else "not scored"]
+
+
+def headline() -> str:
+    """The short table that README.md and docs/devpost.md show."""
+    sizes, real, drawn = load("real_sizes"), load("real_pairs"), load("agree")
+    rows = []
+    for what, name in (("side", "Distance to a side wall"), ("height", "Ceiling height")):
+        rooms, held = np.abs(list(by_room(sizes[what]["photos"]).values())), sizes[what]["range"]
+        rows.append([f"{name}, {len(rooms)} real rooms", f"typically {np.median(rooms):.1f}% off, worst {rooms.max():.1f}%. The range held the truth in {held['truth_inside_range']} of {held['photos']} photos"])
+    count = lambda d, test: sum(test(p) for p in d["pairs"])
+    untouched, edited = (lambda p: p["kind"] != "edited"), (lambda p: p["kind"] == "edited")
+    alarm = lambda p: untouched(p) and p["false_alarms"] > 0
+    rows.append(["False alarms on untouched pairs of photos", f"{count(real, alarm)} of {count(real, untouched)} in real rooms, {count(drawn, alarm)} of {count(drawn, untouched)} in drawn rooms"])
+    rows.append(["Painted-over doors and windows caught", f"{count(real, lambda p: p['caught'])} of {count(real, edited)} in real rooms, {count(drawn, lambda p: p['caught'])} of {count(drawn, edited)} in drawn rooms"])
+    return table(["Tested on rooms it wasn't developed on", "Result"], rows)
+
+
+def fill_in(path: Path) -> None:
+    start, end, text = "<!-- results: written by eval/report.py -->", "<!-- /results -->", path.read_text()
+    path.write_text(f"{text[:text.index(start)]}{start}\n{headline()}\n{text[text.index(end):]}")
 
 
 def main() -> None:
@@ -89,7 +109,7 @@ def main() -> None:
         for part in ("width", "ceiling"):
             s = drawn[kind][part]
             drawn_rows.append([name, part.capitalize(), f"{s['photos']} of {drawn[kind]['photos_taken']}", f"{s['median_error_pct']}%", f"{s['worst_error_pct']}%", f"{s['average_lean_pct']:+}%"])
-    rooms = [[room, *(f"{e:+.1f}%" if (e := by_room(sizes[what]["photos"]).get(room)) is not None else "" for what in SIZES)] for room in dict.fromkeys(p["room"] for what in SIZES for p in sizes[what]["photos"])]
+    rooms = [[room, *(f"{e:+.1f}%" if (e := by_room(sizes[what]["photos"]).get(room)) is not None else "can't tell" if any(p["room"] == room for p in sizes[what]["photos"]) else "" for what in SIZES)] for room in dict.fromkeys(p["room"] for what in SIZES for p in sizes[what]["photos"])]
     old = [("1. One 3D model places the photos", "drawn 301 to 312", load("agree_301_312_first_version")), ("2. Several methods, a fixed number of matching points", "drawn 401 to 412", load("agree_401_412_second_version")),
            ("3. The slide test", "drawn 501 to 512", load("agree_501_512_third_version")), ("3. The same, first time on real photos", "all ten real rooms", load("real_pairs_third_version")),
            ("4. Two methods must agree, and the spot is compared straight on (now)", f"drawn {final['rooms'][0]} to {final['rooms'][1]}", final), ("4. The same", f"real: {', '.join(real['rooms'])}", real)]
@@ -110,7 +130,8 @@ A room's error is the middle one of its photos. A photo counts as "can't tell" w
 **Only one public photo truly shows both side walls**, so we test one side at a time. A room's width is two such distances added up, found by the same code in the same photo.
 The go or stop rule from the start of the project asked for a typical error under 20% and no room over 35%. For side walls: **{sizes['side']['gate']['result']}**.
 
-The range is always tested on rooms it hasn't seen: each room's range is made only from the mistakes in the other rooms.
+The range is always tested on rooms it hasn't seen: each room's range is made only from the mistakes in the other rooms. Like on the site, it is made from rooms whose
+lens was found the same way.
 
 ### Finding the lens helps
 
@@ -134,7 +155,9 @@ Make it again: `python -m eval.small_scale && python -m eval.real_sizes small`
 
 ## Photos that don't agree, real rooms
 
-{len(real["pairs"])} pairs from {len(real["rooms"])} rooms the check had never been tuned on: {", ".join(real["rooms"])}. In the edited photos a window or door is painted over in the colours of its wall.
+{len(real["pairs"])} pairs from {len(real["rooms"])} rooms that were kept aside while this version was developed: {", ".join(real["rooms"])}. In the edited photos a window or door is painted over in the
+colours of its wall. The {sum(p["kind"] == "edited" for p in real["pairs"])} edited pairs come from only {len({p["photos"][0].split("/")[0] for p in real["pairs"] if p["kind"] == "edited"})} rooms, because in the others no marked window or door was in full view in two photos that fit the rules.
+The third version had been run on untouched photos of these rooms before (see below), but nothing in this version was chosen on them.
 
 {table(HEAD, outcome(real["pairs"]))}
 
@@ -142,7 +165,7 @@ Make it again: `python -m eval.real_pairs`
 
 ## Photos that don't agree, computer-drawn rooms
 
-Rooms {final["rooms"][0]} to {final["rooms"][1]}, drawn after the rules were locked. Only the window is painted over, and everything else stays the same, pixel for pixel.
+Rooms {final["rooms"][0]} to {final["rooms"][1]}. The rules were committed before these photos were scored or looked at. Only the window is painted over, and everything else stays the same, pixel for pixel.
 
 {table(HEAD, outcome(final["pairs"]))}
 
@@ -176,6 +199,9 @@ Make it again: `node tools/draw/draw_rooms.mjs 101 112 && python -m eval.drawn`
 - "Nothing found" doesn't mean the photos are unedited.
 """
     (HERE / "RESULTS.md").write_text(text)
+    for path in (HERE.parent / "README.md", HERE.parent / "docs/devpost.md"):
+        if path.exists():
+            fill_in(path)
     print(text)
 
 

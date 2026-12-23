@@ -22,7 +22,8 @@ and their TRUE depth, but before looking at any result of ours on that point, be
   * A room's error is the median of its photos' errors, all cameras together. The gate is the one from the brief: typical (median) error under 20%
     and no room over 35% to pass, a typical error over 30% to stop.
   * + The small model's scale was set on five of these rooms (eval/small_scale.py), so those are left out of its test.
-  * The range is tested on rooms it hasn't seen: each room's range is made from the errors of all the other rooms.
+  * The range is tested on rooms it hasn't seen: each room's range is made from the errors of all the other rooms. + Like on the site, it uses the
+    rooms whose lens was found the same way, from the corners or by guessing, if there are at least 9 of them.
 """
 import json
 import sys
@@ -101,19 +102,32 @@ def summary(rows: list[dict]) -> dict:
     return s
 
 
-def range_test(rooms: dict[str, list[dict]]) -> dict:
-    """Does the true width fall inside the range, when the range is made only from other rooms?"""
-    logs = {room: [float(np.log1p(r["error_pct"] / 100)) for r in rows] for room, rows in rooms.items()}
-    inside, total, spans = 0, 0, []
-    if len(rooms) < 10:
-        return {"note": "fewer than 10 rooms, so no range can be tested"}
-    for room, rows in rooms.items():
-        others = [float(np.median(v)) for other, v in logs.items() if other != room]
+def past_errors(rows: list[dict], trusted: bool, enough: int = 9) -> list[float]:
+    """One log error per room, from photos whose lens was found the same way: from the corners, or guessed. If there are too few such rooms, from all."""
+    for wanted in ({trusted}, {True, False}):
+        rooms: dict[str, list[float]] = {}
         for r in rows:
-            low, high = honest_range(r["ours"], others)
-            inside, total = inside + (low <= r["true"] <= high), total + 1
-            spans.append(high / low)
-    return {"photos": total, "truth_inside_range": int(inside), "share_pct": round(100 * inside / total, 1), "typical_high_over_low": round(float(np.median(spans)), 2)}
+            if r["error_pct"] is not None and r["trusted"] in wanted:
+                rooms.setdefault(r["room"], []).append(float(np.log1p(r["error_pct"] / 100)))
+        if len(rooms) >= enough:
+            return [float(np.median(errors)) for errors in rooms.values()]
+    return []
+
+
+def range_test(rows: list[dict]) -> dict:
+    """Does the true size fall inside the range that the site would show, when the range is made only from other rooms?"""
+    inside, spans = 0, []
+    measured = [r for r in rows if r["error_pct"] is not None]
+    for r in measured:
+        others = past_errors([q for q in rows if q["room"] != r["room"]], r["trusted"])
+        if not others:
+            return {"note": "fewer than 10 rooms, so no range can be tested"}
+        low, high = honest_range(r["ours"], others)
+        inside += low <= r["true"] <= high
+        spans.append(high / low)
+    if not spans:
+        return {"note": "nothing was measured"}
+    return {"photos": len(spans), "truth_inside_range": int(inside), "share_pct": round(100 * inside / len(spans), 1), "typical_high_over_low": round(float(np.median(spans)), 2)}
 
 
 def report(photos: list[RealPhoto], what: str, small: bool) -> dict:
@@ -128,7 +142,7 @@ def report(photos: list[RealPhoto], what: str, small: bool) -> dict:
             "lens": {"photos_where_trusted": len(trusted), "median_error_degrees": round(float(np.median(np.abs(trusted))), 1) if trusted else None, "average_lean_degrees": round(float(np.mean(trusted)), 1) if trusted else None},
             "with_ceiling_known": summary([r | {"error_pct": r["error_with_ceiling_pct"]} for r in rows if r["error_with_ceiling_pct"] is not None]) if what == "side" else None,
             "same_photos_without": summary([r for r in rows if r["error_with_ceiling_pct"] is not None]) if what == "side" else None,
-            "room_errors_pct": errors, "gate": verdict(errors), "range": range_test(rooms), "photos": rows}
+            "room_errors_pct": errors, "gate": verdict(errors), "range": range_test(rows), "photos": rows}
 
 
 def main(small: bool) -> None:

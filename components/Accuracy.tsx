@@ -76,7 +76,7 @@ function Photos() {
     <div className="part">
       <div>
         <h3>Photos that don’t agree</h3>
-        <p>We tested {real.pairs.length} pairs of photos from {real.rooms.length} real rooms and {drawn.pairs.length} pairs from 12 drawn rooms. The check had never seen any of them. It raised {wrong === 0 ? "no false alarms" : `${wrong} false ${wrong === 1 ? "alarm" : "alarms"}`} on {honest} untouched pairs. It caught {inReal.caught} of {inReal.total} doors painted over in {realRooms} real rooms, and {inDrawn.caught} of {inDrawn.total} windows in the drawn ones. That’s still a small test.</p>
+        <p>We tested {real.pairs.length} pairs of photos from {real.rooms.length} real rooms and {drawn.pairs.length} pairs from 12 drawn rooms. None of these rooms were used to develop it. It raised {wrong === 0 ? "no false alarms" : `${wrong} false ${wrong === 1 ? "alarm" : "alarms"}`} on {honest} untouched pairs. It caught {inReal.caught} of {inReal.total} doors painted over in {realRooms} real rooms, and {inDrawn.caught} of {inDrawn.total} windows in the drawn ones. That’s still a small test.</p>
         <p>It’s built to stay quiet when it isn’t sure, so it misses many edits. “Nothing found” never means the photos are unedited.</p>
       </div>
       <table className="score">

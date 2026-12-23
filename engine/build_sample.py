@@ -17,26 +17,20 @@ from engine.see import Shot
 from engine.walls import seen_walls
 from eval.drawn import clean
 from eval.phase0 import FIXED_FOV, ROOT, TRUST, degrees
+from eval.real_sizes import past_errors
 
 EVERY = 2                # the site gets every 2nd depth reading: enough detail, a quarter of the size
 SITE_PHOTO_LONGEST = 1400
 EXHIBIT, WALL_AROUND = 520, 1.3        # longest side of the straightened spots in pixels, and how much wall to show around them
 
 
-def past_errors(what: str, trusted: bool) -> list[float]:
-    """Log errors on real rooms, one per room, from photos whose lens was found the same way. The samples are not among those rooms. For widths these
-    are the errors of one side wall. That is harder than a whole width, where the errors of two sides partly cancel, so the range is on the safe side."""
-    rooms: dict[str, list[float]] = {}
-    for p in json.loads((ROOT / "eval/real_sizes.json").read_text())[{"width": "side", "ceiling": "height"}[what]]["photos"]:
-        if p["error_pct"] is not None and p["trusted"] == trusted:
-            rooms.setdefault(p["room"], []).append(float(np.log1p(p["error_pct"] / 100)))
-    return [float(np.median(errors)) for errors in rooms.values()]
-
-
 def as_range(size: float | None, what: str, trusted: bool) -> dict | None:
     if size is None:
         return None
-    low, high = honest_range(size, past_errors(what, trusted))
+    # Made from our mistakes on real rooms. The samples are not among them. For widths these are the errors of one side wall. That is harder than a whole
+    # width, where the errors of two sides partly cancel, so the range is on the safe side.
+    tested = json.loads((ROOT / "eval/real_sizes.json").read_text())[{"width": "side", "ceiling": "height"}[what]]["photos"]
+    low, high = honest_range(size, past_errors(tested, trusted))
     return {"low": round(low, 3), "high": round(high, 3)}
 
 

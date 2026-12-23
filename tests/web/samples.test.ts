@@ -1,5 +1,6 @@
 /** Every prepared sample must be complete and honest about itself, because the site shows it with no server behind it. */
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -58,6 +59,13 @@ for (const id of readdirSync(FOLDER).filter((name) => existsSync(join(FOLDER, na
     }
   });
 }
+
+test("every file the site loads is in the repo", () => {
+  const root = join(import.meta.dirname, "../.."), saved = new Set(execFileSync("git", ["ls-files", "public"], { cwd: root, encoding: "utf8" }).split("\n"));
+  const folder = join(root, "public"), files = readdirSync(folder, { recursive: true, encoding: "utf8" }).filter((f) => statSync(join(folder, f)).isFile() && !f.includes(".DS_Store"));
+  assert.ok(files.includes("models/small-depth.onnx") && files.includes("samples/hotel-room.jpg"));
+  for (const file of files) assert.ok(saved.has(`public/${file}`), `${file} isn't saved in git, so a deployed site wouldn't have it`);
+});
 
 test("the pencil ring goes all the way round the spot", () => {
   const path = pencilRing([[0.4, 0.4], [0.6, 0.4], [0.6, 0.6], [0.4, 0.6]], 1000, 1000);
