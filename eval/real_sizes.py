@@ -89,7 +89,7 @@ def range_test(rooms: dict[str, list[dict]]) -> dict:
             low, high = honest_range(r["ours"], others)
             inside, total = inside + (low <= r["true"] <= high), total + 1
             spans.append(high / low)
-    return {"photos": total, "truth_inside_range": inside, "share_pct": round(100 * inside / total, 1), "typical_high_over_low": round(float(np.median(spans)), 2)}
+    return {"photos": total, "truth_inside_range": int(inside), "share_pct": round(100 * inside / total, 1), "typical_high_over_low": round(float(np.median(spans)), 2)}
 
 
 def report(photos: list[RealPhoto], what: str) -> dict:
