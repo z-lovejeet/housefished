@@ -19,6 +19,20 @@
   },
   "with_ceiling_known": null,
   "same_photos_without": null,
+  "with_known_length": {
+   "rooms": 0,
+   "all": {
+    "photos": 0,
+    "measured": 0
+   },
+   "same_photos_without": {
+    "photos": 0,
+    "measured": 0
+   },
+   "range": {
+    "note": "nothing was measured"
+   }
+  },
   "room_errors_pct": {},
   "gate": {
    "result": "not enough rooms",
@@ -41,7 +55,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    }
   ]
  },
@@ -79,6 +94,31 @@
   },
   "with_ceiling_known": null,
   "same_photos_without": null,
+  "with_known_length": {
+   "rooms": 12,
+   "all": {
+    "photos": 22,
+    "measured": 22,
+    "median_error_pct": 2.7,
+    "worst_tenth_pct": 12.7,
+    "worst_error_pct": 16.8,
+    "average_lean_pct": -3.3
+   },
+   "same_photos_without": {
+    "photos": 22,
+    "measured": 22,
+    "median_error_pct": 5.2,
+    "worst_tenth_pct": 11.1,
+    "worst_error_pct": 28.0,
+    "average_lean_pct": -3.4
+   },
+   "range": {
+    "photos": 22,
+    "truth_inside_range": 21,
+    "share_pct": 95.5,
+    "typical_high_over_low": 1.44
+   }
+  },
   "room_errors_pct": {
    "koivu": 6.1,
    "kokko": 1.8,
@@ -119,7 +159,8 @@
     "ours": 2.48,
     "error_pct": 3.1,
     "error_with_true_lens_pct": 3.2,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -7.6
    },
    {
     "room": "koivu",
@@ -134,7 +175,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "koivu",
@@ -149,7 +191,8 @@
     "ours": 2.65,
     "error_pct": 11.1,
     "error_with_true_lens_pct": 11.9,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": 10.1
    },
    {
     "room": "koivu",
@@ -164,7 +207,8 @@
     "ours": 2.611,
     "error_pct": 6.1,
     "error_with_true_lens_pct": 6.5,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -12.6
    },
    {
     "room": "kokko",
@@ -179,7 +223,8 @@
     "ours": 2.279,
     "error_pct": -0.0,
     "error_with_true_lens_pct": 0.5,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": 2.0
    },
    {
     "room": "kokko",
@@ -194,7 +239,8 @@
     "ours": 2.342,
     "error_pct": 3.6,
     "error_with_true_lens_pct": 3.5,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": 0.6
    },
    {
     "room": "kokko",
@@ -209,7 +255,8 @@
     "ours": 2.398,
     "error_pct": 5.7,
     "error_with_true_lens_pct": 5.8,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": 3.8
    },
    {
     "room": "kokko",
@@ -224,7 +271,8 @@
     "ours": 2.419,
     "error_pct": -4.1,
     "error_with_true_lens_pct": -3.6,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -1.1
    },
    {
     "room": "olohuone",
@@ -239,7 +287,8 @@
     "ours": 2.844,
     "error_pct": -4.9,
     "error_with_true_lens_pct": -4.9,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -1.4
    },
    {
     "room": "olohuone",
@@ -254,7 +303,8 @@
     "ours": 2.864,
     "error_pct": -5.6,
     "error_with_true_lens_pct": -5.6,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": 1.0
    },
    {
     "room": "olohuone",
@@ -269,7 +319,8 @@
     "ours": 2.647,
     "error_pct": -12.7,
     "error_with_true_lens_pct": -12.7,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -0.8
    },
    {
     "room": "olohuone",
@@ -284,7 +335,8 @@
     "ours": 2.912,
     "error_pct": -1.7,
     "error_with_true_lens_pct": -1.6,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -0.9
    },
    {
     "room": "sauna",
@@ -299,7 +351,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "sauna",
@@ -314,7 +367,8 @@
     "ours": 2.262,
     "error_pct": -9.7,
     "error_with_true_lens_pct": -9.6,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -10.1
    },
    {
     "room": "sauna",
@@ -326,10 +380,11 @@
     "true_lens_mm": 28.4,
     "what": "height",
     "true": 2.638,
-    "ours": 2.626,
+    "ours": 2.625,
     "error_pct": -0.5,
     "error_with_true_lens_pct": -0.5,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -15.4
    },
    {
     "room": "sauna",
@@ -344,7 +399,8 @@
     "ours": 2.325,
     "error_pct": -5.8,
     "error_with_true_lens_pct": -5.7,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": 2.9
    },
    {
     "room": "vr_room",
@@ -359,7 +415,8 @@
     "ours": 2.458,
     "error_pct": -11.1,
     "error_with_true_lens_pct": -10.8,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -3.5
    },
    {
     "room": "corridor_02",
@@ -374,7 +431,8 @@
     "ours": 2.855,
     "error_pct": -28.0,
     "error_with_true_lens_pct": -28.0,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -12.7
    },
    {
     "room": "corridor_03",
@@ -389,7 +447,8 @@
     "ours": 3.068,
     "error_pct": 4.4,
     "error_with_true_lens_pct": 4.7,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -2.5
    },
    {
     "room": "factory_02",
@@ -404,7 +463,8 @@
     "ours": 2.418,
     "error_pct": -9.1,
     "error_with_true_lens_pct": -8.8,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": 0.2
    },
    {
     "room": "factory_03",
@@ -418,8 +478,9 @@
     "true": 2.659,
     "ours": 2.381,
     "error_pct": -10.4,
-    "error_with_true_lens_pct": -10.3,
-    "error_with_ceiling_pct": null
+    "error_with_true_lens_pct": -10.2,
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -16.8
    },
    {
     "room": "kitchen_07",
@@ -434,7 +495,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "lab_05",
@@ -449,7 +511,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "livingroom_08",
@@ -464,7 +527,8 @@
     "ours": 2.419,
     "error_pct": -4.4,
     "error_with_true_lens_pct": -4.2,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -1.1
    },
    {
     "room": "restaurant_02",
@@ -479,7 +543,8 @@
     "ours": 2.817,
     "error_pct": -0.8,
     "error_with_true_lens_pct": -0.8,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": 0.7
    },
    {
     "room": "restaurant_04",
@@ -494,7 +559,8 @@
     "ours": 2.816,
     "error_pct": 0.3,
     "error_with_true_lens_pct": 0.7,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -6.4
    }
   ]
  },
@@ -520,9 +586,9 @@
     "photos": 8,
     "measured": 3,
     "median_error_pct": 7.0,
-    "worst_tenth_pct": 14.6,
-    "worst_error_pct": 16.5,
-    "average_lean_pct": -9.7
+    "worst_tenth_pct": 14.5,
+    "worst_error_pct": 16.4,
+    "average_lean_pct": -9.6
    },
    "dslr": {
     "photos": 21,
@@ -554,8 +620,33 @@
    "worst_error_pct": 22.0,
    "average_lean_pct": -4.6
   },
+  "with_known_length": {
+   "rooms": 15,
+   "all": {
+    "photos": 26,
+    "measured": 26,
+    "median_error_pct": 7.6,
+    "worst_tenth_pct": 14.6,
+    "worst_error_pct": 29.4,
+    "average_lean_pct": -1.1
+   },
+   "same_photos_without": {
+    "photos": 26,
+    "measured": 26,
+    "median_error_pct": 9.6,
+    "worst_tenth_pct": 21.5,
+    "worst_error_pct": 34.7,
+    "average_lean_pct": -5.6
+   },
+   "range": {
+    "photos": 26,
+    "truth_inside_range": 24,
+    "share_pct": 92.3,
+    "typical_high_over_low": 1.45
+   }
+  },
   "room_errors_pct": {
-   "koivu": -12.0,
+   "koivu": -11.9,
    "kokko": -4.5,
    "olohuone": -7.6,
    "sauna": 4.2,
@@ -597,7 +688,8 @@
     "ours": 1.023,
     "error_pct": -26.9,
     "error_with_true_lens_pct": -24.9,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -12.7
    },
    {
     "room": "koivu",
@@ -612,7 +704,8 @@
     "ours": 2.575,
     "error_pct": -7.5,
     "error_with_true_lens_pct": -1.0,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -8.8
    },
    {
     "room": "koivu",
@@ -627,7 +720,8 @@
     "ours": 1.712,
     "error_pct": -0.0,
     "error_with_true_lens_pct": 2.8,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -7.2
    },
    {
     "room": "koivu",
@@ -642,7 +736,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "kokko",
@@ -657,7 +752,8 @@
     "ours": 2.797,
     "error_pct": -4.5,
     "error_with_true_lens_pct": -0.6,
-    "error_with_ceiling_pct": -4.6
+    "error_with_ceiling_pct": -4.6,
+    "error_with_known_length_pct": -0.7
    },
    {
     "room": "kokko",
@@ -672,7 +768,8 @@
     "ours": 2.36,
     "error_pct": -13.7,
     "error_with_true_lens_pct": -8.1,
-    "error_with_ceiling_pct": -2.7
+    "error_with_ceiling_pct": -2.7,
+    "error_with_known_length_pct": -2.9
    },
    {
     "room": "kokko",
@@ -687,7 +784,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "kokko",
@@ -702,7 +800,8 @@
     "ours": 2.572,
     "error_pct": -1.3,
     "error_with_true_lens_pct": 3.2,
-    "error_with_ceiling_pct": 5.2
+    "error_with_ceiling_pct": 5.2,
+    "error_with_known_length_pct": 2.5
    },
    {
     "room": "olohuone",
@@ -717,7 +816,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "olohuone",
@@ -732,7 +832,8 @@
     "ours": 1.198,
     "error_pct": 5.6,
     "error_with_true_lens_pct": 11.5,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": 3.3
    },
    {
     "room": "olohuone",
@@ -747,7 +848,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "olohuone",
@@ -759,10 +861,11 @@
     "true_lens_mm": 28.5,
     "what": "left",
     "true": 2.782,
-    "ours": 2.203,
+    "ours": 2.204,
     "error_pct": -20.8,
     "error_with_true_lens_pct": -17.9,
-    "error_with_ceiling_pct": -16.8
+    "error_with_ceiling_pct": -16.8,
+    "error_with_known_length_pct": -14.4
    },
    {
     "room": "sauna",
@@ -777,7 +880,8 @@
     "ours": 1.714,
     "error_pct": 4.2,
     "error_with_true_lens_pct": 9.1,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": 12.8
    },
    {
     "room": "sauna",
@@ -792,7 +896,8 @@
     "ours": 2.003,
     "error_pct": 14.2,
     "error_with_true_lens_pct": 18.4,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": 6.0
    },
    {
     "room": "sauna",
@@ -807,7 +912,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": 14.3,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "sauna",
@@ -822,7 +928,8 @@
     "ours": 1.874,
     "error_pct": -4.6,
     "error_with_true_lens_pct": 3.1,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -5.0
    },
    {
     "room": "vr_room",
@@ -837,7 +944,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "vr_room",
@@ -852,7 +960,8 @@
     "ours": 3.223,
     "error_pct": -18.1,
     "error_with_true_lens_pct": -11.7,
-    "error_with_ceiling_pct": -12.7
+    "error_with_ceiling_pct": -12.7,
+    "error_with_known_length_pct": -8.4
    },
    {
     "room": "vr_room",
@@ -867,7 +976,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": -12.0,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "vr_room",
@@ -882,7 +992,8 @@
     "ours": 2.593,
     "error_pct": -17.9,
     "error_with_true_lens_pct": -13.1,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -7.9
    },
    {
     "room": "koivu",
@@ -897,7 +1008,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "koivu",
@@ -909,10 +1021,11 @@
     "true_lens_mm": 19.8,
     "what": "right",
     "true": 2.11,
-    "ours": 1.763,
-    "error_pct": -16.5,
+    "ours": 1.765,
+    "error_pct": -16.4,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -11.8
    },
    {
     "room": "koivu",
@@ -927,7 +1040,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "koivu",
@@ -942,7 +1056,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "vr_room",
@@ -957,7 +1072,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "vr_room",
@@ -972,7 +1088,8 @@
     "ours": 2.917,
     "error_pct": -5.5,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": 29.4
    },
    {
     "room": "vr_room",
@@ -987,7 +1104,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "vr_room",
@@ -1002,7 +1120,8 @@
     "ours": 3.112,
     "error_pct": -7.0,
     "error_with_true_lens_pct": -24.1,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": 8.3
    },
    {
     "room": "corridor_01",
@@ -1017,7 +1136,8 @@
     "ours": 1.123,
     "error_pct": 11.7,
     "error_with_true_lens_pct": 10.2,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": 4.7
    },
    {
     "room": "corridor_08",
@@ -1032,7 +1152,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "corridor_09",
@@ -1047,7 +1168,8 @@
     "ours": 1.361,
     "error_pct": -1.9,
     "error_with_true_lens_pct": 6.7,
-    "error_with_ceiling_pct": 2.0
+    "error_with_ceiling_pct": 2.1,
+    "error_with_known_length_pct": 3.4
    },
    {
     "room": "kitchen_06",
@@ -1062,7 +1184,8 @@
     "ours": 1.692,
     "error_pct": 17.5,
     "error_with_true_lens_pct": 29.2,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": 6.9
    },
    {
     "room": "lab_08",
@@ -1077,7 +1200,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": 58.9,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "lab_09",
@@ -1092,7 +1216,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": -11.8,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "lab_10",
@@ -1107,7 +1232,8 @@
     "ours": 4.388,
     "error_pct": -21.0,
     "error_with_true_lens_pct": -11.3,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -12.8
    },
    {
     "room": "lectureroom_01",
@@ -1122,7 +1248,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": -12.6,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "lectureroom_02",
@@ -1137,7 +1264,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": -2.5,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "lectureroom_08",
@@ -1152,7 +1280,8 @@
     "ours": 2.921,
     "error_pct": -34.7,
     "error_with_true_lens_pct": -35.2,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -14.2
    },
    {
     "room": "livingroom_02",
@@ -1167,7 +1296,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "livingroom_03",
@@ -1179,10 +1309,11 @@
     "true_lens_mm": 30.2,
     "what": "right",
     "true": 3.121,
-    "ours": 3.078,
+    "ours": 3.077,
     "error_pct": -1.4,
     "error_with_true_lens_pct": 11.2,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -1.5
    },
    {
     "room": "livingroom_06",
@@ -1197,7 +1328,8 @@
     "ours": 2.566,
     "error_pct": -14.4,
     "error_with_true_lens_pct": -4.4,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -14.8
    },
    {
     "room": "livingroom_07",
@@ -1212,7 +1344,8 @@
     "ours": 2.123,
     "error_pct": 1.6,
     "error_with_true_lens_pct": 8.4,
-    "error_with_ceiling_pct": 5.6
+    "error_with_ceiling_pct": 5.6,
+    "error_with_known_length_pct": -4.4
    },
    {
     "room": "meetingroom_04",
@@ -1227,7 +1360,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "office_03",
@@ -1242,7 +1376,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "office_06",
@@ -1257,7 +1392,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "restaurant_05",
@@ -1272,7 +1408,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "restaurant_06",
@@ -1287,7 +1424,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "restaurant_09",
@@ -1302,7 +1440,8 @@
     "ours": 1.784,
     "error_pct": -5.4,
     "error_with_true_lens_pct": 7.3,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": 0.1
    },
    {
     "room": "storageroom_06",
@@ -1317,7 +1456,8 @@
     "ours": 1.771,
     "error_pct": 22.0,
     "error_with_true_lens_pct": 26.7,
-    "error_with_ceiling_pct": 29.3
+    "error_with_ceiling_pct": 29.3,
+    "error_with_known_length_pct": 20.5
    }
   ]
  },
@@ -1363,6 +1503,31 @@
   },
   "with_ceiling_known": null,
   "same_photos_without": null,
+  "with_known_length": {
+   "rooms": 62,
+   "all": {
+    "photos": 79,
+    "measured": 79,
+    "median_error_pct": 15.3,
+    "worst_tenth_pct": 47.0,
+    "worst_error_pct": 73.4,
+    "average_lean_pct": -14.7
+   },
+   "same_photos_without": {
+    "photos": 79,
+    "measured": 79,
+    "median_error_pct": 18.9,
+    "worst_tenth_pct": 54.1,
+    "worst_error_pct": 65.2,
+    "average_lean_pct": -17.0
+   },
+   "range": {
+    "photos": 79,
+    "truth_inside_range": 73,
+    "share_pct": 92.4,
+    "typical_high_over_low": 3.76
+   }
+  },
   "room_errors_pct": {
    "koivu": -13.8,
    "kokko": -2.8,
@@ -1453,7 +1618,8 @@
     "ours": 2.152,
     "error_pct": -20.0,
     "error_with_true_lens_pct": -12.5,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -15.3
    },
    {
     "room": "koivu",
@@ -1468,7 +1634,8 @@
     "ours": 2.101,
     "error_pct": -16.6,
     "error_with_true_lens_pct": -8.4,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -9.0
    },
    {
     "room": "koivu",
@@ -1483,7 +1650,8 @@
     "ours": 3.314,
     "error_pct": -11.1,
     "error_with_true_lens_pct": -3.3,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -9.2
    },
    {
     "room": "koivu",
@@ -1498,7 +1666,8 @@
     "ours": 2.525,
     "error_pct": -16.5,
     "error_with_true_lens_pct": -9.3,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -8.2
    },
    {
     "room": "kokko",
@@ -1513,7 +1682,8 @@
     "ours": 3.094,
     "error_pct": -7.3,
     "error_with_true_lens_pct": -0.6,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -7.2
    },
    {
     "room": "kokko",
@@ -1528,7 +1698,8 @@
     "ours": 3.044,
     "error_pct": 1.8,
     "error_with_true_lens_pct": 10.5,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -6.7
    },
    {
     "room": "kokko",
@@ -1543,7 +1714,8 @@
     "ours": 2.415,
     "error_pct": 10.8,
     "error_with_true_lens_pct": 21.8,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -8.1
    },
    {
     "room": "kokko",
@@ -1558,7 +1730,8 @@
     "ours": 4.877,
     "error_pct": -13.8,
     "error_with_true_lens_pct": -6.4,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -10.0
    },
    {
     "room": "olohuone",
@@ -1573,7 +1746,8 @@
     "ours": 3.699,
     "error_pct": -31.5,
     "error_with_true_lens_pct": -25.7,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -21.8
    },
    {
     "room": "olohuone",
@@ -1588,7 +1762,8 @@
     "ours": 10.225,
     "error_pct": 65.2,
     "error_with_true_lens_pct": 80.2,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": 73.4
    },
    {
     "room": "olohuone",
@@ -1603,7 +1778,8 @@
     "ours": 2.98,
     "error_pct": -23.0,
     "error_with_true_lens_pct": -17.8,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -18.2
    },
    {
     "room": "olohuone",
@@ -1618,7 +1794,8 @@
     "ours": 2.516,
     "error_pct": -43.7,
     "error_with_true_lens_pct": -39.6,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -39.5
    },
    {
     "room": "sauna",
@@ -1633,7 +1810,8 @@
     "ours": 2.444,
     "error_pct": 18.0,
     "error_with_true_lens_pct": 26.1,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": 5.2
    },
    {
     "room": "sauna",
@@ -1648,7 +1826,8 @@
     "ours": 3.743,
     "error_pct": 1.3,
     "error_with_true_lens_pct": 9.8,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -6.3
    },
    {
     "room": "sauna",
@@ -1663,7 +1842,8 @@
     "ours": 6.282,
     "error_pct": 1.9,
     "error_with_true_lens_pct": 10.0,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": 0.6
    },
    {
     "room": "sauna",
@@ -1678,7 +1858,8 @@
     "ours": 1.274,
     "error_pct": -34.9,
     "error_with_true_lens_pct": -31.0,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -20.5
    },
    {
     "room": "vr_room",
@@ -1693,7 +1874,8 @@
     "ours": 6.785,
     "error_pct": 8.0,
     "error_with_true_lens_pct": 16.9,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": 15.7
    },
    {
     "room": "vr_room",
@@ -1708,7 +1890,8 @@
     "ours": 1.858,
     "error_pct": -27.6,
     "error_with_true_lens_pct": -23.3,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -13.9
    },
    {
     "room": "vr_room",
@@ -1723,7 +1906,8 @@
     "ours": 3.306,
     "error_pct": -14.1,
     "error_with_true_lens_pct": -7.1,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -12.5
    },
    {
     "room": "vr_room",
@@ -1738,7 +1922,8 @@
     "ours": 1.958,
     "error_pct": -18.9,
     "error_with_true_lens_pct": 46.9,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -9.4
    },
    {
     "room": "koivu",
@@ -1753,7 +1938,8 @@
     "ours": 3.88,
     "error_pct": 29.7,
     "error_with_true_lens_pct": 9.2,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": 46.6
    },
    {
     "room": "koivu",
@@ -1768,7 +1954,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "koivu",
@@ -1783,7 +1970,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": 8.6,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "koivu",
@@ -1798,7 +1986,8 @@
     "ours": 2.897,
     "error_pct": 57.6,
     "error_with_true_lens_pct": 27.7,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "vr_room",
@@ -1813,7 +2002,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "vr_room",
@@ -1828,7 +2018,8 @@
     "ours": 2.72,
     "error_pct": -23.5,
     "error_with_true_lens_pct": -40.4,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "vr_room",
@@ -1843,7 +2034,8 @@
     "ours": 0.915,
     "error_pct": -17.4,
     "error_with_true_lens_pct": -35.0,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "vr_room",
@@ -1858,7 +2050,8 @@
     "ours": 2.204,
     "error_pct": -12.9,
     "error_with_true_lens_pct": -33.6,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": 22.1
    },
    {
     "room": "corridor_03",
@@ -1873,7 +2066,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "corridor_05",
@@ -1888,7 +2082,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "corridor_06",
@@ -1903,7 +2098,8 @@
     "ours": 1.734,
     "error_pct": 0.9,
     "error_with_true_lens_pct": 14.3,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -2.6
    },
    {
     "room": "corridor_07",
@@ -1918,7 +2114,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "corridor_09",
@@ -1933,7 +2130,8 @@
     "ours": 2.462,
     "error_pct": -18.5,
     "error_with_true_lens_pct": -6.6,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -14.1
    },
    {
     "room": "corridor_10",
@@ -1948,7 +2146,8 @@
     "ours": 2.133,
     "error_pct": -51.4,
     "error_with_true_lens_pct": -36.7,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -44.1
    },
    {
     "room": "factory_01",
@@ -1963,7 +2162,8 @@
     "ours": 1.302,
     "error_pct": 0.1,
     "error_with_true_lens_pct": 11.8,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -12.6
    },
    {
     "room": "factory_06",
@@ -1978,7 +2178,8 @@
     "ours": 1.889,
     "error_pct": 17.9,
     "error_with_true_lens_pct": 33.9,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": 1.0
    },
    {
     "room": "factory_07",
@@ -1993,7 +2194,8 @@
     "ours": 1.546,
     "error_pct": -58.9,
     "error_with_true_lens_pct": -14.4,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -52.6
    },
    {
     "room": "kitchen_01",
@@ -2008,7 +2210,8 @@
     "ours": 2.06,
     "error_pct": -31.3,
     "error_with_true_lens_pct": -14.6,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -27.1
    },
    {
     "room": "kitchen_02",
@@ -2023,7 +2226,8 @@
     "ours": 1.456,
     "error_pct": -19.0,
     "error_with_true_lens_pct": -8.2,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -12.7
    },
    {
     "room": "kitchen_03",
@@ -2038,7 +2242,8 @@
     "ours": 2.138,
     "error_pct": -55.6,
     "error_with_true_lens_pct": -49.9,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -43.9
    },
    {
     "room": "kitchen_04",
@@ -2053,7 +2258,8 @@
     "ours": 2.496,
     "error_pct": -15.9,
     "error_with_true_lens_pct": -6.3,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -6.6
    },
    {
     "room": "kitchen_05",
@@ -2068,7 +2274,8 @@
     "ours": 1.587,
     "error_pct": -0.6,
     "error_with_true_lens_pct": 13.3,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -6.6
    },
    {
     "room": "kitchen_06",
@@ -2083,7 +2290,8 @@
     "ours": 2.078,
     "error_pct": -26.3,
     "error_with_true_lens_pct": -16.8,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -33.0
    },
    {
     "room": "kitchen_07",
@@ -2098,7 +2306,8 @@
     "ours": 4.156,
     "error_pct": -28.5,
     "error_with_true_lens_pct": -18.5,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -30.3
    },
    {
     "room": "kitchen_08",
@@ -2113,7 +2322,8 @@
     "ours": 5.055,
     "error_pct": -16.5,
     "error_with_true_lens_pct": -6.2,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -14.0
    },
    {
     "room": "lab_04",
@@ -2128,7 +2338,8 @@
     "ours": 4.073,
     "error_pct": -19.8,
     "error_with_true_lens_pct": -7.3,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -20.2
    },
    {
     "room": "lab_06",
@@ -2143,7 +2354,8 @@
     "ours": 2.762,
     "error_pct": -3.3,
     "error_with_true_lens_pct": 10.5,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -11.3
    },
    {
     "room": "lab_07",
@@ -2158,7 +2370,8 @@
     "ours": 2.745,
     "error_pct": -33.0,
     "error_with_true_lens_pct": -16.6,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -21.8
    },
    {
     "room": "lab_08",
@@ -2173,7 +2386,8 @@
     "ours": 5.413,
     "error_pct": -30.5,
     "error_with_true_lens_pct": -20.8,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -23.0
    },
    {
     "room": "lab_09",
@@ -2188,7 +2402,8 @@
     "ours": 2.004,
     "error_pct": -59.7,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -48.4
    },
    {
     "room": "lab_10",
@@ -2203,7 +2418,8 @@
     "ours": 4.423,
     "error_pct": -17.7,
     "error_with_true_lens_pct": -9.9,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -9.1
    },
    {
     "room": "lectureroom_02",
@@ -2218,7 +2434,8 @@
     "ours": 1.585,
     "error_pct": -58.4,
     "error_with_true_lens_pct": -18.6,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -54.7
    },
    {
     "room": "lectureroom_03",
@@ -2233,7 +2450,8 @@
     "ours": 1.412,
     "error_pct": -5.7,
     "error_with_true_lens_pct": 22.5,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -19.9
    },
    {
     "room": "lectureroom_04",
@@ -2248,7 +2466,8 @@
     "ours": 3.767,
     "error_pct": -28.8,
     "error_with_true_lens_pct": -17.6,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -19.9
    },
    {
     "room": "lectureroom_05",
@@ -2263,7 +2482,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": 26.4,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "livingroom_01",
@@ -2278,7 +2498,8 @@
     "ours": 3.486,
     "error_pct": -27.9,
     "error_with_true_lens_pct": -17.9,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -17.2
    },
    {
     "room": "livingroom_02",
@@ -2292,8 +2513,9 @@
     "true": 7.412,
     "ours": null,
     "error_pct": null,
-    "error_with_true_lens_pct": -13.4,
-    "error_with_ceiling_pct": null
+    "error_with_true_lens_pct": -13.5,
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "livingroom_03",
@@ -2308,7 +2530,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "livingroom_04",
@@ -2323,7 +2546,8 @@
     "ours": 3.123,
     "error_pct": -11.0,
     "error_with_true_lens_pct": -1.5,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -7.2
    },
    {
     "room": "livingroom_05",
@@ -2338,7 +2562,8 @@
     "ours": 3.036,
     "error_pct": -19.4,
     "error_with_true_lens_pct": -12.1,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -20.2
    },
    {
     "room": "livingroom_06",
@@ -2353,7 +2578,8 @@
     "ours": 3.21,
     "error_pct": -9.5,
     "error_with_true_lens_pct": 3.5,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -9.9
    },
    {
     "room": "livingroom_07",
@@ -2368,7 +2594,8 @@
     "ours": 3.357,
     "error_pct": -12.2,
     "error_with_true_lens_pct": -1.5,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -17.4
    },
    {
     "room": "livingroom_08",
@@ -2383,7 +2610,8 @@
     "ours": 3.214,
     "error_pct": -18.3,
     "error_with_true_lens_pct": -5.4,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -15.5
    },
    {
     "room": "livingroom_13",
@@ -2398,7 +2626,8 @@
     "ours": 1.789,
     "error_pct": -53.1,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -53.4
    },
    {
     "room": "livingroom_15",
@@ -2413,7 +2642,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "meetingroom_01",
@@ -2428,7 +2658,8 @@
     "ours": 1.879,
     "error_pct": -19.9,
     "error_with_true_lens_pct": -6.1,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -15.7
    },
    {
     "room": "meetingroom_03",
@@ -2443,7 +2674,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "meetingroom_04",
@@ -2458,7 +2690,8 @@
     "ours": 3.609,
     "error_pct": -34.0,
     "error_with_true_lens_pct": -25.3,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -14.2
    },
    {
     "room": "meetingroom_05",
@@ -2473,7 +2706,8 @@
     "ours": 2.019,
     "error_pct": -12.3,
     "error_with_true_lens_pct": -2.0,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -13.0
    },
    {
     "room": "meetingroom_06",
@@ -2488,7 +2722,8 @@
     "ours": 1.45,
     "error_pct": -58.8,
     "error_with_true_lens_pct": -54.9,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -46.2
    },
    {
     "room": "meetingroom_07",
@@ -2503,7 +2738,8 @@
     "ours": 1.96,
     "error_pct": -20.5,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -23.9
    },
    {
     "room": "meetingroom_08",
@@ -2515,10 +2751,11 @@
     "true_lens_mm": 30.2,
     "what": "far",
     "true": 3.501,
-    "ours": 3.453,
+    "ours": 3.452,
     "error_pct": -1.4,
     "error_with_true_lens_pct": 12.5,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -5.0
    },
    {
     "room": "office_01",
@@ -2533,7 +2770,8 @@
     "ours": 4.051,
     "error_pct": -23.6,
     "error_with_true_lens_pct": -11.4,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -14.8
    },
    {
     "room": "office_02",
@@ -2548,7 +2786,8 @@
     "ours": 2.459,
     "error_pct": -57.7,
     "error_with_true_lens_pct": -56.7,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -59.7
    },
    {
     "room": "office_03",
@@ -2563,7 +2802,8 @@
     "ours": 2.289,
     "error_pct": -12.5,
     "error_with_true_lens_pct": -4.5,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -2.9
    },
    {
     "room": "office_05",
@@ -2578,7 +2818,8 @@
     "ours": 3.135,
     "error_pct": -25.2,
     "error_with_true_lens_pct": -14.8,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -15.1
    },
    {
     "room": "office_06",
@@ -2593,7 +2834,8 @@
     "ours": 2.165,
     "error_pct": -28.2,
     "error_with_true_lens_pct": -18.8,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -15.2
    },
    {
     "room": "restaurant_02",
@@ -2608,7 +2850,8 @@
     "ours": 6.223,
     "error_pct": -14.0,
     "error_with_true_lens_pct": -3.4,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -12.7
    },
    {
     "room": "restaurant_03",
@@ -2623,7 +2866,8 @@
     "ours": 2.827,
     "error_pct": 13.6,
     "error_with_true_lens_pct": 24.3,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": 4.1
    },
    {
     "room": "restaurant_05",
@@ -2638,7 +2882,8 @@
     "ours": 3.91,
     "error_pct": 53.7,
     "error_with_true_lens_pct": 82.1,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": 69.4
    },
    {
     "room": "restaurant_06",
@@ -2652,8 +2897,9 @@
     "true": 2.693,
     "ours": 2.167,
     "error_pct": -19.5,
-    "error_with_true_lens_pct": -5.9,
-    "error_with_ceiling_pct": null
+    "error_with_true_lens_pct": -6.0,
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -30.2
    },
    {
     "room": "restaurant_07",
@@ -2668,7 +2914,8 @@
     "ours": 1.416,
     "error_pct": -62.5,
     "error_with_true_lens_pct": -56.0,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -66.3
    },
    {
     "room": "restaurant_08",
@@ -2683,7 +2930,8 @@
     "ours": 3.758,
     "error_pct": 1.9,
     "error_with_true_lens_pct": 12.3,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": 0.4
    },
    {
     "room": "restaurant_09",
@@ -2698,7 +2946,8 @@
     "ours": 2.155,
     "error_pct": -24.4,
     "error_with_true_lens_pct": -7.4,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -20.0
    },
    {
     "room": "restaurant_10",
@@ -2713,7 +2962,8 @@
     "ours": 4.642,
     "error_pct": -35.6,
     "error_with_true_lens_pct": -18.0,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -31.1
    },
    {
     "room": "restaurant_11",
@@ -2728,7 +2978,8 @@
     "ours": 2.838,
     "error_pct": 5.8,
     "error_with_true_lens_pct": 31.7,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -18.3
    },
    {
     "room": "restaurant_12",
@@ -2743,7 +2994,8 @@
     "ours": 1.408,
     "error_pct": -2.6,
     "error_with_true_lens_pct": 17.3,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -12.9
    },
    {
     "room": "storageroom_01",
@@ -2758,7 +3010,8 @@
     "ours": 2.463,
     "error_pct": -17.2,
     "error_with_true_lens_pct": -4.4,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -12.3
    },
    {
     "room": "storageroom_02",
@@ -2773,7 +3026,8 @@
     "ours": 3.625,
     "error_pct": -36.7,
     "error_with_true_lens_pct": -17.8,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -26.2
    },
    {
     "room": "storageroom_03",
@@ -2788,7 +3042,8 @@
     "ours": 2.539,
     "error_pct": -13.0,
     "error_with_true_lens_pct": 0.6,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -11.3
    },
    {
     "room": "storageroom_04",
@@ -2803,7 +3058,8 @@
     "ours": 1.879,
     "error_pct": -13.6,
     "error_with_true_lens_pct": -1.3,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -17.2
    },
    {
     "room": "storageroom_05",
@@ -2818,7 +3074,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "storageroom_06",
@@ -2833,7 +3090,8 @@
     "ours": null,
     "error_pct": null,
     "error_with_true_lens_pct": null,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": null
    },
    {
     "room": "storageroom_07",
@@ -2848,7 +3106,8 @@
     "ours": 3.652,
     "error_pct": -29.8,
     "error_with_true_lens_pct": -17.7,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -17.6
    },
    {
     "room": "storageroom_08",
@@ -2863,7 +3122,8 @@
     "ours": 2.063,
     "error_pct": 10.0,
     "error_with_true_lens_pct": 42.8,
-    "error_with_ceiling_pct": null
+    "error_with_ceiling_pct": null,
+    "error_with_known_length_pct": -14.0
    }
   ]
  },
@@ -2894,6 +3154,15 @@
    "average_lean_pct": -7.8,
    "reach": 0.3857,
    "truth_inside_range": 3101
+  },
+  "length": {
+   "rooms": 89,
+   "photos": 150,
+   "tapes": 3000,
+   "median_error_pct": 6.9,
+   "average_lean_pct": -4.8,
+   "reach": 0.281,
+   "truth_inside_range": 2759
   }
  }
 }

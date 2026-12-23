@@ -1,9 +1,7 @@
 "use client";
 
-import { type CSSProperties, type KeyboardEvent, type PointerEvent, useRef, useState } from "react";
-import { within } from "@/lib/room/doubt";
-import { about, between } from "@/lib/room/format";
-import { type Spot, tape } from "@/lib/room/tape";
+import { type CSSProperties, type KeyboardEvent, type PointerEvent, useLayoutEffect, useRef, useState } from "react";
+import type { Spot } from "@/lib/room/tape";
 import type { RoomView } from "@/lib/room/types";
 
 const NAMES = ["First end of the tape", "Second end of the tape"] as const;
@@ -12,17 +10,26 @@ const STEPS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight
 const NUDGE = 0.005, ZOOM = 3;
 const inside = (n: number) => Math.min(1, Math.max(0, n));
 
-/** A tape measure on the flat photo: two ends you can drag, and the distance between them in the real room. */
-export function Tape({ view, depth, reach, photo, tell }: { view: RoomView; depth: Uint16Array; reach: number; photo: string; tell: (words: string) => void }) {
-  const [ends, setEnds] = useState<[Spot, Spot]>([{ x: 0.3, y: 0.6 }, { x: 0.7, y: 0.6 }]), [held, setHeld] = useState<0 | 1 | null>(null);
-  const box = useRef<HTMLDivElement>(null), [a, b] = ends, [w, h] = view.depthSize, found = tape(view, depth, a, b);
+export type Ends = readonly [Spot, Spot];
+export const FIRST_ENDS: Ends = [{ x: 0.3, y: 0.6 }, { x: 0.7, y: 0.6 }];
 
-  const move = (which: 0 | 1, to: Spot) => {
-    const next: [Spot, Spot] = [...ends];
-    next[which] = { x: inside(to.x), y: inside(to.y) };
-    setEnds(next);
-    const now = tape(view, depth, ...next);
-    tell(now === null ? "One end is on the sky, which has no distance." : `From end to end: ${about(now.metres)}. Nine times out of ten, the truth lies ${between(within(now.metres, reach))}.${now.onRim ? " One end lies on the rim of something, so this can be further off. Move it a little." : ""}`);
+/** A tape measure on the flat photo: two ends you can drag, and the distance between them in the real room. */
+export function Tape({ view, photo, ends, onEnds, words }: { view: RoomView; photo: string; ends: Ends; onEnds: (ends: Ends) => void; words: string | null }) {
+  const [held, setHeld] = useState<0 | 1 | null>(null), box = useRef<HTMLDivElement>(null), [a, b] = ends, [w, h] = view.depthSize;
+  const [size, setSize] = useState({ width: 0, height: 0 });
+
+  // Exactly as big as the photo inside the stage.
+  useLayoutEffect(() => {
+    const stage = box.current!.parentElement!, fit = () => { const k = Math.min(stage.clientWidth / w, stage.clientHeight / h); setSize({ width: w * k, height: h * k }); };
+    fit();
+    const watcher = new ResizeObserver(fit);
+    watcher.observe(stage);
+    return () => watcher.disconnect();
+  }, [w, h]);
+
+  const move = (which: 0 | 1, { x, y }: Spot) => {
+    const to = { x: inside(x), y: inside(y) };
+    onEnds(which === 0 ? [to, b] : [a, to]);
   };
   const spot = (e: { clientX: number; clientY: number }): Spot => {
     const r = box.current!.getBoundingClientRect();
@@ -43,16 +50,16 @@ export function Tape({ view, depth, reach, photo, tell }: { view: RoomView; dept
       move(which, { x: ends[which].x + step[0] * NUDGE * far, y: ends[which].y + step[1] * NUDGE * far });
     },
   });
-  const seen = held === null ? null : ends[held];
+  const seen = held === null ? null : ends[held], line = { x1: a.x * 100, y1: a.y * 100, x2: b.x * 100, y2: b.y * 100 };
   return (
-    <div className="tape" ref={box} style={{ "--ratio": w / h } as CSSProperties} onClick={(e) => { const to = spot(e); move(nearest(to), to); }}>
+    <div className="tape" ref={box} style={size} onClick={(e) => { const to = spot(e); move(nearest(to), to); }}>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <line className="under" x1={a.x * 100} y1={a.y * 100} x2={b.x * 100} y2={b.y * 100} />
-        <line x1={a.x * 100} y1={a.y * 100} x2={b.x * 100} y2={b.y * 100} />
+        <line className="under" {...line} />
+        <line {...line} />
       </svg>
       {NAMES.map((name, i) => <button key={name} type="button" aria-label={name} data-held={held === i} {...end(i as 0 | 1)} />)}
-      {found && <output style={{ left: `${((a.x + b.x) / 2) * 100}%`, top: `${((a.y + b.y) / 2) * 100}%` }}>{about(found.metres)}</output>}
-      {seen && <div className="magnifier" data-side={seen.x < 0.5 ? "right" : "left"} style={{ backgroundImage: `url("${photo}")`, backgroundSize: `${100 * ZOOM * (box.current!.clientWidth / 128)}% auto`, "--x": `${-seen.x * box.current!.clientWidth * ZOOM + 64}px`, "--y": `${-seen.y * box.current!.clientHeight * ZOOM + 64}px` } as CSSProperties} />}
+      {words && <output style={{ left: `${((a.x + b.x) / 2) * 100}%`, top: `${((a.y + b.y) / 2) * 100}%` }}>{words}</output>}
+      {seen && <div className="magnifier" data-side={seen.x < 0.5 ? "right" : "left"} style={{ backgroundImage: `url("${photo}")`, backgroundSize: `${size.width * ZOOM}px auto`, "--x": `calc(4rem - 2px - ${seen.x * size.width * ZOOM}px)`, "--y": `calc(4rem - 2px - ${seen.y * size.height * ZOOM}px)` } as CSSProperties} />}
     </div>
   );
 }

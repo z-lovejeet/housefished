@@ -25,12 +25,12 @@ export function Rooms({ samples, doubts }: { samples: Sample[]; doubts: Record<M
           <button key={id} type="button" className={id === OWN ? "yours" : undefined} aria-pressed={open === id} onClick={() => setOpen(id)}>{tab}</button>
         ))}
       </div>
-      {sample ? <Prepared key={open} {...sample} /> : <OwnPhoto doubts={doubts} />}
+      {sample ? <Prepared key={open} sample={sample} doubt={doubts.careful} /> : <OwnPhoto doubts={doubts} />}
     </div>
   );
 }
 
-function Prepared({ listing, folder }: Sample) {
+function Prepared({ sample: { listing, folder }, doubt }: { sample: Sample; doubt: Doubt }) {
   const [words, setWords] = useState("");
-  return <RoomTest listing={listing} folder={folder} words={words} onWords={setWords} />;
+  return <RoomTest listing={listing} folder={folder} doubt={doubt} words={words} onWords={setWords} />;
 }

@@ -16,7 +16,7 @@ const CHECKED = at(sofa);
 /** How wrong each model was on real rooms. A visitor's own photo gets its ranges from this. A tape range needs at least 9 rooms of its kind. */
 const doubt = ({ side, height, far, tape }: typeof careful | typeof quick): Doubt => ({
   width: errorsByRoom(side.photos), ceiling: errorsByRoom(height.photos), toFarWall: errorsByRoom(far.photos),
-  tape: { file: tape.file.reach!, corners: tape.corners.reach ?? tape.guess.reach!, guess: tape.guess.reach! },
+  tape: { file: tape.file.reach!, corners: tape.corners.reach ?? tape.guess.reach!, guess: tape.guess.reach!, length: tape.length.reach! },
 });
 const DOUBTS = { quick: doubt(quick), careful: doubt(careful) };
 
@@ -49,12 +49,12 @@ export default function Home() {
             <li>
               <img src="/how/walls.jpg" alt="The same photo with the side walls tinted blue, the far wall green and the floor yellow" loading="lazy" />
               <h3>Find the lens and the walls</h3>
-              <p>Only the right lens makes the walls meet at 90 degrees. Then our geometry code measures between real walls, not cupboards. You get a range, as wide as the mistakes we made on real rooms whose sizes were known.</p>
+              <p>Only the right lens makes floor, walls and ceiling square to each other. Then our geometry code measures between real walls, not cupboards or door frames. The range is as wide as the mistakes we made on real rooms whose sizes were known.</p>
             </li>
             <li>
               <img src="/how/cameras.jpg" alt="The room with the green sofa seen from above, with the places where both photos were taken" loading="lazy" />
-              <h3>Compare the photos</h3>
-              <p>Three methods work out where both photos were taken, and at least two must agree. Then we look at the same spot in both. When we aren’t sure, we say we can’t tell.</p>
+              <h3>Compare two photos</h3>
+              <p>This needs bigger models, so we show it on photos we prepared. Three methods work out where both photos were taken, and at least two must agree. Then we look at the same spot in both. When we aren’t sure, we say we can’t tell.</p>
             </li>
           </ol>
         </section>

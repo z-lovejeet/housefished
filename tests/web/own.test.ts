@@ -6,6 +6,8 @@ import type { Measured } from "../../lib/measure/messages.ts";
 import { readNotes } from "../../lib/measure/notes.ts";
 import { findStar } from "../../lib/measure/star.ts";
 import { errorsByRoom, honestRange } from "../../lib/room/doubt.ts";
+import { best } from "../../lib/room/format.ts";
+import { correction, isUpright, withKnownLength } from "../../lib/room/known.ts";
 import { asListing, millimetres } from "../../lib/room/own.ts";
 import { tape } from "../../lib/room/tape.ts";
 
@@ -13,8 +15,8 @@ const measured: Measured = {
   model: "careful", raw: new Float32Array([300, 600]), sky: new Uint8Array(2), width: 2, height: 1, focal: 1, lensFrom: "corners",
   walls: { turn: [1, 0, 0, 0, 1, 0, 0, 0, 1], left: 1, right: 2, ceiling: 1, floor: 1.4, far: 3, reach: [1, 2] },
 };
-const twelve = Array.from({ length: 12 }, (_, i) => (i % 2 ? i : -i)), all = { file: twelve, corners: twelve, guess: twelve };
-const doubt = { width: all, ceiling: all, toFarWall: all, tape: { file: 0.1, corners: 0.2, guess: 0.3 } }, doubts = { quick: doubt, careful: doubt }, none = { star: null, ai: null, software: null };
+const twelve = Array.from({ length: 12 }, (_, i) => (i % 2 ? i : -i)), all = { file: twelve, corners: twelve, guess: twelve, length: twelve.map((e) => e / 2) };
+const doubt = { width: all, ceiling: all, toFarWall: all, tape: { file: 0.1, corners: 0.2, guess: 0.3, length: 0.05 } }, doubts = { quick: doubt, careful: doubt }, none = { star: null, ai: null, software: null };
 
 test("a range covers nine out of ten past mistakes, and needs at least 9 rooms", () => {
   const { low, high } = honestRange(3, twelve);
@@ -23,8 +25,9 @@ test("a range covers nine out of ten past mistakes, and needs at least 9 rooms",
 });
 
 test("a room's error is the middle one of its photos, kept apart by how the lens was known", () => {
-  const photos = Array.from({ length: 10 }, (_, i) => [1, 5, 30].map((e) => ({ room: `${i}`, trusted: i < 9, error_pct: e, error_with_true_lens_pct: e / 5 }))).flat();
-  const { file, corners, guess } = errorsByRoom(photos);
+  const photos = Array.from({ length: 10 }, (_, i) => [1, 5, 30].map((e) => ({ room: `${i}`, trusted: i < 9, error_pct: e, error_with_true_lens_pct: e / 5, error_with_known_length_pct: i < 9 ? e / 10 : null }))).flat();
+  const { file, corners, guess, length } = errorsByRoom(photos);
+  assert.deepEqual(length, Array(9).fill(0.5));
   assert.deepEqual(file, Array(10).fill(1));
   assert.deepEqual(corners, Array(9).fill(5));
   assert.equal(guess.length, 10); // only one such room, so all rooms are used
@@ -60,6 +63,23 @@ test("the tape measures a straight line, and says when an end lies on a rim", ()
   assert.ok(Math.abs(across.metres - 2) < 1e-9 && !across.onRim); // half of a view that is 4 m wide 2 m away
   assert.equal(tape(view, wall.map((d, i) => (i % 100 < 25 ? 1000 : d)), { x: 0.25, y: 0.5 }, { x: 0.75, y: 0.5 })!.onRim, true);
   assert.equal(tape(view, wall.map((d, i) => (i % 100 < 30 ? 65535 : d)), { x: 0.2, y: 0.5 }, { x: 0.75, y: 0.5 }), null);
+});
+
+test("one known length corrects the whole room, and earns narrower ranges", () => {
+  const before = asListing("x", measured, "p", "d", none, doubts), after = withKnownLength(before, 1.1, doubt).rooms[0]!, room = before.rooms[0]!;
+  assert.ok(Math.abs(best(after.width!) - 3.3) < 1e-9 && Math.abs(best(after.ceiling!) - 2.64) < 1e-9);
+  assert.ok(after.width!.high / after.width!.low < room.width!.high / room.width!.low);
+  assert.ok(Math.abs(after.view.walls.left! + 1.1) < 1e-9 && after.tapeReach === 0.05 && room.view.scale === undefined);
+  const wall = new Uint16Array(10_000).fill(2000), line = { depthSize: [100, 100] as [number, number], focal: 50, scale: after.view.scale! };
+  assert.ok(Math.abs(tape(line, wall, { x: 0.25, y: 0.5 }, { x: 0.75, y: 0.5 })!.metres - 2.2) < 1e-9);
+});
+
+test("a known length must be upright, about as long as a door, and near what we measure", () => {
+  assert.ok("factor" in correction(2.2, 2, true) && Math.abs((correction(2.2, 2, true) as { factor: number }).factor - (2 / 2.2) ** 0.8) < 1e-12);
+  for (const [typed, upright] of [[0.5, true], [3, true], [NaN, true], [2, false]] as const) assert.ok("problem" in correction(2.2, typed, upright));
+  assert.ok("problem" in correction(1.2, 2.4, true));
+  const view = { rotation: [1, 0, 0, 0, 1, 0, 0, 0, 1] as [number, number, number, number, number, number, number, number, number] };
+  assert.deepEqual([isUpright(view, [0.05, 2, 0.1]), isUpright(view, [1, 1, 0])], [true, false]);
 });
 
 /** The start of a photo file with camera notes: a 26 mm lens, and the program that saved it. */

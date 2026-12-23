@@ -1,7 +1,7 @@
 """Does the star finder raise false alarms, and does it find Gemini's star? Run: python -m eval.marks   Writes eval/marks.json
 
 The limits in engine/star.py were set on every 6th MuSHRoom photo, on iBims-1 and on our samples. This uses other MuSHRoom photos, from the same rooms.
-The first version was tested on half of that every 6th, and raised 3 false alarms on 777 photos: a shiny chair, a lamp and a table edge. So the finder got one more
+The first version was tested on half of that every 6th, and raised 3 false alarms on 777 photos, all on shiny bits of furniture. So the finder got one more
 rule (the picture must be even on both sides of the outline), and this second version was tested once, on photos that neither version had seen.
 We have only one real picture with such a star that we may show (public/samples/made-by-gemini.jpg). So we paste the star into real photos ourselves, the
 way it looks there: white, a little over half see-through, its middle 7/6 of its size from both edges. Then we shrink and squeeze the photo like a website.

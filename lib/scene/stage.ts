@@ -107,6 +107,7 @@ export class Stage {
       for (const m of [material ?? []].flat()) m.dispose();
     });
     this.renderer.dispose();
+    this.renderer.forceContextLoss(); // browsers allow only a few 3D views at a time
   }
 
   setView(view: ViewName): void {

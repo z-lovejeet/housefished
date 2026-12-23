@@ -33,7 +33,7 @@ const FURNITURE_METRES = 0.12, FURNITURE_SHARE = 0.04;
 export const NO_READING = 65535;
 
 export function buildShell(view: RoomView, millimetres: Uint16Array): Shell {
-  const [w, h] = view.depthSize, { focal, rotation: r, walls } = view;
+  const [w, h] = view.depthSize, { focal, rotation: r, walls, scale: corrected = 1 } = view;
   if (millimetres.length !== w * h) throw new Error("depth map has the wrong size");
   const eyeHeight = walls.floor ?? USUAL_EYE_HEIGHT;
   const positions = new Float32Array(w * h * 3), uvs = new Float32Array(w * h * 2), distance = new Float32Array(w * h), standsFree = new Uint8Array(w * h), indices: number[] = [];
@@ -53,7 +53,7 @@ export function buildShell(view: RoomView, millimetres: Uint16Array): Shell {
   };
 
   for (let i = 0; i < w * h; i++) {
-    const u = i % w, v = Math.floor(i / w), z = millimetres[i]! / 1000;
+    const u = i % w, v = Math.floor(i / w), z = (millimetres[i]! / 1000) * corrected;
     const x = ((u + 0.5 - w / 2) / focal) * z, y = ((v + 0.5 - h / 2) / focal) * z;
     const across = r[0] * x + r[1] * y + r[2] * z, down = r[3] * x + r[4] * y + r[5] * z, into = r[6] * x + r[7] * y + r[8] * z;
     const { scale, free } = onto(across, down, into);

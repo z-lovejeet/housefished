@@ -21,6 +21,9 @@ interface Tested {
   gate: { median_error_pct?: number; worst_error_pct?: number };
 }
 
+/** The middle photo's error, without and with one true length that somebody typed in. */
+const withLength = ({ with_known_length: { same_photos_without: before, all: after } }: { with_known_length: { same_photos_without: { median_error_pct?: number }; all: { median_error_pct?: number } } }) => `from ${before.median_error_pct}% to ${after.median_error_pct}%`;
+
 const summary = (test: Tested) => ({ rooms: Object.values(test.room_errors_pct), middle: test.gate.median_error_pct!, worst: test.gate.worst_error_pct! });
 
 function Sizes() {
@@ -31,7 +34,7 @@ function Sizes() {
       <div>
         <h3>Room sizes</h3>
         <p>We measured real rooms that laser scanners and depth cameras had already measured, each from ordinary photos. For half of the {side.rooms.length} rooms, the distance to a side wall came out within {side.middle}% of the truth. The worst was {side.worst}% off. Ceilings are easier: half of {ceiling.rooms.length} rooms came out within {ceiling.middle}%, the worst {ceiling.worst}% off. The far wall is harder, because it depends on the lens: {far.middle}% for half of {far.rooms.length} rooms, and {far.worst}% off in the worst.</p>
-        <p>The tape measure was typically {tape.median_error_pct}% off over {tape.tapes.toLocaleString("en")} random distances in {tape.rooms} real rooms.</p>
+        <p>The tape measure was typically {tape.median_error_pct}% off over {tape.tapes.toLocaleString("en")} random distances in {tape.rooms} real rooms. One true length, such as the height of a door, makes a photo’s sizes more exact: the typical error went {withLength(sizes.side)} for side walls, and {withLength(sizes.height)} for ceilings.</p>
         <p>A room’s width is two side distances added up. We tested them one at a time, because almost no public photo with known sizes shows both side walls. The range we show held the true distance in {inside} of {photos} photos, each time using only the mistakes from other rooms.</p>
         <p>The quick look at your own photo uses a much smaller model. It was typically {quick.middle}% off, and {quick.worst}% in the worst room, so its ranges are wider.</p>
       </div>

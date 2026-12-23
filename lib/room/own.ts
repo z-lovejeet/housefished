@@ -9,7 +9,7 @@ export interface Doubt {
   width: PastErrors;
   ceiling: PastErrors;
   toFarWall: PastErrors;
-  tape: Record<LensFrom, number>;
+  tape: Record<LensFrom | "length", number>;
 }
 
 /** Depths in millimetres, the way the prepared samples store them. */

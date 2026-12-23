@@ -1,11 +1,16 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Checks } from "@/components/Checks";
-import { Tape } from "@/components/Tape";
+import { type Known, KnownLength } from "@/components/KnownLength";
+import { type Ends, FIRST_ENDS, Tape } from "@/components/Tape";
 import { BEDS, type BedTest, testBed } from "@/lib/room/bed";
 import { about, best, between, centimetres, inFeet, metres } from "@/lib/room/format";
+import { within } from "@/lib/room/doubt";
+import { isUpright, withKnownLength } from "@/lib/room/known";
+import type { Doubt } from "@/lib/room/own";
 import { buildShell } from "@/lib/room/shell";
+import { tape, type Taped } from "@/lib/room/tape";
 import type { Listing } from "@/lib/room/types";
 import type { Labels, Stage, ViewName } from "@/lib/scene/stage";
 
@@ -53,21 +58,29 @@ async function load(listing: Listing, folder: string, gotDepth: (depth: Uint16Ar
 interface Props {
   listing: Listing;
   folder: string;
+  /** How wrong the model behind this room was on real rooms. */
+  doubt: Doubt;
   /** What the visitor typed as the size in the listing. */
   words: string;
   onWords: (words: string) => void;
   action?: ReactNode;
 }
 
-export function RoomTest({ listing, folder, words, onWords, action }: Props) {
+const aboutTape = (taped: Taped | null, reach: number) => (taped === null ? "One end is on the sky, which has no distance."
+  : `From end to end: ${about(taped.metres)}. Nine times out of ten, the truth lies ${between(within(taped.metres, reach))}.${taped.onRim ? " One end lies on the rim of something, so this can be further off. Move it a little." : ""}`);
+
+export function RoomTest({ listing: asMeasured, folder, doubt, words, onWords, action }: Props) {
+  const [known, setKnown] = useState<Known | null>(null), listing = useMemo(() => (known ? withKnownLength(asMeasured, known.factor, doubt) : asMeasured), [asMeasured, known, doubt]);
   const room = listing.rooms[0]!, { lens } = room.view;
   const canvas = useRef<HTMLCanvasElement>(null), stage = useRef<Stage | null>(null), touched = useRef(false);
   const labels = { width: useRef<HTMLDivElement>(null), left: useRef<HTMLDivElement>(null), right: useRef<HTMLDivElement>(null) };
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
-  const [view, setView] = useState<Shown>("photo"), [depth, setDepth] = useState<Uint16Array | null>(null), [taped, setTaped] = useState(""), [furnished, setFurnished] = useState(false);
+  const [view, setView] = useState<Shown>("photo"), [depth, setDepth] = useState<Uint16Array | null>(null), [ends, setEnds] = useState<Ends>(FIRST_ENDS), [furnished, setFurnished] = useState(false);
   const [bedId, setBedId] = useState(BEDS[0]!.id);
   const [at, setAt] = useState(0.5);
-  const bed = BEDS.find((b) => b.id === bedId)!, result = testBed(bed, room.width);
+  const bed = BEDS.find((b) => b.id === bedId)!, result = testBed(bed, room.width), taped = depth && tape(room.view, depth, ...ends), told = known !== null && known.ends === ends;
+  const now = useRef({ view, bed, at }); // for the moment the 3D room is ready, or ready again after a correction
+  now.current = { view, bed, at };
 
   useEffect(() => {
     let gone = false, timer: ReturnType<typeof setTimeout> | undefined;
@@ -85,7 +98,8 @@ export function RoomTest({ listing, folder, words, onWords, action }: Props) {
       const made = new Stage(canvas.current!, room, shell, texture, still, place);
       stage.current = made;
       setFurnished(shell.indices.length - shell.furnitureFrom > FURNISHED * shell.indices.length);
-      made.setBed(BEDS[0]!, 0.5);
+      made.setBed(now.current.bed, now.current.at);
+      if (now.current.view === "bed" || now.current.view === "eyes") made.setView(now.current.view);
       setState("ready");
       timer = setTimeout(() => !touched.current && setView("bed"), LOOK_FIRST);
     }).catch((error: unknown) => {
@@ -111,7 +125,7 @@ export function RoomTest({ listing, folder, words, onWords, action }: Props) {
       : "The photo as listed.",
     eyes: "The same photo from the same spot, through a normal 60° lens. This is closer to what you’d see standing there.",
     bed: `A ${bed.name} at its true size, ${Math.round(bed.width * 100)} × ${Math.round(bed.length * 100)} cm. ${furnished ? "The furniture in the photo is taken out. " : ""}Hatching marks floor the photo doesn’t show. Drag sideways to turn the room.`,
-    tape: taped || "Drag the two ends, or tap a spot. Measure the wall for your desk, the window for your curtains, or the gap for your wardrobe.",
+    tape: told ? "This is the length you told us. Drag the two ends, or tap a spot, to measure something else." : `Drag the two ends, or tap a spot. ${aboutTape(taped, room.tapeReach)}`,
   }[view];
 
   return (
@@ -121,8 +135,8 @@ export function RoomTest({ listing, folder, words, onWords, action }: Props) {
           {/* The same photo sits underneath, so there is something to see before the 3D is ready, or if it can't run. It also fills the thin
               cracks where the 3D surface is cut between near and far things. */}
           <img src={file(folder, room.view.photo)} alt={`${room.name} as shown in the listing`} />
-          <canvas ref={canvas} role="img" aria-label={room.width ? `3D view of the room, ${about(best(room.width))} wide, with a ${bed.name} bed` : "3D view of the room"} />
-          {view === "tape" && depth && <Tape view={room.view} depth={depth} reach={room.tapeReach} photo={file(folder, room.view.photo)} tell={setTaped} />}
+          <canvas key={known ? known.factor : "measured"} ref={canvas} role="img" aria-label={room.width ? `3D view of the room, ${about(best(room.width))} wide, with a ${bed.name} bed` : "3D view of the room"} />
+          {view === "tape" && depth && <Tape view={room.view} photo={file(folder, room.view.photo)} ends={ends} onEnds={setEnds} words={told ? `${known.typed.toFixed(2)} m` : taped && about(taped.metres)} />}
           <div className="label wide" ref={labels.width}><span>{room.width && about(best(room.width))}</span></div>
           <div className="label" ref={labels.left}><span>{leftGap}</span></div>
           <div className="label" ref={labels.right}><span>{rightGap}</span></div>
@@ -133,6 +147,7 @@ export function RoomTest({ listing, folder, words, onWords, action }: Props) {
           ))}
         </div>
         <p className="caption" aria-live="polite">{state === "failed" && view !== "tape" ? "This browser can’t show the 3D room. The sizes, the bed test and the tape measure still work." : caption}</p>
+        {view === "tape" && depth && <KnownLength measured={taped && taped.metres} upright={taped !== null && isUpright(room.view, taped.line)} ends={ends} known={known} onKnown={setKnown} />}
         <div className="pair">
           <div>
             <h3>Ceiling</h3>

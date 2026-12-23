@@ -1,19 +1,21 @@
-"""The submission text and the video script quote results. If a test is run again and a number changes, this says which sentence is out of date."""
+"""The README, the submission text and the video script quote results. If a test is run again and a number changes, this says which sentence is out of date."""
 import json
+import re
 from pathlib import Path
 
 import numpy as np
 
-from eval.report import by_room
+from engine.browser_depth import ABOUT
+from eval.report import PRACTICE, by_room
 
 ROOT = Path(__file__).resolve().parent.parent
 load = lambda name: json.loads((ROOT / f"eval/{name}.json").read_text())
-text = lambda name: " ".join((ROOT / f"docs/{name}.md").read_text().split())
+text = lambda name: " ".join((ROOT / name).read_text().split())
 
 
-def middle_and_worst(photos: list[dict]) -> tuple[str, str]:
+def middle_and_worst(photos: list[dict]) -> tuple[float, float]:
     rooms = np.abs(list(by_room(photos).values()))
-    return f"{np.median(rooms):.1f}", f"{rooms.max():.1f}"
+    return float(np.median(rooms)), float(rooms.max())
 
 
 def counts(pairs: list[dict]) -> dict[str, int]:
@@ -21,13 +23,13 @@ def counts(pairs: list[dict]) -> dict[str, int]:
     return {"edited": len(edited), "caught": sum(p["caught"] for p in edited), "untouched": len(untouched), "false": sum(p["false_alarms"] > 0 for p in untouched)}
 
 
+def size_across(name: str) -> str:
+    width = json.loads((ROOT / f"public/samples/{name}/listing.json").read_text())["rooms"][0]["width"]
+    return f"{np.sqrt(width['low'] * width['high']):.1f}"
+
+
 def test_the_submission_text_quotes_the_saved_results():
-    side, small, words = load("real_sizes")["side"]["photos"], load("real_sizes_small")["side"]["photos"], text("devpost")
-    found, guessed = (middle_and_worst([p for p in side if p["trusted"] is t])[0] for t in (True, False))
-    assert f"the typical error was {found}% when the corners gave the lens away, and {guessed}% when it had to be guessed" in words
-    typical, worst = middle_and_worst(small)
-    assert f"typically {typical}% off, and {worst}% in the worst room" in words
-    real, drawn, before = load("real_pairs"), load("agree"), load("real_pairs_third_version")
+    words, real, drawn, before = text("docs/devpost.md"), load("real_pairs"), load("agree"), load("real_pairs_third_version")
     honest = [p for p in real["pairs"] if p["kind"] == "honest"]
     assert sum(not p["compared"] for p in honest) * 2 == len(honest) and "couldn't compare half of the honest pairs from real rooms" in words
     rooms = {p["photos"][0].split("/")[0] for p in real["pairs"] if p["kind"] == "edited"}
@@ -35,17 +37,36 @@ def test_the_submission_text_quotes_the_saved_results():
     mixed = [p for p in drawn["pairs"] if p["kind"] == "different_rooms"]
     assert f"In {sum(p['compared'] for p in mixed)} of {len(mixed)} cases it compared photos of two different drawn rooms by mistake" in words
     assert f"it could compare only {before['summary']['honest']['compared']} of {before['summary']['honest']['pairs']} pairs" in words
-    assert counts(real["pairs"])["false"] == counts(drawn["pairs"])["false"] == 0 and 'No false alarm came of it' in words
-    model = (ROOT / "public/models/small-depth.onnx").stat().st_size / 1e6
-    assert f"to {model:.0f} MB" in words
+    assert counts(real["pairs"])["false"] == counts(drawn["pairs"])["false"] == 0 and "No false alarm came of it" in words
+    assert f"it was tested again on {load('marks')['photos']} others" in words
+
+
+def test_the_browser_models_are_as_small_and_as_accurate_as_we_say():
+    big, small = json.loads(ABOUT.read_text())["bytes"] / 1e6, (ROOT / "public/models/small-depth.onnx").stat().st_size / 1e6
+    for name in ("docs/devpost.md", "README.md"):
+        assert f"{big:.0f} MB" in text(name) and f"{small:.0f} MB" in text(name)
+    (ours, _), (full, _) = (middle_and_worst(load(f"real_sizes_{model}")["side"]["photos"]) for model in ("browser", "full"))
+    assert ours < full + 1 and "the squeezed model was as accurate as the full one" in text("docs/devpost.md")
+
+
+def test_no_practice_room_counts_as_a_test():
+    for model in ("browser", "full", "small"):
+        results = load(f"real_sizes_{model}")
+        assert not {p["room"] for what in ("side", "height", "far", "width") for p in results[what]["photos"]} & set(PRACTICE)
 
 
 def test_the_video_script_says_the_same_numbers_as_the_site():
-    words, real, drawn = text("video"), counts(load("real_pairs")["pairs"]), counts(load("agree")["pairs"])
-    bedroom = json.loads((ROOT / "public/samples/empty-bedroom/listing.json").read_text())["rooms"][0]["width"]
-    assert (np.floor(bedroom["low"] * 10), np.ceil(bedroom["high"] * 10)) == (23, 35) and "two point three and three and a half metres" in words
-    sofa = json.loads((ROOT / "public/samples/green-sofa/listing.json").read_text())["pairs"][0]
-    assert sofa["linedUp"] == 192 and "one hundred and ninety-two small details" in words
-    assert middle_and_worst(load("real_sizes")["side"]["photos"])[0] == "8.5" and "within eight and a half percent" in words
-    assert real["untouched"] + drawn["untouched"] == 107 and real["false"] + drawn["false"] == 0 and "one hundred and seven untouched pairs of photos it raised no false alarms" in words
-    assert (real["caught"], real["edited"]) == (6, 10) and "six of ten doors" in words
+    words, sofa = text("docs/video.md"), json.loads((ROOT / "public/samples/green-sofa/listing.json").read_text())["pairs"][0]
+    assert size_across("empty-bedroom") == "2.9" and "About two point nine metres, wall to wall" in words
+    assert sofa["linedUp"] == 192 and "One hundred and ninety-two small details" in words
+    typical, _ = middle_and_worst(load("real_sizes_browser")["side"]["photos"])
+    assert "in half of the rooms, the distance to a side wall came out within eight percent" in words.lower() and round(typical) == 8
+    star = load("marks")
+    assert star["false_alarms"] == 0 and star["photos"] == 777 and "no false alarm on seven hundred and seventy-seven real photos" in words
+    assert not re.search(r"\[[A-Z ]+\]", words), "a number is still missing"
+
+
+def test_the_results_tables_are_up_to_date():
+    from eval.report import headline
+    for name in ("README.md", "docs/devpost.md"):
+        assert headline() in (ROOT / name).read_text(), f"run python -m eval.report: the table in {name} is old"

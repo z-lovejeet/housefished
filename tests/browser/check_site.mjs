@@ -95,6 +95,29 @@ async function tapeMeasure(page) {
   for (let i = 0; i < 6; i++) await page.keyboard.press("Shift+ArrowLeft");
   check("the keyboard moves an end too", (await read()) !== dragged && /Nine times out of ten/.test(await page.locator(".caption").textContent()));
   await picture(page, "desktop-tape");
+  await knownLength(page);
+}
+
+/** Tell it that the door is 2.03 m high, and the whole room changes. */
+async function knownLength(page) {
+  const box = await page.locator(".tape").boundingBox(), size = () => page.locator(".size").textContent(), use = page.getByRole("button", { name: "Use this length" }), field = page.locator(".known-length input");
+  const put = async (name, x, y) => {
+    const end = await page.getByRole("button", { name }).boundingBox();
+    await page.mouse.move(end.x + end.width / 2, end.y + end.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + x * box.width, box.y + y * box.height, { steps: 5 });
+    await page.mouse.up();
+  };
+  await field.fill("2.03");
+  await use.click();
+  check("a known length that isn't upright is turned down", /upright/.test(await page.locator("#known-problem").textContent()), await page.locator("#known-problem").textContent());
+  await put("First end of the tape", 0.775, 0.305);
+  await put("Second end of the tape", 0.765, 0.842);
+  const before = await size();
+  await use.click();
+  check("a known door height corrects the room", (await size()) !== before && (await page.locator(".tape output").textContent()) === "2.03 m" && /measured against your 2\.03 m/.test(await page.locator(".known-length").textContent()), `${before} then ${await size()}`);
+  await page.getByRole("button", { name: "Undo" }).click();
+  check("and it can be undone", (await size()) === before);
 }
 
 /** What the listing says, against what the photo shows, and the message that follows from it. */
@@ -128,7 +151,7 @@ async function photoCheck(browser) {
     `caught ${caught(real)} doors`, `${caught(drawn)} windows`, `half of the ${Object.keys(sizes.side.room_errors_pct).length} rooms`, `within ${sizes.side.gate.median_error_pct}% of the truth. The worst was ${sizes.side.gate.worst_error_pct}% off`,
     `within ${sizes.height.gate.median_error_pct}%, the worst ${sizes.height.gate.worst_error_pct}% off`, `in ${sizes.side.range.truth_inside_range} of ${sizes.side.range.photos} photos`, `typically ${small.side.gate.median_error_pct}% off, and ${small.side.gate.worst_error_pct}% in the worst room`,
     `${sizes.far.gate.median_error_pct}% for half of ${Object.keys(sizes.far.room_errors_pct).length} rooms, and ${sizes.far.gate.worst_error_pct}% off in the worst`, `typically ${tape.median_error_pct}% off over ${tape.tapes.toLocaleString("en")} random distances in ${tape.rooms} real rooms`,
-    `it found ${star.stars_found.toLocaleString("en")} of ${star.stars_pasted.toLocaleString("en")}`];
+    `from ${sizes.side.with_known_length.same_photos_without.median_error_pct}% to ${sizes.side.with_known_length.all.median_error_pct}% for side walls`, `it found ${star.stars_found.toLocaleString("en")} of ${star.stars_pasted.toLocaleString("en")}`];
   check("the numbers match the saved test results", expected.every((e) => words.includes(e)), `missing: ${expected.filter((e) => !words.includes(e)).join(", ")}`);
   await picture(page.locator("#accuracy"), "desktop-accuracy");
   check("photo check: no errors", !problems.length, problems.join(" | "));

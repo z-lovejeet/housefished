@@ -1,12 +1,12 @@
 # HouseFished
 
-*The flat looked huge online. See if its photos agree with each other.*
+*The flat looked huge online. Check its photos before you visit or pay.*
 
-HouseFished takes the photos from a rental listing, estimates how big the room really is, puts a real bed in it, and shows where two photos of the same room don't agree. It's for anyone who has to choose a home in a city they can't visit first.
+Give HouseFished a photo from a rental listing. It works out how big the room really is, puts your bed in it, and shows what the photo does to look better than the room. Then it writes the message to the agent for you. It's for anyone who has to choose a home in a city they can't visit first.
 
-**Try it:** [LIVE LINK]. No login. The first room opens by itself. Under "Your own photo" you can measure any room photo, and the photo never leaves your device.
+**Try it:** [LIVE LINK]. No login. The first room opens by itself. Press "Check your own photo" to try any room photo. It never leaves your device.
 
-[PICTURE: docs/bed.jpg, "A real empty bedroom from one photo, with a double bed at true size"]
+[PICTURE: docs/own.jpg, "One photo, checked: size, bed, lens, AI mark, and the message to send"]
 
 ## The problem
 
@@ -21,31 +21,41 @@ A student moving abroad often has to pay before seeing the room. That's who I bu
 
 ## What it does
 
-1. **How big is it really?** From one photo it estimates the width and the ceiling height, always as a range. If the photo doesn't show enough, it says "can't tell".
-2. **Will your bed fit?** The photo opens up into a 3D room, and a UK double or US queen drops in at true size. You can slide it from wall to wall and see how much floor is left.
-3. **Do the photos agree?** It places two photos in one 3D room and looks at the same spot in both. "Photo 1 shows a door here. Photo 2 shows the same spot as plain wall." It shows both spots straight on, explains how it knows, and gives you a question to send the agent.
-4. **Your own photo.** Drop in a listing photo or paste a screenshot. A small AI model runs inside your browser and measures it in a few seconds.
+You drop in one photo, or paste a screenshot. A few seconds later you know:
 
-[PICTURE: docs/photos.jpg, "The same spot in two photos. We painted over the door ourselves, to test it"]
+1. **How big the room really is.** Wall to wall, ceiling, and from the camera to the far wall. The best estimate comes first, then the range the truth lies in nine times out of ten.
+2. **If your bed fits.** The photo opens up into a 3D room. The furniture in it is taken out, and your bed drops in at true size. You can slide it from wall to wall.
+3. **How long anything in the photo is.** A tape measure with two ends you can drag: the wall for your desk, the window for your curtains.
+4. **What the lens does.** "Taken with a very wide lens. Everything looks about 1.6 times further away than in a normal phone photo."
+5. **If the picture carries a mark of AI.** It finds the star that Google's Gemini app puts in the corner, and the standard labels inside the file.
+6. **If the listing's own size can be true.** Paste "3.5m x 4.2m", and it checks if this photo can be that room.
+7. **What to ask.** All of this becomes a polite message to the agent, ready to copy.
+
+Do you know one true length, such as the height of a door? Type it in, and every other size gets corrected.
+
+On prepared photos the site also shows the hardest check: **do two photos of the same room agree?** "Photo 1 shows a door here. Photo 2 shows the same spot as plain wall." It shows both spots straight on and explains how it knows.
+
+[PICTURE: docs/bed.jpg, "A real empty bedroom from one photo, with a double bed at true size"]
+
+[PICTURE: docs/photos.jpg, "The same spot in two photos. I painted over the door myself, to test it"]
 
 ## How the AI works
 
 A photo has no sizes in it. A small room through a wide lens looks just like a big room through a normal one. These are the steps, and what each model adds:
 
-- **Depth Anything 3 Metric Large** estimates how far away every point in the photo is.
-- **My geometry code** turns that into a room. Listings don't say which lens was used, but the room gives it away: only the right lens makes the walls meet at 90 degrees. On real photos the typical error was 7.7% when the corners gave the lens away, and 16.2% when it had to be guessed.
-- **Depth Anything 3 Base** looks at two photos together and proposes where both cameras stood. **ALIKED and LightGlue** match small details and propose their own answer. The walls of the room give a third one. A placement only counts when two different methods agree and the photos back it up.
-- **Grounding DINO** finds windows, doors, radiators and fireplaces: things that are built in and can't move between two photos.
-- **The final step uses no AI model.** The same spot is cut out of both photos and turned so you look at it straight on. If one shows a door and hardly any edges are left in the other, the photos don't agree.
-- **Depth Anything V2 Small** is the one that runs in your browser. I shrank it from 99 MB to 27 MB. It works with or without a graphics chip.
+- **Depth Anything 3 Metric Large** estimates how far away every point in the photo is. It's a 1.3 GB model made for big computers. I squeezed most of its 334 million numbers to 4 bits, so that it's 201 MB and **runs inside the browser**, with a graphics chip or without. On real rooms the squeezed model was as accurate as the full one.
+- **Depth Anything V2 Small** (27 MB) gives a quick first look while the accurate model downloads.
+- **My geometry code** turns distances into a room. Listings don't say which lens was used, but rooms are square: only the right lens makes floor, walls and ceiling square to each other. Then it looks for real walls. Cupboards have flat fronts too, and small rooms are photographed from the doorway, so the door frame must not be mistaken for the room.
+- **The star finder** uses no AI model. Gemini's star always sits the same distance from the corner, counted in its own size, and the picture is even on both sides of its outline.
+- For two photos, **Depth Anything 3 Base** proposes where both cameras stood. **ALIKED and LightGlue** match small details and propose their own answer, and the walls of the room give a third one. A placement only counts when two different methods agree. **Grounding DINO** finds windows, doors, radiators and fireplaces. Then the same spot is cut out of both photos, turned so you look at it straight on, and compared.
 
-None of this is a chatbot, and no photo is sent to an AI company.
+None of this is a chatbot. No photo is sent anywhere, there is no server, and the site needs no key. So it costs nothing to run and can't go down because a free limit was reached.
 
 [PICTURE: docs/how.jpg]
 
 ## Results
 
-I had no rooms I could measure with a tape. So I tested on public collections of real rooms that researchers had measured with laser scanners and depth cameras. I wrote down the rules for each test before looking at my results. For the photo check I kept rooms aside that played no part in developing it.
+I had no rooms I could measure with a tape. So I tested on public collections of real rooms that researchers had measured with laser scanners and depth cameras. I set my rules on some rooms, locked them, and then scored them on others.
 
 <!-- results: written by eval/report.py -->
 | What was tested | Result |
@@ -53,6 +63,7 @@ I had no rooms I could measure with a tape. So I tested on public collections of
 | Distance to a side wall, 23 real rooms | typically 8.1% off, worst 23.7%. The range held the truth in 37 of 40 photos |
 | Ceiling height, 13 real rooms | typically 3.2% off, worst 11.4%. The range held the truth in 22 of 25 photos |
 | Tape measure between two spots, 79 real rooms | typically 6.7% off. The range held the truth for 2306 of 2560 random distances |
+| The same, once you type in one true length, such as a door | typical error of a photo: side wall 9.7% down to 6.9%, ceiling 3.3% down to 1.9% |
 | False alarms on untouched pairs of photos | 0 of 71 in real rooms, 0 of 36 in drawn rooms |
 | Painted-over doors and windows caught | 6 of 10 in real rooms, 7 of 12 in drawn rooms |
 | Gemini's star in the corner | 0 false alarms on 777 real photos. Found 726 of 777 stars that we pasted in |
@@ -60,24 +71,25 @@ I had no rooms I could measure with a tape. So I tested on public collections of
 
 What isn't good yet:
 
-- It misses many edits, and it couldn't compare half of the honest pairs from real rooms. It's built to stay quiet when it isn't sure, because a wrong alarm could make somebody turn down a good home.
+- The distance to the far wall depends on the lens, and it's the weakest number. The site shows a wide range for it.
+- The photo comparison misses many edits, and it couldn't compare half of the honest pairs from real rooms. It's built to stay quiet when it isn't sure, because a wrong alarm could make somebody turn down a good home.
 - The real edits I could test were 10 painted-over doors in 2 rooms. That's a small test.
 - In 3 of 12 cases it compared photos of two different drawn rooms by mistake. No false alarm came of it, but rooms that look alike are its weak spot.
-- The small browser model is rougher: typically 9.9% off, and 35.8% in the worst room. So it shows wider ranges.
+- It knows one visible AI mark. Most AI pictures carry none, and the site says so every time.
 
-Every number comes from a script in the repo, and all of them are in `eval/RESULTS.md`, including the ideas that didn't work.
+Every number comes from a script in the repo, and all of them are in `eval/RESULTS.md`, including the ones that got worse.
 
 ## Responsible use
 
-- It never says a photo is fake or that anybody lied. It says "these photos don't agree", and that it can't tell which one is right. Wide lenses and staging are common and legal.
-- Every size is a range and an estimate, not a survey. The page tells you to ask for the measurements in writing.
-- "Nothing found" doesn't mean the photos are unedited, and the page says so.
-- Your own photo stays on your device. A test in the repo checks that nothing is sent.
-- The example photos are from public collections, with credit. I edited one of them myself, and the page says that too.
+- It never says a photo is fake or that anybody lied. Wide lenses and staging are common and legal. It says what it sees, and what to ask.
+- Every size comes with a range. The page tells you to ask for the measurements in writing.
+- "Nothing found" doesn't mean the photo is unedited, and the page says so.
+- Your photo stays on your device. A test in the repo checks that nothing is sent.
+- The example photos are from public collections, with credit. I edited one of them myself, and one was made with Gemini. The page says both.
 
 ## What already exists
 
-- **Audora** turns one photo into a true-size room you can walk through. It doesn't compare photos.
+- **Audora** turns one photo into a true-size room you can walk through. It doesn't check the photo for tricks or compare photos.
 - **Deadbolt** checks whether photos fit the claimed city and groups them by things like flooring. It doesn't measure rooms.
 - **FauxLens** says whether a photo was made by AI. It doesn't check size, or photos against each other.
 - A **Perspicax** guide tells renters to compare windows and doors between photos by eye. HouseFished does that step for you.
@@ -86,13 +98,15 @@ I found no tool that measures where listing photos contradict each other.
 
 ## Challenges and what I learned
 
-**My first version was perfect in the lab and useless on real photos.** On rooms I drew on the computer it never raised a false alarm. On real photos it also never raised one, because it could compare only 6 of 30 pairs. The rules were too strict for real, cluttered rooms. I kept five of the ten rooms aside, rebuilt the check on the other five, and then scored it once on the ones I'd kept.
+**It broke on the first photo I tried myself.** The evening before submitting I gave it a small room seen from the doorway. It lost the left wall, filled the 3D view with torn pieces of door frame, and didn't notice that the picture was made by AI, although Gemini's star was in the corner. I found out why, taught the wall finder about doorways, and built the lens and star checks that same night. Now that picture is one of the examples on the site.
 
-**A blank wall fools depth models.** When a door is painted over, the depth model thinks a board is standing right in front of the camera. I had to teach the check to trust the surroundings more than the spot itself.
+**My first photo comparison was perfect in the lab and useless on real photos.** On rooms I drew on the computer it never raised a false alarm. On real photos it also never raised one, because it could compare only 6 of 30 pairs. I kept five of the ten rooms aside, rebuilt the check on the other five, and then scored it once on the ones I'd kept.
 
-**Cupboards look like walls.** My first wall finder happily measured from wardrobe to wardrobe. Now a wall only counts if it runs off the edge of the photo and has almost nothing behind it.
+**A big model can fit in a browser.** I first thought the accurate model needed a server. In 4 bits it's a seventh of its size, and it measures a photo in about a second on a laptop with a graphics chip.
 
-**What's next:** real listings with their owners' permission, more kinds of edits, and running the photo check in the browser too.
+**A test can flatter you.** My first star finder raised no false alarm on the photos I built it with. On fresh ones it raised three, all on shiny bits of furniture. Those photos then helped to fix it, and it was tested again on 777 others.
+
+**What's next:** comparing your own photos in the browser too, more marks and kinds of edits, and real listings with their owners' permission.
 
 ## Built with
 

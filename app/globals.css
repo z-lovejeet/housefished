@@ -87,12 +87,10 @@ progress:indeterminate { background: repeating-linear-gradient(-45deg, var(--ink
 .stage[data-state="ready"] canvas:active { cursor: grabbing; }
 .stage[data-state="ready"]:not([data-view="photo"], [data-view="tape"]) img { visibility: hidden; }
 .stage[data-view="tape"] canvas { visibility: hidden; }
-.stage { container-type: size; }
 
 /* The tape measure lies on the flat photo. Its box is exactly as big as the photo inside the stage. */
 .tape {
   position: absolute; inset: 0; margin: auto; cursor: crosshair; touch-action: pan-y;
-  width: min(100cqw, 100cqh * var(--ratio)); aspect-ratio: var(--ratio);
 }
 .tape svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .tape line { stroke: var(--ink); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
@@ -141,6 +139,12 @@ progress:indeterminate { background: repeating-linear-gradient(-45deg, var(--ink
 .cell .size { color: var(--ink); font-size: 2.35rem; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; margin: 0.15rem 0 0.35rem; }
 .cell .size::first-letter { text-transform: uppercase; }
 .cell .size small { font-size: 1.0625rem; font-weight: 450; letter-spacing: 0; white-space: nowrap; }
+/* One true length makes the rest more exact. */
+.known-length { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; padding: 0.8rem 1.2rem 0.95rem; background: var(--trace); border-top: 1px solid var(--ink); }
+.known-length p { flex: 1 1 100%; }
+.known-length .warn:empty { display: none; }
+.known-length .again { margin: 0; }
+.known-length input { width: 5.2rem; min-height: 2.75rem; margin: 0 0.2rem; padding: 0.3rem 0.5rem; font: inherit; color: inherit; background: var(--sheet); border: 2px solid var(--ink); border-radius: 0; }
 .pair { display: grid; grid-template-columns: 2fr 3fr; border-top: 1px solid var(--ink); }
 .pair > div { padding: 0.75rem 1.2rem 0.9rem; }
 .pair h3 { font-size: 1.0625rem; font-weight: 650; }

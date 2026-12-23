@@ -59,7 +59,7 @@ def lens_errors(sizes: dict) -> tuple[int, np.ndarray]:
 
 
 def tape_rows(tape: dict) -> list[list]:
-    names = {"file": "The photo file says which lens it was", "corners": "The room gave the lens away", "guess": "The lens had to be guessed"}
+    names = {"file": "The photo file says which lens it was", "corners": "The room gave the lens away", "guess": "The lens had to be guessed", "length": "Somebody told us one true length"}
     return [[names[k], t["rooms"], t["tapes"], f"{t['median_error_pct']}%", f"{100 * (np.exp(t['reach']) - 1):.0f}%" if t["reach"] else "too few rooms", f"{t['truth_inside_range']} of {t['tapes']}" if t["reach"] else ""] for k, t in tape.items()]
 
 
@@ -80,10 +80,13 @@ def model_rows() -> list[list]:
     return rows
 
 
-def ceiling_known(test: dict) -> str:
-    known, without = test["with_ceiling_known"], test["same_photos_without"]
-    return (f"\nWhat if somebody knows the true ceiling height? In the {known['measured']} photos where we could try it, the typical error of the side wall went from {without['median_error_pct']}% to "
-            f"{known['median_error_pct']}% and the worst from {without['worst_error_pct']}% to {known['worst_error_pct']}%. That's too few photos to make ranges from.\n")
+def known_rows(sizes: dict) -> list[list]:
+    rows = []
+    for what in ("side", "height", "far"):
+        k = sizes[what]["with_known_length"]
+        before, after, held = k["same_photos_without"], k["all"], k["range"]
+        rows.append([SIZES[what], k["rooms"], after["measured"], f"{before['median_error_pct']}%, worst {before['worst_error_pct']}%", f"{after['median_error_pct']}%, worst {after['worst_error_pct']}%", f"{held['truth_inside_range']} of {held['photos']}"])
+    return rows
 
 
 # Photos that don't agree
@@ -119,6 +122,8 @@ def headline() -> str:
         rows.append([f"{name}, {len(rooms)} real rooms", f"typically {np.median(rooms):.1f}% off, worst {rooms.max():.1f}%. The range held the truth in {held['truth_inside_range']} of {held['photos']} photos"])
     tape = sizes["tape"]["corners"]
     rows.append([f"Tape measure between two spots, {tape['rooms']} real rooms", f"typically {tape['median_error_pct']}% off. The range held the truth for {tape['truth_inside_range']} of {tape['tapes']} random distances"])
+    known = [sizes[what]["with_known_length"] for what in ("side", "height")]
+    rows.append(["The same, once you type in one true length, such as a door", "typical error of a photo: " + ", ".join(f"{name} {k['same_photos_without']['median_error_pct']}% down to {k['all']['median_error_pct']}%" for name, k in zip(("side wall", "ceiling"), known))])
     count = lambda d, test: sum(test(p) for p in d["pairs"])
     untouched, edited = (lambda p: p["kind"] != "edited"), (lambda p: p["kind"] == "edited")
     alarm = lambda p: untouched(p) and p["false_alarms"] > 0
@@ -174,6 +179,15 @@ lens was found the same way.
 
 {table(["How we know the lens", "Real rooms", "Distances", "Typical error", "The range adds and takes away", "Distances inside the range"], tape_rows(sizes["tape"]))}
 
+### One known length
+
+What if somebody tells us one true length, such as the height of a door? In every photo we took the first random upright line of 1 to 2.5 m, and corrected all sizes by 80% of the mistake we
+made on that line. The 80% was chosen on the practice rooms. Errors here are counted per photo.
+
+{table(["What", "Real rooms", "Photos", "Typical error without it", "Typical error with it", "Photos where the range held the truth"], known_rows(sizes))}
+
+The far wall doesn't gain from it, because its mistakes come from the lens.
+
 ### Finding the lens
 
 Listing photos don't say what lens was used. The right lens is the one that makes floor, walls and ceiling square to each other. In {len(lens)} of {photos} photos the room gave its
@@ -188,7 +202,7 @@ of MuSHRoom's ten rooms, on simulated rooms and on Poly Haven's 360 degree photo
 The rules decide which photos truly show a wall, so the two versions were scored on slightly different photos.
 
 {table(["", "Side wall", "Ceiling", "Far wall"], model_rows())}
-{ceiling_known(sizes["side"])}
+
 ### Every real room
 
 {table(["Room", *SIZES.values()], rooms)}

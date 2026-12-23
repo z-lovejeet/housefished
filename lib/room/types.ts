@@ -13,6 +13,8 @@ export interface RoomView {
   photo: string;
   /** Little-endian 16-bit depths in millimetres, row by row. 65535 means sky, or too far to read. */
   depth: string;
+  /** What to multiply the depths by, once the visitor has told us a true length. The walls below are already corrected. */
+  scale?: number;
   depthSize: [number, number];
   /** Focal length in pixels of the depth map. */
   focal: number;

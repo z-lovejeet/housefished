@@ -13,7 +13,7 @@ type Upgrade = { step: "offered" } | Progress | { step: "failed" };
 type State =
   | { step: "waiting"; problem?: string }
   | { step: "working"; picture: string; progress: Progress | null }
-  | { step: "done"; listing: Listing; upgrade: Upgrade | null };
+  | { step: "done"; listing: Listing; model: Model; upgrade: Upgrade | null };
 
 const SIZE = `${Math.round(large.bytes / 1e6)} MB`;
 
@@ -48,7 +48,7 @@ export function OwnPhoto({ doubts }: { doubts: Record<Model, Doubt> }) {
         const measured = await measurePhoto(open, model, (progress) => current() && tell(progress));
         if (!current()) return;
         const listing = asListing(`own-${mine}-${model}`, measured, shown, link(new Blob([millimetres(measured) as Uint16Array<ArrayBuffer>])), open.marks, doubts);
-        setState({ step: "done", listing: example ? { ...listing, name: example.name, source: { kind: "real", note: example.note, credit: example.credit } } : listing, upgrade });
+        setState({ step: "done", model, listing: example ? { ...listing, name: example.name, source: { kind: "real", note: example.note, credit: example.credit } } : listing, upgrade });
       };
       await look(first, (progress) => setState({ step: "working", picture: shown, progress }), first === "quick" ? { step: "offered" } : null);
       if (!current() || first === "careful") return;
@@ -85,7 +85,7 @@ export function OwnPhoto({ doubts }: { doubts: Record<Model, Doubt> }) {
   if (state.step === "done") return (
     <div {...drop}>
       {choose}
-      <RoomTest key={state.listing.id} listing={state.listing} folder="" words={words} onWords={setWords} action={<>
+      <RoomTest key={state.listing.id} listing={state.listing} folder="" doubt={doubts[state.model]} words={words} onWords={setWords} action={<>
         {state.upgrade && <Better upgrade={state.upgrade} start={() => void again.current?.()} />}
         <button type="button" className="again" onClick={() => chooser.current?.click()}>Check another photo</button>
       </>} />

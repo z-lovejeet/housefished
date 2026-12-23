@@ -34,6 +34,20 @@ lens was found the same way.
 | The photo file says which lens it was | 105 | 3400 | 5.9% | 20% | 3078 of 3400 |
 | The room gave the lens away | 79 | 2560 | 6.7% | 22% | 2306 of 2560 |
 | The lens had to be guessed | 31 | 840 | 8.1% | 36% | 789 of 840 |
+| Somebody told us one true length | 89 | 3000 | 3.9% | 22% | 2730 of 3000 |
+
+### One known length
+
+What if somebody tells us one true length, such as the height of a door? In every photo we took the first random upright line of 1 to 2.5 m, and corrected all sizes by 80% of the mistake we
+made on that line. The 80% was chosen on the practice rooms. Errors here are counted per photo.
+
+| What | Real rooms | Photos | Typical error without it | Typical error with it | Photos where the range held the truth |
+| --- | --- | --- | --- | --- | --- |
+| Distance to one side wall | 23 | 40 | 9.7%, worst 30.7% | 6.9%, worst 28.7% | 36 of 40 |
+| Ceiling height | 13 | 25 | 3.3%, worst 16.2% | 1.9%, worst 10.7% | 21 of 25 |
+| Camera to far wall | 71 | 89 | 13.8%, worst 64.1% | 14.6%, worst 80.2% | 80 of 89 |
+
+The far wall doesn't gain from it, because its mistakes come from the lens.
 
 ### Finding the lens
 
@@ -58,8 +72,6 @@ The rules decide which photos truly show a wall, so the two versions were scored
 | The same, with the first version of our rules | 10.2%, worst 30.0% (24 rooms, 42 of 49 photos) | 3.3%, worst 10.9% (12 rooms, 23 of 24 photos) | not tested |
 | Small model for the quick look, 27 MB (now) | 11.7%, worst 34.7% (15 rooms, 26 of 49 photos) | 5.5%, worst 28.0% (12 rooms, 22 of 26 photos) | 19.2%, worst 62.5% (62 rooms, 82 of 95 photos) |
 | The same, with the first version of our rules | 9.9%, worst 35.8% (13 rooms, 22 of 49 photos) | 6.3%, worst 27.4% (9 rooms, 18 of 24 photos) | not tested |
-
-What if somebody knows the true ceiling height? In the 10 photos where we could try it, the typical error of the side wall went from 7.6% to 3.8% and the worst from 17.5% to 15.3%. That's too few photos to make ranges from.
 
 ### Every real room
 

@@ -17,6 +17,8 @@ const FILES: Record<Model, { parts: string[]; bytes: number }> = {
 const SEES_THROUGH = 26;
 const scope = self as unknown as { onmessage: ((event: MessageEvent<ToWorker>) => void) | null; postMessage(message: FromWorker, move?: Transferable[]): void };
 const sessions = new Map<Model, Promise<ort.InferenceSession>>();
+/** The graphics chip failed once, so everything runs on the processor from then on. Slower, but it works everywhere. */
+let processorOnly = false;
 
 /** Fetches all parts side by side. A part that breaks off gets a second try. */
 async function download(id: number, { parts, bytes }: { parts: string[]; bytes: number }): Promise<Uint8Array> {
@@ -44,19 +46,39 @@ async function start(id: number, model: Model): Promise<ort.InferenceSession> {
   scope.postMessage({ id, kind: "measuring" });
   ort.env.logLevel = "error";
   const graphics = (navigator as { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
-  if (await graphics?.requestAdapter().catch(() => null)) {
+  if (!processorOnly && await graphics?.requestAdapter().catch(() => null)) {
     try {
       return await ort.InferenceSession.create(file, { executionProviders: ["webgpu"] });
     } catch (error) {
-      console.warn("The graphics chip can't run the model, so the processor will.", error);
+      useProcessor(error);
     }
   }
   return ort.InferenceSession.create(file, { executionProviders: ["wasm"] });
 }
 
-async function measure({ id, model, photo, lens: known }: ToWorker): Promise<void> {
+function useProcessor(why: unknown): void {
+  processorOnly = true;
+  console.warn("The graphics chip can't run the model, so the processor will.", why);
+}
+
+function ready(id: number, model: Model): Promise<ort.InferenceSession> {
   if (!sessions.has(model)) sessions.set(model, start(id, model).catch((error: unknown) => { sessions.delete(model); throw error; }));
-  const session = await sessions.get(model)!, [w, h] = modelSize(photo.width, photo.height), extra = EXTRA[model];
+  return sessions.get(model)!;
+}
+
+type Answer = Record<string, Float32Array>;
+
+async function run(session: ort.InferenceSession, feeds: ort.InferenceSession.FeedsType): Promise<Answer> {
+  const answer = await session.run(feeds), read: Answer = {};
+  for (const [name, tensor] of Object.entries(answer)) read[name] = (await tensor.getData()) as Float32Array;
+  const depths = read.raw ?? read.metres!;
+  if (!depths.every(Number.isFinite) || !depths.some((d) => d > 0)) throw new Error("the depth model's answer makes no sense");
+  return read;
+}
+
+async function measure({ id, model, photo, lens: known }: ToWorker): Promise<void> {
+  await ready(id, model);
+  const [w, h] = modelSize(photo.width, photo.height), extra = EXTRA[model];
   if (model === "careful") { // from now on nobody needs the quick one
     void sessions.get("quick")?.then((quick) => quick.release()).catch(() => {});
     sessions.delete("quick");
@@ -67,13 +89,18 @@ async function measure({ id, model, photo, lens: known }: ToWorker): Promise<voi
   c.drawImage(photo, 0, 0, w, h);
   photo.close();
   const [rows, columns] = [h / PATCH, w / PATCH], [forRows, forColumns] = [mix(rows, extra), mix(columns, extra)], input = colours(c.getImageData(0, 0, w, h).data, w, h);
-  const answer = await session.run({
+  const feeds = {
     photo: new ort.Tensor("float32", input, [1, 3, h, w]),
     rows: new ort.Tensor("float32", forRows, [rows, forRows.length / rows]),
     columns: new ort.Tensor("float32", forColumns, [columns, forColumns.length / columns]),
+  };
+  const answer = await run(await ready(id, model), feeds).catch(async (error: unknown) => {
+    if (processorOnly) throw error;
+    useProcessor(error);
+    sessions.delete(model);
+    return run(await ready(id, model), feeds); // the file comes out of the browser's own store this time
   });
-  const read = async (name: string) => (await answer[name]!.getData()) as Float32Array;
-  const { raw, sky } = model === "careful" ? skyToFar(await read("raw"), await read("sky")) : { raw: toRaw(await read("metres"), w, h), sky: null };
+  const { raw, sky } = model === "careful" ? skyToFar(answer.raw!, answer.sky!) : { raw: toRaw(answer.metres!, w, h), sky: null };
   const measured = read3D(model, raw, w, h, known);
   scope.postMessage({ id, kind: "done", measured: { ...measured, sky } }, [raw.buffer as ArrayBuffer]);
 }

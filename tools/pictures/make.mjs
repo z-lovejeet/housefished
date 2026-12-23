@@ -1,5 +1,5 @@
-/** Draws docs/how.jpg and docs/thumbnail.jpg from the real samples. First: python -m tools.pictures.steps
- * Then, with the site open on port 3210: node tools/pictures/make.mjs */
+/** Makes every picture in docs/: how.jpg and thumbnail.jpg are drawn from the real samples, and the others are pictures of the site itself.
+ * First: python -m tools.pictures.steps   Then, with the site open on port 3210: node tools/pictures/make.mjs */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { chromium } from "playwright-core";
@@ -14,6 +14,20 @@ await page.goto(url);
 await page.waitForSelector('.stage[data-state="ready"]');
 await page.waitForTimeout(6000);
 const room = `data:image/png;base64,${(await page.locator(".stage").screenshot()).toString("base64")}`;
+
+/** The site as it is, in the README and the submission. */
+const photograph = async (name, target) => { writeFileSync(join(root, "docs", name), await target.screenshot({ type: "jpeg", quality: 85, scale: "css" })); console.log(name); };
+await photograph("bed.jpg", page.locator(".test"));
+await page.locator("#photos").scrollIntoViewIfNeeded();
+await page.waitForTimeout(3000);
+await photograph("photos.jpg", page.locator("#photos"));
+await photograph("accuracy.jpg", page.locator("#accuracy"));
+await page.getByRole("button", { name: "Check your own photo" }).click();
+await page.getByRole("button", { name: "Try a picture made by AI" }).click();
+await page.waitForFunction(() => document.querySelector('.stage[data-state="ready"]') && !document.querySelector(".better"), null, { timeout: 240_000 });
+await page.locator("#claim").fill("3.5 x 4.2 m");
+await page.waitForTimeout(6000);
+await photograph("own.jpg", page.locator(".test"));
 
 const style = `@font-face { font-family: Park; src: url(${font}) format("woff2"); font-weight: 100 900; }
   * { box-sizing: border-box; margin: 0; } body { background: #d3ddd0; color: #1d2b33; font: 400 25px/1.35 Park; }
@@ -39,8 +53,8 @@ await draw("how.jpg", 1800, 1290, `<style>${style}
   <main><h1>One photo: how big is the room?</h1><div class="row">
   ${step([data("public/samples/empty-bedroom/1.jpg")], "A listing photo", "It has no sizes in it, and doesn’t say which lens was used.")}
   ${step([data("public/how/depth.jpg")], "How far is every point?", "A depth model works it out. Yellow is near, dark is far.")}
-  ${step([data("public/how/walls.jpg")], "Which lens, which walls?", "Only the right lens makes the walls meet at 90 degrees. Cupboards don’t count as walls.")}
-  ${step([room], "A range and a real bed", "The range is as wide as the mistakes we made on real rooms with known sizes.").replace("<section>", '<section class="room">')}
+  ${step([data("public/how/walls.jpg")], "Which lens, which walls?", "Only the right lens makes everything square. Cupboards and door frames don’t count as walls.")}
+  ${step([room], "A size and a real bed", "With a range as wide as the mistakes we made on real rooms with known sizes.").replace("<section>", '<section class="room">')}
   </div><h1>Two photos: do they agree?</h1><div class="row">
   ${step([sofa("1.jpg"), sofa("2.jpg")], "Two photos of one room", "We painted over the door in the second one ourselves, to test it.")}
   ${step([data("public/how/cameras.jpg")], "Where did both cameras stand?", "Three methods each propose an answer. At least two must agree, or nothing is compared.")}
