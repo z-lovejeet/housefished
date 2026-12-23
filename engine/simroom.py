@@ -37,8 +37,9 @@ def smooth_noise(rng: np.random.Generator, amount: float, blur: float = 40) -> n
 
 
 def make_photo(rng: np.random.Generator, corner: bool, size_error: float = 0.08, fov: float | None = None,
-               pixel_noise: float = 0.0, wave: float = 0.0) -> SimPhoto:
-    """One photo of a random room. World axes: x across, y down with the floor at 0, z along the room."""
+               pixel_noise: float = 0.0, wave: float = 0.0, doorway: bool = False) -> SimPhoto:
+    """One photo of a random room. World axes: x across, y down with the floor at 0, z along the room.
+    With `doorway` it is taken from the door, the way small rooms usually are, so the door frame covers a part of the picture."""
     width, length, height = rng.uniform(2.4, 5.5), rng.uniform(2.4, 5.5), rng.uniform(2.3, 2.9)
     room = np.array([[0, -height, 0], [width, 0, length]])
     boxes = []
@@ -56,6 +57,14 @@ def make_photo(rng: np.random.Generator, corner: bool, size_error: float = 0.08,
         yaw = np.radians(rng.uniform(-6, 6))
     boxes = [b for b in boxes if not np.all((origin > b[0] - 0.3) & (origin < b[1] + 0.3))]
     pitch, roll = np.radians(rng.uniform(-6, 6)), np.radians(rng.uniform(-2, 2))
+    if doorway:
+        door = rng.choice([rng.uniform(0.05, 0.3), rng.uniform(0.05, 0.3) - 1.1, 0.5]) * np.array([1.0, 1.0])      # near the left corner, near the right one, or in the middle
+        left = door[0] if 0 < door[0] < 0.5 else width + door[0] if door[0] < 0 else width / 2 - 0.4
+        right, thick = left + 0.8, rng.uniform(0.1, 0.25)
+        boxes = [b for b in boxes if b[0][2] > 1]
+        boxes += [np.array([[-9, -height, -thick], [left, 0, 0]]), np.array([[right, -height, -thick], [width + 9, 0, 0]]), np.array([[left, -height, -thick], [right, -2.0, 0]])]
+        origin = np.array([rng.uniform(left + 0.25, right - 0.25), eye, -rng.uniform(0.02, 0.35)])
+        yaw = np.arctan2(width / 2 - origin[0], 0.7 * length) * rng.uniform(0.5, 1.1)
     fov = rng.uniform(62, 102) if fov is None else fov
     h, w = IMAGE
     focal = w / 2 / np.tan(np.radians(fov) / 2)

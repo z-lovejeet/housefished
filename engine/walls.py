@@ -3,7 +3,8 @@
 Cupboards, shelves and sofas have flat fronts too, and engine.rooms.wall can take one for a wall. So a size is only claimed between surfaces that
 pass three more tests:
   1. It runs off the edge of the photo. You stand inside the room, so a side wall always carries on past the picture, towards and behind you.
-     The same goes for the floor at the bottom edge and the ceiling at the top.
+     The same goes for the floor at the bottom edge and the ceiling at the top. Something may stand in front of that end of the wall: the frame
+     of the door you are photographing from, or a chair.
   2. Almost nothing lies beyond it, except what shows through windows and doors.
   3. A side wall is tall: what we see of it covers a good part of the way from floor to ceiling.
 Anything less, and the honest answer is that the photo doesn't show that wall.
@@ -18,9 +19,17 @@ SQUARE_ON = 0.85             # how directly a surface must face along the room's
 CLOSE = 0.03                 # how close to the plane a point must be, as a share of its distance, and at least 3 cm
 FEWEST = 0.01                # smallest part of the photo a wall may fill
 EDGE = 0.04                  # width of the strip along the photo's edge
-ON_EDGE, BEYOND_EDGE = 0.15, 0.12        # of that strip: at least this much is the wall, at most this much lies beyond it
+ON_EDGE, BEYOND_EDGE = 0.15, 0.12        # of that strip: at least this much is the wall, at most this much (or a fifth of the wall) lies beyond it
 BEYOND = 0.35                # points beyond the wall, compared with points on it
 TALL = 1.2                   # metres of height that must be seen of a side wall
+SPAN = (0.03, 0.97)          # heights and lengths are measured between these shares, so stray points don't count
+# Small rooms are photographed from the doorway. Then the door frame and a bit of hallway cover the edges of the picture. Metres:
+DOORWAY = 1.0                # only what is nearer than this can be the doorway you stand in
+BESIDE = 0.3                 # what is much further out than a wall can't be the doorway beside it
+DOOR, LONG = 0.8, 0.4        # a flat thing closer than a door is wide, and shorter than this, is the side or top of the door frame
+# Other things in front of the end of a wall:
+BEGINS = 0.05                # they are nearer than all but this share of the wall
+OTHER_WALL = 0.3             # but if more of the photo's edge than this faces the same way as the wall, they are a wall themselves
 
 
 @dataclass(frozen=True)
@@ -60,9 +69,11 @@ def seen_walls(raw: np.ndarray, focal: float, cx: float, cy: float) -> Walls:
     Q, N = P[1:-1, 1:-1] @ turn.T, np.abs(n @ turn.T)
     h, w = Q.shape[:2]
     strip_x, strip_y = max(2, round(EDGE * w)), max(2, round(EDGE * h))
-    edges = {"left": np.s_[:, :strip_x], "right": np.s_[:, -strip_x:], "ceiling": np.s_[:strip_y], "floor": np.s_[-strip_y:], "far": None}
-    found = {name: _outermost(sign * Q[..., axis], N[..., axis] > SQUARE_ON, edges[name], Q[..., 1] if axis == 0 else None)
-             for name, axis, sign in (("left", 0, -1), ("right", 0, 1), ("ceiling", 1, -1), ("floor", 1, 1), ("far", 2, 1))}
+    found = {}
+    # Each side is turned so that its edge of the photo is the first column. Then all four can be treated alike.
+    for name, axis, sign, turned, strip in (("left", 0, -1, lambda a: a, strip_x), ("right", 0, 1, lambda a: a[:, ::-1], strip_x),
+                                            ("ceiling", 1, -1, lambda a: a.T, strip_y), ("floor", 1, 1, lambda a: a[::-1].T, strip_y), ("far", 2, 1, lambda a: a, 0)):
+        found[name] = _outermost(turned(sign * Q[..., axis]), turned(N[..., axis] > SQUARE_ON), turned(Q[..., 2]), strip, turned(Q[..., 1]) if axis == 0 else None)
     reach = None
     if found["far"] is not None:
         on = (N[..., 2] > SQUARE_ON) & (np.abs(Q[..., 2] - found["far"]) < max(0.03, CLOSE * found["far"]))
@@ -70,8 +81,27 @@ def seen_walls(raw: np.ndarray, focal: float, cx: float, cy: float) -> Walls:
     return Walls(turn, **found, reach=reach)
 
 
-def _outermost(out: np.ndarray, facing: np.ndarray, edge, height: np.ndarray | None) -> float | None:
-    """The furthest flat surface on one side that passes the tests. `out` is the distance outwards from the camera."""
+def _reaches_edge(on: np.ndarray, beyond: np.ndarray, out: np.ndarray, facing: np.ndarray, into: np.ndarray, at: float, strip: int) -> bool:
+    """Does the wall run off the photo's edge, with almost nothing beyond it? If not, look again without the doorway you may be standing in, and then
+    without whatever stands in front of the end of the wall."""
+    column = np.arange(out.shape[1])
+    covered = 0.0 if (facing & ~on)[:, :strip].mean() > OTHER_WALL else float(np.quantile(into[on], BEGINS))
+    for nearer, beside in ((0.0, 0.0), (DOORWAY, BESIDE), (covered, 0.0)):
+        skipped = np.logical_and.accumulate(into < nearer, axis=1)
+        first = skipped.sum(1)[:, None]
+        edge = (column >= first) & (column < first + strip)
+        wall, more = on & ~skipped, beyond & ~(skipped & (out < at + beside))
+        if not wall.any() or wall[edge].mean() < ON_EDGE or more.sum() > BEYOND * wall.sum():
+            continue
+        if max(more[edge].mean(), more[:, :strip].mean()) > max(BEYOND_EDGE, wall[edge].mean() / 5):
+            continue
+        if at >= DOOR or np.ptp(np.quantile(into[wall], SPAN)) >= LONG:
+            return True
+    return False
+
+
+def _outermost(out: np.ndarray, facing: np.ndarray, into: np.ndarray, strip: int, height: np.ndarray | None) -> float | None:
+    """The furthest flat surface on one side that passes the tests. `out` is the distance outwards from the camera, `into` the distance into the room."""
     flat = out[facing & (out > 0.05)]
     if len(flat) < FEWEST * out.size:
         return None
@@ -84,11 +114,9 @@ def _outermost(out: np.ndarray, facing: np.ndarray, edge, height: np.ndarray | N
         at = float(np.median(flat[np.abs(flat / steps[i] - 1) < 0.03]))
         near = max(0.03, CLOSE * at)
         on, beyond = facing & (np.abs(out - at) < near), out > at + 3 * near
-        if beyond.sum() > BEYOND * on.sum():
+        if not (_reaches_edge(on, beyond, out, facing, into, at, strip) if strip else beyond.sum() <= BEYOND * on.sum()):
             continue
-        if edge is not None and (on[edge].mean() < ON_EDGE or beyond[edge].mean() > BEYOND_EDGE):
-            continue
-        if height is not None and np.ptp(np.quantile(height[on], [0.03, 0.97])) < TALL:
+        if height is not None and np.ptp(np.quantile(height[on], SPAN)) < TALL:
             continue
         return at
     return None

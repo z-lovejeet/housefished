@@ -28,7 +28,8 @@ type Vec = [number, number, number];
 /** Below this trust the lens from the corners isn't used, and we take this many degrees instead. */
 export const LENS_TRUST = 0.05, FIXED_LENS = 75;
 
-const SQUARE_ON = 0.85, CLOSE = 0.03, FEWEST = 0.01, EDGE = 0.04, ON_EDGE = 0.15, BEYOND_EDGE = 0.12, BEYOND = 0.35, TALL = 1.2;
+const SQUARE_ON = 0.85, CLOSE = 0.03, FEWEST = 0.01, EDGE = 0.04, ON_EDGE = 0.15, BEYOND_EDGE = 0.12, BEYOND = 0.35, TALL = 1.2, SPAN = [0.03, 0.97] as const;
+const DOORWAY = 1, BESIDE = 0.3, DOOR = 0.8, LONG = 0.4, BEGINS = 0.05, OTHER_WALL = 0.3;
 
 const dot = (a: Vec, b: Vec) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a: Vec, b: Vec): Vec => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -130,22 +131,61 @@ export function seenWalls(raw: ArrayLike<number>, focal: number, w: number, h: n
     });
   }
   const stripX = Math.max(2, Math.round(EDGE * width)), stripY = Math.max(2, Math.round(EDGE * height));
-  const find = (axis: number, sign: number, edge?: (column: number, row: number) => boolean) => outermost(at[axis]!, sign, facing[axis]!, width, edge, axis === 0 ? at[1]! : undefined);
+  // Each side is a set of lines that run inwards from its edge of the photo, so all four can be treated alike.
+  const sides: Record<"left" | "right" | "ceiling" | "floor", Side> = {
+    left: { lines: height, steps: width, strip: stripX, cell: (line, step) => line * width + step },
+    right: { lines: height, steps: width, strip: stripX, cell: (line, step) => line * width + width - 1 - step },
+    ceiling: { lines: width, steps: height, strip: stripY, cell: (line, step) => step * width + line },
+    floor: { lines: width, steps: height, strip: stripY, cell: (line, step) => (height - 1 - step) * width + line },
+  };
+  const find = (axis: number, sign: number, side?: Side) => outermost(at[axis]!, sign, facing[axis]!, at[2]!, side, axis === 0 ? at[1]! : undefined);
   const far = find(2, 1), seen: number[] = [];
   if (far !== null) for (let i = 0; i < size; i++) if (facing[2]![i] && Math.abs(at[2]![i]! - far) < Math.max(0.03, CLOSE * far)) seen.push(at[0]![i]!);
   return {
     turn: rows.flat() as Turn,
-    left: find(0, -1, (column) => column < stripX),
-    right: find(0, 1, (column) => column >= width - stripX),
-    ceiling: find(1, -1, (_, row) => row < stripY),
-    floor: find(1, 1, (_, row) => row >= height - stripY),
+    left: find(0, -1, sides.left),
+    right: find(0, 1, sides.right),
+    ceiling: find(1, -1, sides.ceiling),
+    floor: find(1, 1, sides.floor),
     far,
     reach: far === null ? null : [-quantile(seen, 0.01), quantile(seen, 0.99)],
   };
 }
 
+interface Side { lines: number; steps: number; strip: number; cell: (line: number, step: number) => number }
+
+const span = (values: number[]) => quantile(values, SPAN[1]) - quantile(values, SPAN[0]);
+
+/**
+ * Does the wall run off the photo's edge, with almost nothing beyond it? If not, look again without the doorway you may be standing in, and
+ * then without whatever stands in front of the end of the wall.
+ */
+function reachesEdge(on: Uint8Array, beyond: Uint8Array, out: (i: number) => number, facing: Uint8Array, into: Float64Array, here: number, { lines, steps, strip, cell }: Side): boolean {
+  const begins = quantile(Array.from(into).filter((_, i) => on[i]), BEGINS);
+  let other = 0;
+  for (let line = 0; line < lines; line++) for (let step = 0; step < strip; step++) { const i = cell(line, step); if (facing[i] && !on[i]) other++; }
+  for (const [nearer, beside] of [[0, 0], [DOORWAY, BESIDE], [other / (lines * strip) > OTHER_WALL ? 0 : begins, 0]] as const) {
+    let wall = 0, more = 0, edge = 0, wallOnEdge = 0, moreOnEdge = 0, moreAtStart = 0;
+    const depths: number[] = [];
+    for (let line = 0; line < lines; line++) {
+      let first = 0;
+      while (first < steps && into[cell(line, first)]! < nearer) first++;
+      for (let step = 0; step < steps; step++) {
+        const i = cell(line, step), skipped = step < first, isWall = on[i] === 1 && !skipped, isMore = beyond[i] === 1 && !(skipped && out(i) < here + beside);
+        if (isWall) { wall++; if (here < DOOR) depths.push(into[i]!); }
+        if (isMore) { more++; if (step < strip) moreAtStart++; }
+        if (!skipped && step < first + strip) { edge++; if (isWall) wallOnEdge++; if (isMore) moreOnEdge++; }
+      }
+    }
+    if (!wall || wallOnEdge / edge < ON_EDGE || more > BEYOND * wall) continue;
+    if (Math.max(moreOnEdge / edge, moreAtStart / (lines * strip)) > Math.max(BEYOND_EDGE, wallOnEdge / edge / 5)) continue;
+    if (here >= DOOR || span(depths) >= LONG) return true;
+  }
+  return false;
+}
+
 /** The furthest flat surface on one side that passes every test. */
-function outermost(along: Float64Array, sign: number, facing: Uint8Array, width: number, edge?: (column: number, row: number) => boolean, down?: Float64Array): number | null {
+function outermost(along: Float64Array, sign: number, facing: Uint8Array, into: Float64Array, side?: Side, down?: Float64Array): number | null {
   const size = along.length, few = FEWEST * size, flat: number[] = [];
   for (let i = 0; i < size; i++) if (facing[i] && sign * along[i]! > 0.05) flat.push(sign * along[i]!);
   if (flat.length < few) return null;
@@ -163,17 +203,15 @@ function outermost(along: Float64Array, sign: number, facing: Uint8Array, width:
   for (let i = count.length - 1; i >= 0; i--) {
     if (count[i]! < few || count[i]! !== Math.max(...count.subarray(Math.max(0, i - 5), i + 6))) continue;
     const here = quantile(flat.filter((x) => Math.abs(x / steps[i]! - 1) < 0.03), 0.5), near = Math.max(0.03, CLOSE * here);
-    let on = 0, beyond = 0, strip = 0, onStrip = 0, beyondStrip = 0;
-    const heights: number[] = [];
+    const on = new Uint8Array(size), beyond = new Uint8Array(size), heights: number[] = [];
+    let onCount = 0, beyondCount = 0;
     for (let k = 0; k < size; k++) {
-      const x = sign * along[k]!, isOn = facing[k] === 1 && Math.abs(x - here) < near, isBeyond = x > here + 3 * near;
-      if (isOn) { on++; if (down) heights.push(down[k]!); }
-      if (isBeyond) beyond++;
-      if (edge?.(k % width, Math.floor(k / width))) { strip++; if (isOn) onStrip++; if (isBeyond) beyondStrip++; }
+      const x = sign * along[k]!;
+      if (facing[k] === 1 && Math.abs(x - here) < near) { on[k] = 1; onCount++; if (down) heights.push(down[k]!); }
+      if (x > here + 3 * near) { beyond[k] = 1; beyondCount++; }
     }
-    if (beyond > BEYOND * on) continue;
-    if (edge && (onStrip / strip < ON_EDGE || beyondStrip / strip > BEYOND_EDGE)) continue;
-    if (down && quantile(heights, 0.97) - quantile(heights, 0.03) < TALL) continue;
+    if (side ? !reachesEdge(on, beyond, (k) => sign * along[k]!, facing, into, here, side) : beyondCount > BEYOND * onCount) continue;
+    if (down && span(heights) < TALL) continue;
     return here;
   }
   return null;
