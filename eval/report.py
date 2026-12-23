@@ -93,7 +93,7 @@ def headline() -> str:
     alarm = lambda p: untouched(p) and p["false_alarms"] > 0
     rows.append(["False alarms on untouched pairs of photos", f"{count(real, alarm)} of {count(real, untouched)} in real rooms, {count(drawn, alarm)} of {count(drawn, untouched)} in drawn rooms"])
     rows.append(["Painted-over doors and windows caught", f"{count(real, lambda p: p['caught'])} of {count(real, edited)} in real rooms, {count(drawn, lambda p: p['caught'])} of {count(drawn, edited)} in drawn rooms"])
-    return table(["Tested on rooms it wasn't developed on", "Result"], rows)
+    return table(["What was tested", "Result"], rows)
 
 
 def fill_in(path: Path) -> None:

@@ -36,16 +36,19 @@ export default function Home() {
           <h2>How a photo becomes a room you can measure</h2>
           <ol>
             <li>
+              <img src="/how/depth.jpg" alt="The bedroom photo as a depth map: the near wall is yellow, the far corner is dark" loading="lazy" />
               <h3>Find the distance to every point</h3>
-              <p>A depth model looks at the photo and estimates how far away each part of the room is.</p>
+              <p>A depth model looks at the photo and estimates how far away each part of the room is. Yellow is near, dark is far.</p>
             </li>
             <li>
-              <h3>Find the walls</h3>
-              <p>Our geometry code finds the floor, ceiling and walls, then measures between them. You get a range, never one number, based on the mistakes we made on real rooms whose sizes were known.</p>
+              <img src="/how/walls.jpg" alt="The same photo with the side walls tinted blue, the far wall green and the floor yellow" loading="lazy" />
+              <h3>Find the lens and the walls</h3>
+              <p>Only the right lens makes the walls meet at 90 degrees. Then our geometry code measures between real walls, not cupboards. You get a range, as wide as the mistakes we made on real rooms whose sizes were known.</p>
             </li>
             <li>
+              <img src="/how/cameras.jpg" alt="The room with the green sofa seen from above, with the places where both photos were taken" loading="lazy" />
               <h3>Compare the photos</h3>
-              <p>If a window should be visible from where another photo was taken, we look for it there. When we aren’t sure, we say we can’t tell.</p>
+              <p>Three methods work out where both photos were taken, and at least two must agree. Then we look at the same spot in both. When we aren’t sure, we say we can’t tell.</p>
             </li>
           </ol>
         </section>

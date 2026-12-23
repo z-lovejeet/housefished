@@ -58,7 +58,7 @@ function Problem({ finding, pair, alsoAgree, listing, folder }: { finding: Findi
       </figure>
       <div className="known">
         <h3>How we know it’s the same spot</h3>
-        <p>We placed both photos in one 3D room, and {pair.linedUp} small details line up. Slide one photo a little, and only about {pair.slid} do. From there, nothing blocks the {thing} in photo {other + 1}, so it should be in plain view.
+        <p>We placed both photos in one 3D room, and {pair.linedUp} small details line up. Slide one photo a little, and only about {pair.slid} do. Nothing blocks the view of the {thing} from where photo {other + 1} was taken, so it should be in plain sight.
           {shared.length > 0 && <> The {list(shared)} {shared.length > 1 ? "do" : "does"} show up in both photos, right where expected.</>}</p>
         {finding.straight && (
           <div className="straight">

@@ -159,7 +159,8 @@ progress:indeterminate { background: repeating-linear-gradient(-45deg, var(--ink
 .how, .accuracy { padding: clamp(3rem, 7vw, 5.5rem) var(--edge) 0; }
 .how h2, .accuracy h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.12; letter-spacing: -0.015em; font-weight: 700; max-width: 24ch; }
 .how ol { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.2rem, 3vw, 2.6rem); margin-top: 1.5rem; counter-reset: step; }
-.how li { counter-increment: step; border-top: 2px solid var(--ink); padding-top: 0.7rem; }
+.how li { counter-increment: step; }
+.how li img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 2px solid var(--ink); margin-bottom: 0.8rem; }
 .how h3 { font-size: 1.2rem; font-weight: 650; margin-bottom: 0.25rem; }
 .how h3::before { content: counter(step) ". "; }
 

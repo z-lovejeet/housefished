@@ -22,7 +22,7 @@ It's for anyone renting in a city they can't visit first.
 ## How well it works
 
 <!-- results: written by eval/report.py -->
-| Tested on rooms it wasn't developed on | Result |
+| What was tested | Result |
 | --- | --- |
 | Distance to a side wall, 29 real rooms | typically 8.5% off, worst 30.0%. The range held the truth in 54 of 61 photos |
 | Ceiling height, 17 real rooms | typically 3.7% off, worst 10.9%. The range held the truth in 38 of 45 photos |
@@ -33,6 +33,8 @@ It's for anyone renting in a city they can't visit first.
 All numbers, including the bad ones, are in [`eval/RESULTS.md`](eval/RESULTS.md), with the command that makes each of them again. The real rooms were measured by laser scanners and depth cameras, and come from two public collections.
 
 ## How it works
+
+![How a photo becomes a room, and how two photos are compared](docs/how.jpg)
 
 1. **Depth.** [Depth Anything 3](https://github.com/ByteDance-Seed/Depth-Anything-3) estimates how far away every point is. Its output has to be multiplied by the lens, which a listing never tells you.
 2. **The lens.** Width is pixels × distance ÷ focal length, and distance is focal length × output ÷ 300, so for sideways sizes the lens cancels out. For everything else, the room gives its own lens away: only the right one makes the walls meet at 90 degrees. (`engine/rooms.py`)
