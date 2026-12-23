@@ -86,15 +86,15 @@ class RealPhoto:
     def lens_degrees(self) -> float:
         return float(np.degrees(2 * np.arctan(self.truth.depth.shape[1] / 2 / self.truth.focal)))
 
-    def labelled_as_wall(self) -> float:
-        """iBims-1 only: how much of the less certain side wall its authors marked as wall, 0 to 1."""
+    def marked_as_wall(self, side: str) -> float:
+        """iBims-1 only: how much of the left or right side wall its authors marked as wall, 0 to 1."""
         file = self.image_path.parents[1] / "mask_wall" / f"{self.name}.png"
-        if not file.exists() or self.width is None:
+        if not file.exists() or self.walls is None or getattr(self.walls, side) is None:
             return 0.0
-        t, w = self.truth, self.walls
+        t, w, at = self.truth, self.walls, getattr(self.walls, side)
         marked = cv2.resize(cv2.imread(str(file), cv2.IMREAD_UNCHANGED), t.depth.shape[::-1], interpolation=cv2.INTER_NEAREST) > 0
         across = points(t.depth * 300 / t.focal, t.focal, t.cx, t.cy) @ w.turn[0]
-        return min(float(marked[(np.abs(side * across - at) < CLOSE * at) & (t.depth > 0)].mean()) for side, at in ((-1, w.left), (1, w.right)))
+        return float(marked[(np.abs((-1 if side == "left" else 1) * across - at) < CLOSE * at) & (t.depth > 0)].mean())
 
 
 def _fill_holes(depth: np.ndarray) -> np.ndarray:
@@ -147,7 +147,7 @@ def confirmed(photo: RealPhoto, within: float = 0.05) -> bool:
     if photo.width is None:
         return False
     if photo.device == "dslr":
-        return photo.labelled_as_wall() >= 0.5
+        return min(photo.marked_as_wall(side) for side in ("left", "right")) >= 0.5
     return any(abs(photo.width / size - 1) <= within for size in PUBLISHED.get(photo.room, ())[:2])
 
 

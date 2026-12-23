@@ -2,7 +2,7 @@
 Run: python -m eval.real_sizes   Writes eval/real_sizes.json
 
 The rule. It was first committed before any of these photos was downloaded. Points marked + were changed on 23 December after looking at the photos
-and their TRUE depth, but before looking at any result of ours, because upright iPhone photos turned out to show two side walls almost never:
+and their TRUE depth, but before looking at any result of ours on that point, because these photos turned out to show two side walls almost never:
   * Which photos: every 5th frame of the walk through each MuSHRoom room, and every iBims-1 photo. A photo counts if the camera was within
     15 degrees of level and the true depth shows both side walls. For MuSHRoom the true width must also be within 5% of the room's published
     laser-scanned size. + For iBims-1 the authors must have marked both sides as wall. At most 4 photos per room and camera, evenly spaced along
@@ -10,6 +10,9 @@ and their TRUE depth, but before looking at any result of ours, because upright 
   * + What counts as seeing a wall is now stricter, for the truth and for us: see engine/walls.py. It was developed on other rooms (Poly Haven).
   * + Ceiling heights are tested too, in photos that truly show floor and ceiling, because upright photos often do. Same choosing, same limits.
     The true height must be within 10% of the published one (iBims-1: the authors must have marked the floor). The gate is still about widths.
+  * + The distance to one side wall is tested too, because only 1 photo in 1,332 truly shows both. A room's width is two such distances added up,
+    found by the same code in the same photo. A photo counts if its true depth shows a side wall at least 1 m from the camera. If it shows both, the
+    further one is used. For iBims-1 the authors must have marked that side as wall. Same choosing, same limits.
   * What we do with each: exactly what the site does. The true lens is never used, because listing photos don't have it. The lens comes from the
     corners if trust is at least 0.05, otherwise it is a fixed guess of 75 degrees.
   * A photo where we don't find both side walls counts as "can't tell", not as an error. We report how often that happens.
@@ -32,12 +35,23 @@ from eval.real_data import RealPhoto, ceiling_confirmed, confirmed, ibims, mushr
 EVERY, PER_ROOM = 5, 4
 
 
-def usable(photo: RealPhoto) -> tuple[bool, bool]:
-    """(can test a width, can test a ceiling)"""
-    return confirmed(photo), ceiling_confirmed(photo)
+TESTS = {"width": "both side walls", "height": "floor and ceiling", "side": "a side wall"}
 
 
-def choose_photos() -> tuple[list[RealPhoto], list[RealPhoto]]:
+def side_wall(photo: RealPhoto) -> str | None:
+    """'left' or 'right': the side wall that this photo truly shows, the further one if both."""
+    w = photo.walls
+    sides = {side: at for side in ("left", "right") if w and (at := getattr(w, side)) and at >= 1}
+    side = max(sides, key=sides.get, default=None)
+    return side if side and (photo.device != "dslr" or photo.marked_as_wall(side) >= 0.5) else None
+
+
+def usable(photo: RealPhoto) -> tuple[bool, bool, bool]:
+    """Which of the three tests this photo can be used for."""
+    return confirmed(photo), ceiling_confirmed(photo), side_wall(photo) is not None
+
+
+def choose_photos() -> dict[str, list[RealPhoto]]:
     groups: dict[tuple[str, str], list[RealPhoto]] = {}
     for device in ("iphone", "kinect"):
         for photo in mushroom(device):
@@ -45,16 +59,17 @@ def choose_photos() -> tuple[list[RealPhoto], list[RealPhoto]]:
     candidates = [p for g in groups.values() for p in g[::EVERY]] + ibims()
     with ProcessPoolExecutor(6) as pool:
         flags = list(pool.map(usable, candidates, chunksize=8))
-    chosen = []
-    for k, what in enumerate(("both side walls", "floor and ceiling")):
+    chosen = {}
+    for k, (what, shows) in enumerate(TESTS.items()):
         good = [p for p, f in zip(candidates, flags) if f[k]]
-        chosen.append([p for key in dict.fromkeys((p.device, p.room) for p in good) for p in spread_out([p for p in good if (p.device, p.room) == key], PER_ROOM)])
-        print(f"looked at {len(candidates)} photos, {len(good)} truly show {what}, using {len(chosen[-1])}")
-    return chosen[0], chosen[1]
+        chosen[what] = [p for key in dict.fromkeys((p.device, p.room) for p in good) for p in spread_out([p for p in good if (p.device, p.room) == key], PER_ROOM)]
+        print(f"looked at {len(candidates)} photos, {len(good)} truly show {shows}, using {len(chosen[what])}")
+    return chosen
 
 
 def study(photo: RealPhoto, what: str) -> dict:
-    """what: 'width' or 'height'"""
+    """what: 'width', 'height' or 'side'"""
+    what = side_wall(photo) if what == "side" else what
     image = to_model_size(photo.image)
     raw = predict(image).raw
     h, w = raw.shape
@@ -62,7 +77,7 @@ def study(photo: RealPhoto, what: str) -> dict:
     trusted = trust >= TRUST
     focal = float(corner_focal) if trusted else w / 2 / np.tan(np.radians(FIXED_FOV) / 2)
     true, ours, with_true_lens = getattr(photo.walls, what), getattr(seen_walls(raw, focal, w / 2, h / 2), what), getattr(seen_walls(raw, photo.truth.focal, w / 2, h / 2), what)
-    return {"room": photo.room, "camera": photo.device, "photo": photo.name, "true": round(true, 3), "ours": round(ours, 3) if ours else None,
+    return {"room": photo.room, "camera": photo.device, "photo": photo.name, "what": what, "true": round(true, 3), "ours": round(ours, 3) if ours else None,
             "error_pct": pct(ours, true) if ours else None, "error_with_true_lens_pct": pct(with_true_lens, true) if with_true_lens else None,
             "true_lens_degrees": round(photo.lens_degrees, 1), "lens_degrees": round(degrees(focal, w), 1), "lens_from_corners": round(degrees(corner_focal, w), 1),
             "trust": round(trust, 3), "trusted": trusted}
@@ -106,14 +121,13 @@ def report(photos: list[RealPhoto], what: str) -> dict:
 
 
 def main() -> None:
-    widths, ceilings = choose_photos()
-    if not widths and not ceilings:
+    chosen = choose_photos()
+    if not any(chosen.values()):
         sys.exit("No real photos in data/. Run: python tools/get_data.py")
-    result = {"what": "real rooms, true sizes from laser and depth sensors", "width": report(widths, "width"), "ceiling": report(ceilings, "height")}
-    result["gate"] = result["width"]["gate"]
+    result = {"what": "real rooms, true sizes from laser and depth sensors", **{what: report(photos, what) for what, photos in chosen.items() if photos}}
     (ROOT / "eval/real_sizes.json").write_text(json.dumps(result, indent=1) + "\n")
-    for what in ("width", "ceiling"):
-        for key in ("room_errors_pct", "by_camera", "lens", "range", "all", "gate"):
+    for what in TESTS:
+        for key in ("room_errors_pct", "by_camera", "lens", "range", "all", "gate") if what in result else ():
             print(what.upper(), key, json.dumps(result[what][key]))
 
 

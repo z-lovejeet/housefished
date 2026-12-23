@@ -1,0 +1,1321 @@
+{
+ "what": "real rooms, photographed with an iPhone",
+ "rooms": [
+  "activity",
+  "classroom",
+  "coffee_room",
+  "computer",
+  "honka",
+  "koivu",
+  "kokko",
+  "olohuone",
+  "sauna",
+  "vr_room"
+ ],
+ "summary": {
+  "honest": {
+   "pairs": 30,
+   "compared": 6,
+   "caught": 0,
+   "pairs_with_a_false_alarm": 0
+  },
+  "other_way": {
+   "pairs": 20,
+   "compared": 0,
+   "caught": 0,
+   "pairs_with_a_false_alarm": 0
+  },
+  "different_rooms": {
+   "pairs": 10,
+   "compared": 0,
+   "caught": 0,
+   "pairs_with_a_false_alarm": 0
+  }
+ },
+ "pairs": [
+  {
+   "kind": "honest",
+   "photos": [
+    "activity/frame_00265",
+    "activity/frame_00628"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 4.0,
+    "slid": 0.08,
+    "depth": 0.99,
+    "colour": 0.23,
+    "overlap": 0.11,
+    "facing": 0.01
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "activity/frame_00370",
+    "activity/frame_00735"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 242.0,
+    "slid": 21.25,
+    "depth": 0.88,
+    "colour": 0.57,
+    "overlap": 0.24,
+    "facing": 2.19
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "activity/frame_00508",
+    "activity/frame_00688"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 5.0,
+    "slid": 0.08,
+    "depth": 0.89,
+    "colour": 0.19,
+    "overlap": 0.97,
+    "facing": 160.14
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "activity/frame_00250",
+    "activity/frame_00508"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 0.0,
+    "depth": 0.0,
+    "colour": 0.0,
+    "overlap": 0.0,
+    "facing": 0.0
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "activity/frame_00448",
+    "activity/frame_00553"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 14.0,
+    "slid": 0.0,
+    "depth": 0.49,
+    "colour": 0.03,
+    "overlap": 0.11,
+    "facing": 87.14
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "classroom/frame_00153",
+    "classroom/frame_00621"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 76.0,
+    "slid": 7.42,
+    "depth": 0.99,
+    "colour": 0.65,
+    "overlap": 0.13,
+    "facing": 1.74
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "classroom/frame_00365",
+    "classroom/frame_00576"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 40.0,
+    "slid": 4.67,
+    "depth": 1.0,
+    "colour": 0.65,
+    "overlap": 0.13,
+    "facing": 0.74
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "classroom/frame_00576",
+    "classroom/frame_00636"
+   ],
+   "painted_over": null,
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 535.0,
+    "slid": 148.5,
+    "depth": 0.98,
+    "colour": 0.89,
+    "overlap": 0.63,
+    "facing": 0.02
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "classroom/frame_00133",
+    "classroom/frame_00561"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 0.0,
+    "depth": 0.0,
+    "colour": 0.0,
+    "overlap": 0.0,
+    "facing": 0.01
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "classroom/frame_00561",
+    "classroom/frame_00636"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 0.0,
+    "depth": 0.0,
+    "colour": 0.0,
+    "overlap": 0.0,
+    "facing": 0.0
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "coffee_room/frame_00076",
+    "coffee_room/frame_00091"
+   ],
+   "painted_over": null,
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 838.0,
+    "slid": 104.58,
+    "depth": 1.0,
+    "colour": 0.68,
+    "overlap": 0.37,
+    "facing": 1.78
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "coffee_room/frame_00106",
+    "coffee_room/frame_00349"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 0.0,
+    "depth": 0.95,
+    "colour": 0.18,
+    "overlap": 0.14,
+    "facing": 0.02
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "coffee_room/frame_00244",
+    "coffee_room/frame_00379"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 0.0,
+    "depth": 0.85,
+    "colour": 0.21,
+    "overlap": 0.21,
+    "facing": 0.0
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "coffee_room/frame_00031",
+    "coffee_room/frame_00244"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 0.0,
+    "depth": 0.0,
+    "colour": 0.0,
+    "overlap": 0.0,
+    "facing": 0.01
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "coffee_room/frame_00184",
+    "coffee_room/frame_00274"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 0.0,
+    "depth": 0.0,
+    "colour": 0.0,
+    "overlap": 0.0,
+    "facing": 0.0
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "computer/frame_00031",
+    "computer/frame_00253"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 39.0,
+    "slid": 6.58,
+    "depth": 0.75,
+    "colour": 0.74,
+    "overlap": 0.16,
+    "facing": 0.0
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "computer/frame_00106",
+    "computer/frame_00502"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 47.0,
+    "slid": 1.33,
+    "depth": 0.93,
+    "colour": 0.81,
+    "overlap": 0.16,
+    "facing": 6.39
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "computer/frame_00299",
+    "computer/frame_00456"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 100.0,
+    "slid": 3.5,
+    "depth": 0.99,
+    "colour": 0.54,
+    "overlap": 0.14,
+    "facing": 0.0
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "computer/frame_00091",
+    "computer/frame_00518"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 186.0,
+    "slid": 105.5,
+    "depth": 0.58,
+    "colour": 0.6,
+    "overlap": 0.64,
+    "facing": 22.91
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "computer/frame_00315",
+    "computer/frame_00456"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 1.0,
+    "slid": 0.5,
+    "depth": 0.7,
+    "colour": 0.02,
+    "overlap": 0.25,
+    "facing": 72.49
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "honka/frame_00031",
+    "honka/frame_00272"
+   ],
+   "painted_over": null,
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 76.0,
+    "slid": 8.42,
+    "depth": 0.96,
+    "colour": 0.7,
+    "overlap": 0.47,
+    "facing": 2.42
+   },
+   "findings": [
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in_first": false,
+     "score": 0.41,
+     "why": "partly hidden, at the edge of the photo, or too small"
+    }
+   ]
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "honka/frame_00061",
+    "honka/frame_00227"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 82.0,
+    "slid": 20.25,
+    "depth": 0.97,
+    "colour": 0.57,
+    "overlap": 0.24,
+    "facing": 0.0
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "honka/frame_00257",
+    "honka/frame_00332"
+   ],
+   "painted_over": null,
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 93.0,
+    "slid": 14.5,
+    "depth": 0.99,
+    "colour": 0.69,
+    "overlap": 0.42,
+    "facing": 0.99
+   },
+   "findings": [
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in_first": false,
+     "score": 0.46,
+     "why": "partly hidden, at the edge of the photo, or too small"
+    }
+   ]
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "honka/frame_00061",
+    "honka/frame_00106"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 14.0,
+    "slid": 2.5,
+    "depth": 0.9,
+    "colour": 0.15,
+    "overlap": 0.28,
+    "facing": 8.7
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "honka/frame_00182",
+    "honka/frame_00272"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 0.0,
+    "depth": 0.07,
+    "colour": 0.0,
+    "overlap": 0.2,
+    "facing": 0.01
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "koivu/frame_00001",
+    "koivu/frame_00136"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 40.0,
+    "slid": 4.58,
+    "depth": 0.95,
+    "colour": 0.66,
+    "overlap": 0.17,
+    "facing": 0.01
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "koivu/frame_00076",
+    "koivu/frame_00121"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 7.0,
+    "slid": 0.08,
+    "depth": 0.52,
+    "colour": 0.3,
+    "overlap": 0.08,
+    "facing": 87.38
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "koivu/frame_00121",
+    "koivu/frame_00136"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 77.0,
+    "slid": 3.92,
+    "depth": 0.92,
+    "colour": 0.48,
+    "overlap": 0.6,
+    "facing": 3.19
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "koivu/frame_00016",
+    "koivu/frame_00271"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 0.0,
+    "depth": 0.0,
+    "colour": 0.0,
+    "overlap": 0.0,
+    "facing": 0.0
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "koivu/frame_00164",
+    "koivu/frame_00226"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 0.0,
+    "depth": 0.91,
+    "colour": 0.67,
+    "overlap": 0.09,
+    "facing": 0.0
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "kokko/frame_00001",
+    "kokko/frame_00426"
+   ],
+   "painted_over": null,
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 1,
+   "evidence": {
+    "lined_up": 394.0,
+    "slid": 58.17,
+    "depth": 0.97,
+    "colour": 0.64,
+    "overlap": 0.53,
+    "facing": 1.9
+   },
+   "findings": [
+    {
+     "state": "agree",
+     "thing": "window",
+     "seen_in_first": true,
+     "score": 0.47,
+     "why": "both photos show it"
+    }
+   ]
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "kokko/frame_00064",
+    "kokko/frame_00408"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 0.0,
+    "depth": 0.59,
+    "colour": 0.16,
+    "overlap": 0.25,
+    "facing": 0.0
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "kokko/frame_00316",
+    "kokko/frame_00426"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 6.0,
+    "slid": 0.58,
+    "depth": 0.77,
+    "colour": 0.22,
+    "overlap": 0.2,
+    "facing": 99.71
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "kokko/frame_00040",
+    "kokko/frame_00064"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 0.0,
+    "depth": 0.0,
+    "colour": 0.0,
+    "overlap": 0.0,
+    "facing": 0.0
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "kokko/frame_00249",
+    "kokko/frame_00316"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 0.0,
+    "depth": 0.38,
+    "colour": 0.0,
+    "overlap": 0.01,
+    "facing": 0.01
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "olohuone/frame_00091",
+    "olohuone/frame_00321"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 0.0,
+    "depth": 0.72,
+    "colour": 0.63,
+    "overlap": 0.04,
+    "facing": 0.0
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "olohuone/frame_00186",
+    "olohuone/frame_00477"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 4.0,
+    "slid": 0.25,
+    "depth": 0.67,
+    "colour": 0.17,
+    "overlap": 0.29,
+    "facing": 21.93
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "olohuone/frame_00612",
+    "olohuone/frame_00843"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 18.0,
+    "slid": 1.92,
+    "depth": 0.93,
+    "colour": 0.72,
+    "overlap": 0.13,
+    "facing": 0.0
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "olohuone/frame_00091",
+    "olohuone/frame_00813"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 0.0,
+    "depth": 0.72,
+    "colour": 0.2,
+    "overlap": 0.64,
+    "facing": 60.64
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "olohuone/frame_00321",
+    "olohuone/frame_00843"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 31.0,
+    "slid": 13.75,
+    "depth": 0.91,
+    "colour": 0.43,
+    "overlap": 0.43,
+    "facing": 1.05
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "sauna/frame_00068",
+    "sauna/frame_00522"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 0.0,
+    "depth": 0.0,
+    "colour": 0.0,
+    "overlap": 0.0,
+    "facing": 0.0
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "sauna/frame_00277",
+    "sauna/frame_00474"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 188.0,
+    "slid": 137.5,
+    "depth": 0.62,
+    "colour": 0.02,
+    "overlap": 0.63,
+    "facing": 5.94
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "sauna/frame_00307",
+    "sauna/frame_00522"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 1.0,
+    "slid": 0.67,
+    "depth": 0.88,
+    "colour": 0.32,
+    "overlap": 0.2,
+    "facing": 23.95
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "sauna/frame_00174",
+    "sauna/frame_00243"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 1.0,
+    "depth": 0.38,
+    "colour": 0.0,
+    "overlap": 0.03,
+    "facing": 0.02
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "sauna/frame_00425",
+    "sauna/frame_00474"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 3.0,
+    "slid": 1.08,
+    "depth": 0.34,
+    "colour": 0.29,
+    "overlap": 0.49,
+    "facing": 96.09
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "vr_room/frame_00001",
+    "vr_room/frame_00391"
+   ],
+   "painted_over": null,
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 960.0,
+    "slid": 79.0,
+    "depth": 0.97,
+    "colour": 0.85,
+    "overlap": 0.45,
+    "facing": 2.21
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "vr_room/frame_00016",
+    "vr_room/frame_00346"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 62.0,
+    "slid": 11.75,
+    "depth": 1.0,
+    "colour": 0.85,
+    "overlap": 0.11,
+    "facing": 4.24
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "vr_room/frame_00211",
+    "vr_room/frame_00391"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 460.0,
+    "slid": 26.75,
+    "depth": 0.94,
+    "colour": 0.79,
+    "overlap": 0.25,
+    "facing": 1.15
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "vr_room/frame_00091",
+    "vr_room/frame_00346"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 0.0,
+    "depth": 0.0,
+    "colour": 0.0,
+    "overlap": 0.0,
+    "facing": 0.0
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "vr_room/frame_00256",
+    "vr_room/frame_00346"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 1.0,
+    "slid": 0.92,
+    "depth": 0.82,
+    "colour": 0.39,
+    "overlap": 0.7,
+    "facing": 89.46
+   },
+   "findings": []
+  },
+  {
+   "kind": "different_rooms",
+   "photos": [
+    "activity/frame_00265",
+    "classroom/frame_00153"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 0.0,
+    "depth": 0.0,
+    "colour": 0.0,
+    "overlap": 0.0,
+    "facing": 0.02
+   },
+   "findings": []
+  },
+  {
+   "kind": "different_rooms",
+   "photos": [
+    "classroom/frame_00153",
+    "coffee_room/frame_00076"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 0.0,
+    "depth": 0.0,
+    "colour": 0.0,
+    "overlap": 0.0,
+    "facing": 0.0
+   },
+   "findings": []
+  },
+  {
+   "kind": "different_rooms",
+   "photos": [
+    "coffee_room/frame_00076",
+    "computer/frame_00031"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 1.0,
+    "slid": 0.75,
+    "depth": 0.93,
+    "colour": 0.13,
+    "overlap": 0.31,
+    "facing": 13.1
+   },
+   "findings": []
+  },
+  {
+   "kind": "different_rooms",
+   "photos": [
+    "computer/frame_00031",
+    "honka/frame_00031"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 4.0,
+    "slid": 0.67,
+    "depth": 0.77,
+    "colour": 0.37,
+    "overlap": 0.39,
+    "facing": 92.02
+   },
+   "findings": []
+  },
+  {
+   "kind": "different_rooms",
+   "photos": [
+    "honka/frame_00031",
+    "koivu/frame_00001"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 1.0,
+    "slid": 0.17,
+    "depth": 0.94,
+    "colour": 0.04,
+    "overlap": 0.66,
+    "facing": 5.05
+   },
+   "findings": []
+  },
+  {
+   "kind": "different_rooms",
+   "photos": [
+    "koivu/frame_00001",
+    "kokko/frame_00001"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 6.0,
+    "slid": 1.33,
+    "depth": 0.83,
+    "colour": 0.19,
+    "overlap": 0.55,
+    "facing": 87.98
+   },
+   "findings": []
+  },
+  {
+   "kind": "different_rooms",
+   "photos": [
+    "kokko/frame_00001",
+    "olohuone/frame_00091"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 1.0,
+    "slid": 0.0,
+    "depth": 0.51,
+    "colour": 0.17,
+    "overlap": 0.65,
+    "facing": 3.08
+   },
+   "findings": []
+  },
+  {
+   "kind": "different_rooms",
+   "photos": [
+    "olohuone/frame_00091",
+    "sauna/frame_00068"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 0.0,
+    "depth": 0.0,
+    "colour": 0.0,
+    "overlap": 0.0,
+    "facing": 0.01
+   },
+   "findings": []
+  },
+  {
+   "kind": "different_rooms",
+   "photos": [
+    "sauna/frame_00068",
+    "vr_room/frame_00001"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 0.0,
+    "depth": 0.43,
+    "colour": 0.0,
+    "overlap": 0.19,
+    "facing": 0.0
+   },
+   "findings": []
+  },
+  {
+   "kind": "different_rooms",
+   "photos": [
+    "vr_room/frame_00001",
+    "activity/frame_00265"
+   ],
+   "painted_over": null,
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 0.0,
+    "slid": 0.0,
+    "depth": 0.4,
+    "colour": 0.0,
+    "overlap": 0.02,
+    "facing": 0.0
+   },
+   "findings": []
+  }
+ ]
+}

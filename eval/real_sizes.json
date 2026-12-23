@@ -53,12 +53,12 @@
  },
  "ceiling": {
   "all": {
-   "photos": 44,
-   "measured": 41,
+   "photos": 48,
+   "measured": 45,
    "median_error_pct": 4.6,
    "worst_tenth_pct": 9.5,
    "worst_error_pct": 15.7,
-   "average_lean_pct": 3.9
+   "average_lean_pct": 3.3
   },
   "by_camera": {
    "iphone": {
@@ -68,6 +68,14 @@
     "worst_tenth_pct": 10.5,
     "worst_error_pct": 15.7,
     "average_lean_pct": 4.6
+   },
+   "kinect": {
+    "photos": 4,
+    "measured": 4,
+    "median_error_pct": 4.8,
+    "worst_tenth_pct": 7.3,
+    "worst_error_pct": 7.8,
+    "average_lean_pct": -2.7
    },
    "dslr": {
     "photos": 7,
@@ -79,16 +87,16 @@
    }
   },
   "lens": {
-   "photos_where_trusted": 28,
-   "median_error_degrees": 1.1,
-   "average_lean_degrees": 8.0
+   "photos_where_trusted": 30,
+   "median_error_degrees": 1.6,
+   "average_lean_degrees": 6.8
   },
   "room_errors_pct": {
    "activity": 4.3,
    "classroom": 2.7,
    "coffee_room": 9.2,
    "computer": 8.5,
-   "honka": 6.9,
+   "honka": 3.2,
    "koivu": 7.2,
    "kokko": 2.9,
    "olohuone": 2.8,
@@ -105,13 +113,13 @@
   "gate": {
    "result": "pass",
    "rooms_measured": 17,
-   "median_error_pct": 4.2,
+   "median_error_pct": 3.7,
    "worst_error_pct": 10.9
   },
   "range": {
-   "photos": 41,
-   "truth_inside_range": 37,
-   "share_pct": 90.2,
+   "photos": 45,
+   "truth_inside_range": 41,
+   "share_pct": 91.1,
    "typical_high_over_low": 1.23
   },
   "photos": [
@@ -631,6 +639,62 @@
     "lens_degrees": 75.0,
     "lens_from_corners": 62.5,
     "trust": 0.021,
+    "trusted": false
+   },
+   {
+    "room": "honka",
+    "camera": "kinect",
+    "photo": "116",
+    "true": 2.333,
+    "ours": 2.339,
+    "error_pct": 0.3,
+    "error_with_true_lens_pct": 0.2,
+    "true_lens_degrees": 87.3,
+    "lens_degrees": 75.0,
+    "lens_from_corners": 70.0,
+    "trust": 0.047,
+    "trusted": false
+   },
+   {
+    "room": "honka",
+    "camera": "kinect",
+    "photo": "279",
+    "true": 2.422,
+    "ours": 2.233,
+    "error_pct": -7.8,
+    "error_with_true_lens_pct": -8.3,
+    "true_lens_degrees": 87.3,
+    "lens_degrees": 77.5,
+    "lens_from_corners": 77.5,
+    "trust": 0.084,
+    "trusted": true
+   },
+   {
+    "room": "honka",
+    "camera": "kinect",
+    "photo": "288",
+    "true": 2.416,
+    "ours": 2.265,
+    "error_pct": -6.3,
+    "error_with_true_lens_pct": -6.2,
+    "true_lens_degrees": 87.3,
+    "lens_degrees": 77.5,
+    "lens_from_corners": 77.5,
+    "trust": 0.093,
+    "trusted": true
+   },
+   {
+    "room": "honka",
+    "camera": "kinect",
+    "photo": "297",
+    "true": 2.37,
+    "ours": 2.445,
+    "error_pct": 3.2,
+    "error_with_true_lens_pct": 2.7,
+    "true_lens_degrees": 87.3,
+    "lens_degrees": 75.0,
+    "lens_from_corners": 77.5,
+    "trust": 0.048,
     "trusted": false
    },
    {
