@@ -1,7 +1,9 @@
-import agree from "@/eval/agree.json";
-import drawn from "@/eval/drawn.json";
+import drawn from "@/eval/agree.json";
+import real from "@/eval/real_pairs.json";
+import sizes from "@/eval/real_sizes.json";
+import small from "@/eval/real_sizes_small.json";
 
-/** Every number here comes from eval/drawn.json and eval/agree.json, which `python -m eval.drawn` and `python -m eval.agree` write. */
+/** Every number here comes from the files in eval/, which the test scripts write. See eval/RESULTS.md for how to run them. */
 export function Accuracy() {
   return (
     <section className="accuracy" id="accuracy">
@@ -12,64 +14,85 @@ export function Accuracy() {
   );
 }
 
+interface Tested {
+  room_errors_pct: Record<string, number>;
+  gate: { median_error_pct?: number; worst_error_pct?: number };
+}
+
+const summary = (test: Tested) => ({ rooms: Object.values(test.room_errors_pct), middle: test.gate.median_error_pct!, worst: test.gate.worst_error_pct! });
+
 function Sizes() {
-  const rooms = drawn.photos.filter((p) => p.kind === "facing" && p.width_error_pct !== null).map((p) => ({ room: p.room, error: p.width_error_pct! }));
-  const { median_error_pct: middle, worst_error_pct: worst } = drawn.facing.width as { median_error_pct: number; worst_error_pct: number };
-  const small = rooms.filter((r) => r.error < 0).length;
-  const reach = Math.max(20, Math.ceil(worst / 10) * 10), at = (error: number) => ({ left: `${50 + (error / reach) * 50}%` });
+  const side = summary(sizes.side), ceiling = summary(sizes.height), own = summary(small.side), { truth_inside_range: inside, photos } = sizes.side.range as { truth_inside_range: number; photos: number };
+  const reach = Math.ceil(Math.max(side.worst, ceiling.worst) / 10) * 10;
   return (
     <div className="part">
       <div>
         <h3>Room sizes</h3>
-        <p>We drew {rooms.length} furnished rooms on a computer, so we knew their exact sizes, and measured each one from a single photo. Half came out within {middle}% of the true width. The worst was {worst}% off. {small === rooms.length ? "All of them" : `${small} of ${rooms.length}`} came out too small.</p>
-        <p>Real homes are messier than drawings, so expect bigger errors there. We haven’t measured real rooms yet. Those results will go here, good or bad.</p>
+        <p>We measured real rooms that laser scanners and depth cameras had already measured, each from ordinary photos. For half of the {side.rooms.length} rooms, the distance to a side wall came out within {side.middle}% of the truth. The worst was {side.worst}% off. Ceilings are easier: half of {ceiling.rooms.length} rooms came out within {ceiling.middle}%, the worst {ceiling.worst}% off.</p>
+        <p>A room’s width is two of those distances added up. We tested them one at a time, because almost no public photo with known sizes shows both side walls. The range we show held the true distance in {inside} of {photos} photos, each time using only the mistakes from other rooms.</p>
+        <p>Your own photos are measured by a smaller model that fits in a browser. On the rooms we could test it on, half came out within {own.middle}% and the worst was {own.worst}% off, so its ranges are wider.</p>
       </div>
       <figure>
-        <div className="scale" role="img" aria-label={`Width errors for ${rooms.length} drawn rooms: ${rooms.map((r) => `${r.error}%`).join(", ")}`}>
-          {[-1, -0.5, 0, 0.5, 1].map((v) => <i key={v} className={v ? undefined : "true"} style={at(v * reach)} />)}
-          {rooms.map((r) => <b key={r.room} style={at(r.error)} />)}
-          <span style={at(-reach)}>{reach}% too small</span>
-          <span style={at(0)}>true width</span>
-          <span style={at(reach)}>{reach}% too big</span>
-        </div>
-        <figcaption>Each dot is one drawn room.</figcaption>
+        <Scale name="Distance to a side wall" errors={side.rooms} reach={reach} />
+        <Scale name="Ceiling height" errors={ceiling.rooms} reach={reach} words />
+        <figcaption>Each dot is one real room.</figcaption>
       </figure>
     </div>
+  );
+}
+
+function Scale({ name, errors, reach, words = false }: { name: string; errors: number[]; reach: number; words?: boolean }) {
+  const at = (error: number) => ({ left: `${50 + (error / reach) * 50}%` });
+  return (
+    <>
+      <h4>{name}</h4>
+      <div className="scale" data-words={words} role="img" aria-label={`${name}, errors for ${errors.length} real rooms: ${errors.map((e) => `${e}%`).join(", ")}`}>
+        {[-1, -0.5, 0, 0.5, 1].map((v) => <i key={v} className={v ? undefined : "true"} style={at(v * reach)} />)}
+        {errors.map((e, i) => <b key={i} style={at(e)} />)}
+        {words && <><span style={at(-reach)}>{reach}% too small</span><span style={at(0)}>true size</span><span style={at(reach)}>{reach}% too big</span></>}
+      </div>
+    </>
   );
 }
 
 const KINDS = [
   { kind: "honest", name: "Honest photos of one room", right: "quiet" },
   { kind: "other_way", name: "Honest, but one looks the other way", right: "skipped" },
-  { kind: "edited", name: "Window painted over in one photo", right: "alarm" },
+  { kind: "edited", name: "Window or door painted over in one photo", right: "alarm" },
   { kind: "different_rooms", name: "Photos of two different rooms", right: "skipped" },
 ] as const;
 
+type Pair = { kind: string; compared: boolean; caught: boolean; false_alarms: number };
+
+const count = (pairs: Pair[], kind: string) => {
+  const mine = pairs.filter((p) => p.kind === kind), alarm = mine.filter((p) => p.caught || p.false_alarms > 0).length, skipped = mine.filter((p) => !p.compared).length;
+  return { total: mine.length, alarm, skipped, quiet: mine.length - alarm - skipped, wrong: mine.filter((p) => p.false_alarms > 0).length, caught: mine.filter((p) => p.caught).length };
+};
+
 function Photos() {
-  const rows = KINDS.map((k) => {
-    const pairs = agree.pairs.filter((p) => p.kind === k.kind), alarm = pairs.filter((p) => p.caught || p.false_alarms > 0).length, skipped = pairs.filter((p) => !p.compared).length;
-    return { ...k, total: pairs.length, alarm, skipped, quiet: pairs.length - alarm - skipped };
-  });
-  const named = (kind: string) => rows.find((r) => r.kind === kind)!, edited = named("edited");
-  const honest = { total: named("honest").total + named("other_way").total, alarm: named("honest").alarm + named("other_way").alarm };
+  const pairs = [...real.pairs, ...drawn.pairs] as Pair[], untouched = ["honest", "other_way", "different_rooms"].map((k) => count(pairs, k));
+  const wrong = untouched.reduce((n, k) => n + k.wrong, 0), honest = untouched.reduce((n, k) => n + k.total, 0), inReal = count(real.pairs as Pair[], "edited"), inDrawn = count(drawn.pairs as Pair[], "edited");
   return (
     <div className="part">
       <div>
         <h3>Photos that don’t agree</h3>
-        <p>We tested {rows.reduce((n, r) => n + r.total, 0)} pairs of drawn photos of rooms the check had never seen. It raised {honest.alarm === 0 ? "no false alarms" : `${honest.alarm} false ${honest.alarm === 1 ? "alarm" : "alarms"}`} on {honest.total} honest pairs, and caught {edited.alarm} of {edited.total} missing windows.</p>
-        <p>It’s built to stay quiet when it isn’t sure, so it misses most edits today. “Nothing found” never means the photos are unedited. We haven’t tested it on real listings yet.</p>
+        <p>We tested {real.pairs.length} pairs of photos from {real.rooms.length} real rooms and {drawn.pairs.length} pairs from 12 drawn rooms. The check had never seen any of them. It raised {wrong === 0 ? "no false alarms" : `${wrong} false ${wrong === 1 ? "alarm" : "alarms"}`} on {honest} untouched pairs. It caught {inReal.caught} of {inReal.total} painted-over windows and doors in the real rooms, and {inDrawn.caught} of {inDrawn.total} in the drawn ones.</p>
+        <p>It’s built to stay quiet when it isn’t sure, so it misses many edits. “Nothing found” never means the photos are unedited.</p>
       </div>
       <table className="score">
         <thead>
           <tr><td /><th scope="col">Says they don’t agree</th><th scope="col">Raises nothing</th><th scope="col">Says it can’t compare</th></tr>
         </thead>
         <tbody>
-          {rows.map((r) => (
-            <tr key={r.kind}>
-              <th scope="row">{r.name}</th>
-              {(["alarm", "quiet", "skipped"] as const).map((c) => <td key={c} className={r.right === c ? "right" : undefined}>{r[c]}</td>)}
-            </tr>
-          ))}
+          {KINDS.map(({ kind, name, right }) => {
+            const row = count(pairs, kind);
+            return (
+              <tr key={kind}>
+                <th scope="row">{name}</th>
+                {(["alarm", "quiet", "skipped"] as const).map((c) => <td key={c} className={right === c ? "right" : undefined}>{row[c]}</td>)}
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

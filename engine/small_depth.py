@@ -1,18 +1,21 @@
 """The small depth model that runs in a visitor's browser: Depth Anything V2 Metric Hypersim Small (Apache 2.0).
 
-It was trained on pictures from one lens, 60 degrees wide, and gives metres for that lens. For any other lens the same rule holds as for the
-big model: metres = answer * focal length / focal length of that lens. So we turn its answer into the big model's scale, and the rest of our code
-doesn't need to know which model it was.
+It was trained on pictures from one lens and gives metres for that lens. For any other lens the same rule holds as for the big model:
+metres = answer * focal length / focal length of that lens. Which focal length it has in mind depends on the shape of the photo, so
+eval/small_scale.py works that out on practice photos and saves it in small_scale.json. We use it to turn the answer into the big model's
+scale, and the rest of our code doesn't need to know which model it was.
 """
+import json
 import re
 from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 import torch
 
 from engine.depth import MEAN, ROOT, STD, best_device
 
-TRAINED_FOCAL = 886.81 / 1024                              # of the pictures it was trained on, as a share of their width
+SCALE = Path(__file__).with_name("small_scale.json")     # focal length it has in mind, as a share of the photo's longest side
 FILE = ROOT / "models/depth-anything-v2-small/depth_anything_v2_metric_hypersim_vits.pth"
 NAMES = [(r"^pretrained\.blocks\.(\d+)\.ls(\d)\.gamma", r"backbone.encoder.layer.\1.layer_scale\2.lambda1"), (r"^pretrained\.blocks\.(\d+)\.attn\.proj", r"backbone.encoder.layer.\1.attention.o_proj"),
          (r"^pretrained\.blocks\.", "backbone.encoder.layer."), (r"^pretrained\.norm\.", "backbone.layernorm."), (r"^pretrained\.pos_embed", "backbone.embeddings.position_embeddings"),
@@ -50,10 +53,16 @@ def load_small(device: str) -> torch.nn.Module:
     return model.eval().to(device)
 
 
-def predict_small(image: np.ndarray, device: str | None = None) -> np.ndarray:
-    """Same units as engine.depth.predict(...).raw: metres = focal length in pixels * raw / 300."""
+def small_metres(image: np.ndarray, device: str | None = None) -> np.ndarray:
+    """The model's own answer, in metres for the lens it has in mind. The photo's longest side should be 504 pixels, like for the big model."""
     device = device or best_device()
     x = torch.from_numpy(((image / 255 - MEAN) / STD).transpose(2, 0, 1)).float()[None].to(device)
     with torch.inference_mode():
-        metres = load_small(device)(pixel_values=x).predicted_depth[0].float().cpu().numpy().astype(float)
-    return metres * 300 / (TRAINED_FOCAL * image.shape[1])
+        return load_small(device)(pixel_values=x).predicted_depth[0].float().cpu().numpy().astype(float)
+
+
+def predict_small(image: np.ndarray, device: str | None = None) -> np.ndarray:
+    """Same units as engine.depth.predict(...).raw: metres = focal length in pixels * raw / 300."""
+    h, w = image.shape[:2]
+    share = json.loads(SCALE.read_text())["upright" if h > w else "wide"]
+    return small_metres(image, device) * 300 / (share * max(h, w))

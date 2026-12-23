@@ -26,6 +26,8 @@ export interface Room {
   name: string;
   /** Null when the photos don't show both side walls: then we can't tell. */
   width: Range | null;
+  /** For photos that don't show both side walls: the room is at least this wide. Null when even that can't be said. */
+  widthAtLeast: number | null;
   /** Null when the photos don't show both the floor and the ceiling. */
   ceiling: Range | null;
   view: RoomView;
@@ -44,6 +46,8 @@ export interface Finding {
   /** Its four corners in the photo that shows it, and where they should be in the other. */
   here: Point[];
   there: Point[] | null;
+  /** For disagreements: the spot cut out of both photos and seen straight on. First the photo that shows it, then the other one. */
+  straight: [string, string] | null;
   why: string;
 }
 
@@ -62,12 +66,16 @@ export interface Listing {
   /** What the listing calls the place. */
   name: string;
   /** Says where the photos come from. Shown on screen whenever they aren't photos of a real home. */
-  source: { kind: "drawn" | "real"; note: string };
+  source: { kind: "drawn" | "real"; note: string; credit?: { text: string; link: string } };
+  /** How wide the lens really was, in degrees, when we know it. */
+  trueLens?: number;
   /** Photos we changed ourselves to show what the check finds, as positions in `photos`. Always said on screen. */
   editedByUs: number[];
   /** The true sizes, when we know them, so visitors can check us. */
   truth?: { width: number; ceiling: number };
   photos: string[];
+  /** Width and height of the photos in pixels. All photos of one listing have the same shape. */
+  shape: [number, number];
   rooms: Room[];
   pairs: PhotoPair[];
 }

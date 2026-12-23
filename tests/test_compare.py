@@ -10,11 +10,14 @@ from tests.test_agree import H, W, WINDOW, pair, true_corners
 
 
 def shot(corners: np.ndarray | None, things: list[Box], fill: int = 250) -> SimpleNamespace:
-    """A wall, with something bright at the given corners if there are any."""
+    """A wall, with a framed window at the given corners if there are any. `fill` is the brightness of its panes."""
     photo = np.full((H, W, 3), 170, np.uint8) + np.random.default_rng(0).integers(0, 8, (H, W, 3), dtype=np.uint8)
     if corners is not None:
-        x0, y0, x1, y1 = *corners.min(0).astype(int), *corners.max(0).astype(int)
-        photo[max(0, y0):y1, max(0, x0):x1] = fill
+        x0, y0, x1, y1 = *np.maximum(corners.min(0), 0).astype(int), *corners.max(0).astype(int)
+        bar = max(2, (x1 - x0) // 14)
+        photo[y0:y1, x0:x1] = 60
+        for left, right in ((x0 + bar, (x0 + x1) // 2 - bar // 2), ((x0 + x1) // 2 + bar // 2 + 1, x1 - bar)):
+            photo[y0 + bar:y1 - bar, left:right] = fill
     return SimpleNamespace(image=photo, small=photo, things=things)
 
 
@@ -70,6 +73,13 @@ def test_a_radiator_never_raises_an_alarm(scene):
 def test_a_door_in_the_window_s_place_is_not_called_plain_wall(scene):
     p, there, first, twin = scene
     assert check(p, first, shot(there, [Box("door", 0.9, twin.x0, twin.y0, twin.x1, twin.y1)], fill=90), WINDOW, True).state == "cant_tell"
+
+
+def test_a_blank_shape_without_edges_accuses_nobody(scene):
+    p, _, _, _ = scene
+    blank = shot(None, [WINDOW])
+    blank.image[int(WINDOW.y0):int(WINDOW.y1), int(WINDOW.x0):int(WINDOW.x1)] += 9
+    assert check(p, blank, shot(None, []), WINDOW, True).state == "cant_tell"
 
 
 def test_a_window_we_can_hardly_see_accuses_nobody(scene):

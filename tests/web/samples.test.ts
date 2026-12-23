@@ -16,12 +16,14 @@ for (const id of readdirSync(FOLDER)) {
 
   test(`${id}: every file it names is there`, () => {
     assert.equal(listing.id, id);
-    for (const name of [...listing.photos, ...listing.rooms.flatMap((r) => [r.view.photo, r.view.depth])]) assert.ok(existsSync(join(folder, name)), name);
+    const exhibits = listing.pairs.flatMap((p) => p.findings.flatMap((f) => f.straight ?? []));
+    for (const name of [...listing.photos, ...exhibits, ...listing.rooms.flatMap((r) => [r.view.photo, r.view.depth])]) assert.ok(existsSync(join(folder, name)), name);
   });
 
   test(`${id}: says where its photos come from and accuses nobody`, () => {
     assert.ok(listing.source.note.length > 10);
     if (listing.source.kind === "drawn") assert.match(listing.source.note, /computer-drawn/);
+    else assert.match(listing.source.credit!.link, /^https:/); // other people's photos need their credit
     assert.doesNotMatch(text, BANNED);
   });
 
@@ -50,6 +52,7 @@ for (const id of readdirSync(FOLDER)) {
       if (!pair.compared) assert.equal(pair.findings.length, 0);
       for (const f of pair.findings) {
         assert.deepEqual([f.shownIn, f.other].sort(), [...pair.photos].sort());
+        if (f.state === "disagree") assert.equal(f.straight?.length, 2);
         if (f.state === "disagree") for (const [x, y] of [...f.here, ...f.there!]) assert.ok(x >= 0 && x <= 1 && y >= 0 && y <= 1);
       }
     }

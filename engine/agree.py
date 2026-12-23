@@ -6,6 +6,8 @@ import numpy as np
 
 from engine.rooms import expect_visible
 
+UPRIGHT = 0.6                # windows and doors are on walls. A surface tilted more than this towards the camera's up and down isn't one
+
 
 @dataclass(frozen=True)
 class Box:
@@ -93,26 +95,29 @@ def colours_agree(pair: Pair, a: np.ndarray, b: np.ndarray, step: int = 6, near:
 
 
 def surface_around(view: View, box: Box, rng: np.random.Generator, tries: int = 300) -> np.ndarray | None:
-    """The box's four corners in 3D, on the flat surface around it. Glass and curtains fool the depth map, so the surface comes from a
-    ring just outside the box. None if there is no clear flat surface there."""
+    """The box's four corners in 3D, on the wall that the thing is on. Glass and curtains fool the depth map, so the wall just outside the box counts
+    as much as the thing itself. A door often has a corner on one side and the floor below it. Then its own flat front is enough, as long as some
+    of the wall lies in the same plane. None if there is no clear flat surface, or if it lies like a ceiling or a floor: lamps can look like windows."""
     h, w = view.depth.shape
     pad = 0.3 * max(box.x1 - box.x0, box.y1 - box.y0)
     v, u = np.mgrid[max(0, int(box.y0 - pad)):min(h, int(box.y1 + pad) + 1), max(0, int(box.x0 - pad)):min(w, int(box.x1 + pad) + 1)]
     u, v = u.ravel(), v.ravel()
     ring = (u < box.x0 - 1) | (u > box.x1 + 1) | (v < box.y0 - 1) | (v > box.y1 + 1)
-    if ring.sum() < 100:
+    if ring.sum() < 100 or (~ring).sum() < 60:
         return None
-    pick = rng.permutation(np.flatnonzero(ring))[:3000]
+    pick = np.concatenate([rng.choice(np.flatnonzero(part), 1500) for part in (ring, ~ring)])      # as many points from around the thing as from the thing
+    outside = np.arange(len(pick)) < 1500
     P = view.lift(np.stack([u[pick], v[pick]], 1).astype(float))
-    near, best = 0.02 * np.median(P[:, 2]), np.zeros(len(P), bool)
+    near, best = 0.02 * np.median(P[outside, 2]), np.zeros(len(P), bool)
     for trio in rng.integers(0, len(P), (tries, 3)):
         n = np.cross(P[trio[1]] - P[trio[0]], P[trio[2]] - P[trio[0]])
-        if np.linalg.norm(n) < 1e-6:
+        if np.linalg.norm(n) < 1e-6 or abs(n[1]) > UPRIGHT * np.linalg.norm(n):
             continue
         inside = np.abs((P - P[trio[0]]) @ (n / np.linalg.norm(n))) < near
         if inside.sum() > best.sum():
             best = inside
-    if best.mean() < 0.4:
+    around, itself = best[outside].mean(), best[~outside].mean()
+    if around < 0.4 and not (itself > 0.8 and around > 0.12):
         return None
     middle = P[best].mean(0)
     n = np.linalg.svd(P[best] - middle, full_matrices=False)[2][2]
@@ -129,48 +134,40 @@ def overlap(p: Box, q: Box) -> float:
     return max(0.0, w) * max(0.0, h) / max(1e-9, min((p.x1 - p.x0) * (p.y1 - p.y0), (q.x1 - q.x0) * (q.y1 - q.y0)))
 
 
-def stands_out(image: np.ndarray, corners: np.ndarray, grid: int = 6, noticeable: float = 0.09) -> float:
-    """How much of a spot looks different from the surface right around it, 0 to 1. Painted wall is close to 0. A window, a door or a
-    drawn curtain is far above it. Light changes slowly across a wall, so each piece is compared with a smooth fit to its surroundings."""
-    middle = corners.mean(0)
-    spots = lambda scale: middle + (corners - middle) * scale
-    def sample(at: np.ndarray, u: np.ndarray, v: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        xy = ((1 - u) * (1 - v))[:, None] * at[0] + (u * (1 - v))[:, None] * at[1] + (u * v)[:, None] * at[2] + ((1 - u) * v)[:, None] * at[3]
-        h, w = image.shape[:2]
-        inside = (xy >= 0).all(1) & (xy[:, 0] < w) & (xy[:, 1] < h)
-        x, y = xy[inside].astype(int).T
-        return np.flatnonzero(inside), image[y, x].astype(float)
-    g = (np.arange(60) + 0.5) / 60
-    u, v = (c.ravel() for c in np.meshgrid(g, g))
-    ring = np.maximum(np.abs(u - 0.5), np.abs(v - 0.5)) > 0.42
-    outer, around = sample(spots(1.4), u[ring], v[ring])
-    inner, within = sample(spots(0.86), u, v)
-    if len(outer) < 200 or len(inner) < 1800:
-        return 1.0                                          # not enough to judge, so never call it plain wall
-    curve = lambda x, y: np.stack([np.ones_like(x), x, y], 1)
-    big, small = 1.4 * (np.stack([u[ring], v[ring]], 1)[outer] - 0.5), 0.86 * (np.stack([u, v], 1)[inner] - 0.5)
-    keep = np.ones(len(outer), bool)
-    for _ in range(4):                                      # leave out things standing in the ring, such as a radiator below
-        fit = np.linalg.lstsq(curve(*big[keep].T), around[keep], rcond=None)[0]
-        off = np.abs(around - curve(*big.T) @ fit).max(1)
-        keep = off <= max(np.quantile(off, 0.6), 1.0)
-    expected = curve(*small.T) @ fit
-    cell = (np.minimum((v[inner] * grid).astype(int), grid - 1) * grid + np.minimum((u[inner] * grid).astype(int), grid - 1))
-    different = [np.abs(np.median(within[cell == c] - expected[cell == c], 0)).max() / max(30.0, expected[cell == c].mean()) > noticeable
-                 for c in range(grid * grid) if (cell == c).sum() > 10]
-    return float(np.mean(different))
-
-
 @dataclass(frozen=True)
 class Landing:
     """Where a thing from photo a should appear in photo b."""
     visible: str                 # 'yes', 'no' or 'unsure', from expect_visible
     corners: np.ndarray | None   # four corners in b
+    metres: tuple[float, float] | None = None      # its width and height on the wall
 
 
-def landing(pair: Pair, box: Box, rng: np.random.Generator) -> Landing:
+def surroundings_fit(pair: Pair, box: Box, slack: float = 0.12, step: int = 3) -> float:
+    """Take the walls, floor and ceiling right around a thing in photo a. What share of what photo b shows of them is at the distance it should be?
+    High means b really looks at that part of the room and nothing big stands in front."""
+    h, w = pair.a.depth.shape
+    pad = 0.3 * max(box.x1 - box.x0, box.y1 - box.y0)
+    v, u = np.mgrid[max(0, int(box.y0 - pad)):min(h, int(box.y1 + pad) + 1):step, max(0, int(box.x0 - pad)):min(w, int(box.x1 + pad) + 1):step]
+    u, v = u.ravel(), v.ravel()
+    ring = (u < box.x0 - 1) | (u > box.x1 + 1) | (v < box.y0 - 1) | (v > box.y1 + 1)
+    X = pair.carry(pair.a.lift(np.stack([u[ring], v[ring]], 1).astype(float)))
+    uv = pair.b.project(X)
+    inside = np.isfinite(uv).all(1) & (uv >= 0).all(1) & (uv[:, 0] < w - 1) & (uv[:, 1] < h - 1)
+    if inside.sum() < 30 or inside.mean() < 0.5:
+        return 0.0
+    x, y = uv[inside].round().astype(int).T
+    return float((np.abs(pair.b.depth[y, x] / X[inside, 2] - 1) < slack).mean())
+
+
+def landing(pair: Pair, box: Box, rng: np.random.Generator, enough: float = 0.65) -> Landing:
+    """The depth map can be fooled by the spot itself: a window painted over with one flat colour can look like a board right in front of the camera.
+    So if everything around the spot is at the right distance, the spot counts as in view, whatever its own depth says."""
     quad = surface_around(pair.a, box, rng)
     if quad is None:
         return Landing("unsure", None)
     b = pair.b
-    return Landing(expect_visible(quad, pair.R, pair.t, b.focal, b.cx, b.cy, b.depth.shape, b.depth), b.project(pair.carry(quad)))
+    see = lambda depth: expect_visible(quad, pair.R, pair.t, b.focal, b.cx, b.cy, b.depth.shape, depth)
+    visible = see(b.depth)
+    if visible != "yes" and see(np.full_like(b.depth, np.inf)) == "yes" and surroundings_fit(pair, box) >= enough:
+        visible = "yes"
+    return Landing(visible, b.project(pair.carry(quad)), (float(np.linalg.norm(quad[1] - quad[0])), float(np.linalg.norm(quad[3] - quad[0]))))

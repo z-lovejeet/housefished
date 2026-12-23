@@ -1,0 +1,16 @@
+{
+  "id": "empty-bedroom",
+  "name": "“Bright, spacious bedroom”",
+  "rooms": "Bedroom",
+  "drawn": false,
+  "truth": null,
+  "lens_degrees": 100,
+  "edited": [
+    false
+  ],
+  "note": "A real empty room. We cut this view out of a 360° photo, brightened it, and made up the title.",
+  "credit": {
+    "text": "Sergej Majboroda, Poly Haven",
+    "link": "https://polyhaven.com/a/small_empty_room_1"
+  }
+}

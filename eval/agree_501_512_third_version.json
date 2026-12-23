@@ -1,0 +1,1300 @@
+{
+ "what": "computer-drawn rooms, not real photos",
+ "rooms": [
+  501,
+  512
+ ],
+ "summary": {
+  "honest": {
+   "pairs": 12,
+   "compared": 11,
+   "caught": 0,
+   "pairs_with_a_false_alarm": 0
+  },
+  "other_way": {
+   "pairs": 12,
+   "compared": 0,
+   "caught": 0,
+   "pairs_with_a_false_alarm": 0
+  },
+  "edited": {
+   "pairs": 12,
+   "compared": 8,
+   "caught": 2,
+   "pairs_with_a_false_alarm": 0
+  },
+  "different_rooms": {
+   "pairs": 12,
+   "compared": 0,
+   "caught": 0,
+   "pairs_with_a_false_alarm": 0
+  }
+ },
+ "pairs": [
+  {
+   "kind": "honest",
+   "photos": [
+    "501-a",
+    "501-b"
+   ],
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 2,
+   "evidence": {
+    "lined_up": 300,
+    "slid": 70.42,
+    "depth": 1.0,
+    "colour": 0.77,
+    "overlap": 0.38,
+    "facing": 0.87
+   },
+   "findings": [
+    {
+     "state": "agree",
+     "thing": "radiator",
+     "seen_in": "501-a",
+     "why": "both photos show it"
+    },
+    {
+     "state": "agree",
+     "thing": "window",
+     "seen_in": "501-a",
+     "why": "both photos show it"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "radiator",
+     "seen_in": "501-b",
+     "why": "partly hidden, at the edge of the photo, or too small"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in": "501-b",
+     "why": "partly hidden, at the edge of the photo, or too small"
+    }
+   ]
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "502-a",
+    "502-b"
+   ],
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 2,
+   "evidence": {
+    "lined_up": 749,
+    "slid": 74.83,
+    "depth": 0.99,
+    "colour": 0.82,
+    "overlap": 0.79,
+    "facing": 1.37
+   },
+   "findings": [
+    {
+     "state": "agree",
+     "thing": "radiator",
+     "seen_in": "502-a",
+     "why": "both photos show it"
+    },
+    {
+     "state": "agree",
+     "thing": "radiator",
+     "seen_in": "502-b",
+     "why": "both photos show it"
+    }
+   ]
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "503-a",
+    "503-b"
+   ],
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 1,
+   "evidence": {
+    "lined_up": 377,
+    "slid": 79.08,
+    "depth": 0.94,
+    "colour": 0.73,
+    "overlap": 0.7,
+    "facing": 0.95
+   },
+   "findings": [
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in": "503-a",
+     "why": "partly hidden, at the edge of the photo, or too small"
+    },
+    {
+     "state": "agree",
+     "thing": "window",
+     "seen_in": "503-b",
+     "why": "both photos show it"
+    }
+   ]
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "504-a",
+    "504-b"
+   ],
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 412,
+    "slid": 84.75,
+    "depth": 0.99,
+    "colour": 0.74,
+    "overlap": 0.44,
+    "facing": 3.18
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "505-a",
+    "505-b"
+   ],
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 691,
+    "slid": 172.83,
+    "depth": 1.0,
+    "colour": 0.78,
+    "overlap": 0.73,
+    "facing": 4.22
+   },
+   "findings": [
+    {
+     "state": "cant_tell",
+     "thing": "door",
+     "seen_in": "505-b",
+     "why": "partly hidden, at the edge of the photo, or too small"
+    }
+   ]
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "506-a",
+    "506-b"
+   ],
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 1,
+   "evidence": {
+    "lined_up": 57,
+    "slid": 1.5,
+    "depth": 0.99,
+    "colour": 0.92,
+    "overlap": 0.36,
+    "facing": 1.7
+   },
+   "findings": [
+    {
+     "state": "agree",
+     "thing": "radiator",
+     "seen_in": "506-a",
+     "why": "both photos show it"
+    }
+   ]
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "507-a",
+    "507-b"
+   ],
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 4,
+   "evidence": {
+    "lined_up": 150,
+    "slid": 35.67,
+    "depth": 0.96,
+    "colour": 0.87,
+    "overlap": 0.39,
+    "facing": 15.04
+   },
+   "findings": [
+    {
+     "state": "agree",
+     "thing": "window",
+     "seen_in": "507-a",
+     "why": "both photos show it"
+    },
+    {
+     "state": "agree",
+     "thing": "radiator",
+     "seen_in": "507-a",
+     "why": "both photos show it"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "door",
+     "seen_in": "507-a",
+     "why": "partly hidden, at the edge of the photo, or too small"
+    },
+    {
+     "state": "agree",
+     "thing": "window",
+     "seen_in": "507-b",
+     "why": "both photos show it"
+    },
+    {
+     "state": "agree",
+     "thing": "radiator",
+     "seen_in": "507-b",
+     "why": "both photos show it"
+    }
+   ]
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "508-a",
+    "508-b"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 424,
+    "slid": 97.92,
+    "depth": 1.0,
+    "colour": 0.55,
+    "overlap": 0.53,
+    "facing": 7.03
+   },
+   "findings": []
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "509-a",
+    "509-b"
+   ],
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 194,
+    "slid": 40.67,
+    "depth": 0.96,
+    "colour": 0.81,
+    "overlap": 0.41,
+    "facing": 0.02
+   },
+   "findings": [
+    {
+     "state": "cant_tell",
+     "thing": "radiator",
+     "seen_in": "509-a",
+     "why": "partly hidden, at the edge of the photo, or too small"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in": "509-a",
+     "why": "partly hidden, at the edge of the photo, or too small"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in": "509-b",
+     "why": "something else is there, not plain wall"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in": "509-b",
+     "why": "something else is there, not plain wall"
+    }
+   ]
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "510-a",
+    "510-b"
+   ],
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 4,
+   "evidence": {
+    "lined_up": 643,
+    "slid": 111.33,
+    "depth": 0.99,
+    "colour": 0.94,
+    "overlap": 0.6,
+    "facing": 2.5
+   },
+   "findings": [
+    {
+     "state": "agree",
+     "thing": "window",
+     "seen_in": "510-a",
+     "why": "both photos show it"
+    },
+    {
+     "state": "agree",
+     "thing": "radiator",
+     "seen_in": "510-a",
+     "why": "both photos show it"
+    },
+    {
+     "state": "agree",
+     "thing": "window",
+     "seen_in": "510-b",
+     "why": "both photos show it"
+    },
+    {
+     "state": "agree",
+     "thing": "radiator",
+     "seen_in": "510-b",
+     "why": "both photos show it"
+    }
+   ]
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "511-a",
+    "511-b"
+   ],
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 3,
+   "evidence": {
+    "lined_up": 618,
+    "slid": 127.42,
+    "depth": 0.98,
+    "colour": 0.8,
+    "overlap": 0.54,
+    "facing": 3.32
+   },
+   "findings": [
+    {
+     "state": "agree",
+     "thing": "radiator",
+     "seen_in": "511-a",
+     "why": "both photos show it"
+    },
+    {
+     "state": "agree",
+     "thing": "window",
+     "seen_in": "511-a",
+     "why": "both photos show it"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "radiator",
+     "seen_in": "511-b",
+     "why": "partly hidden, at the edge of the photo, or too small"
+    },
+    {
+     "state": "agree",
+     "thing": "window",
+     "seen_in": "511-b",
+     "why": "both photos show it"
+    }
+   ]
+  },
+  {
+   "kind": "honest",
+   "photos": [
+    "512-a",
+    "512-b"
+   ],
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 2,
+   "evidence": {
+    "lined_up": 509,
+    "slid": 113.42,
+    "depth": 0.98,
+    "colour": 0.89,
+    "overlap": 0.65,
+    "facing": 2.52
+   },
+   "findings": [
+    {
+     "state": "agree",
+     "thing": "radiator",
+     "seen_in": "512-a",
+     "why": "both photos show it"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in": "512-a",
+     "why": "partly hidden, at the edge of the photo, or too small"
+    },
+    {
+     "state": "agree",
+     "thing": "window",
+     "seen_in": "512-b",
+     "why": "both photos show it"
+    }
+   ]
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "501-a",
+    "501-c"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 195,
+    "slid": 59.92,
+    "depth": 0.84,
+    "colour": 0.42,
+    "overlap": 0.74,
+    "facing": 94.08
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "502-a",
+    "502-c"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 103,
+    "slid": 26.67,
+    "depth": 0.91,
+    "colour": 0.62,
+    "overlap": 0.45,
+    "facing": 177.31
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "503-a",
+    "503-c"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 39,
+    "slid": 17.17,
+    "depth": 0.95,
+    "colour": 0.32,
+    "overlap": 0.9,
+    "facing": 38.02
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "504-a",
+    "504-c"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 149,
+    "slid": 51.42,
+    "depth": 0.88,
+    "colour": 0.58,
+    "overlap": 0.63,
+    "facing": 91.75
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "505-a",
+    "505-c"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 235,
+    "slid": 104.17,
+    "depth": 0.91,
+    "colour": 0.42,
+    "overlap": 0.76,
+    "facing": 179.29
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "506-a",
+    "506-c"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 3,
+    "slid": 0.33,
+    "depth": 0.91,
+    "colour": 0.72,
+    "overlap": 0.5,
+    "facing": 175.89
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "507-a",
+    "507-c"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 82,
+    "slid": 22.58,
+    "depth": 0.97,
+    "colour": 0.77,
+    "overlap": 0.42,
+    "facing": 91.54
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "508-a",
+    "508-c"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 186,
+    "slid": 57.92,
+    "depth": 0.8,
+    "colour": 0.2,
+    "overlap": 0.77,
+    "facing": 179.21
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "509-a",
+    "509-c"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 50,
+    "slid": 19.92,
+    "depth": 0.76,
+    "colour": 0.33,
+    "overlap": 0.64,
+    "facing": 176.28
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "510-a",
+    "510-c"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 65,
+    "slid": 12.42,
+    "depth": 0.92,
+    "colour": 0.74,
+    "overlap": 0.9,
+    "facing": 178.73
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "511-a",
+    "511-c"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 77,
+    "slid": 20.67,
+    "depth": 0.85,
+    "colour": 0.55,
+    "overlap": 0.65,
+    "facing": 178.08
+   },
+   "findings": []
+  },
+  {
+   "kind": "other_way",
+   "photos": [
+    "512-a",
+    "512-c"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 66,
+    "slid": 18.08,
+    "depth": 0.79,
+    "colour": 0.55,
+    "overlap": 0.86,
+    "facing": 179.57
+   },
+   "findings": []
+  },
+  {
+   "kind": "edited",
+   "photos": [
+    "501-a",
+    "501-b-edited"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 36,
+    "slid": 11.83,
+    "depth": 0.75,
+    "colour": 0.48,
+    "overlap": 0.6,
+    "facing": 81.3
+   },
+   "findings": []
+  },
+  {
+   "kind": "edited",
+   "photos": [
+    "502-a",
+    "502-b-edited"
+   ],
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 522,
+    "slid": 68.33,
+    "depth": 0.98,
+    "colour": 0.79,
+    "overlap": 0.82,
+    "facing": 0.48
+   },
+   "findings": [
+    {
+     "state": "cant_tell",
+     "thing": "radiator",
+     "seen_in": "502-a",
+     "why": "partly hidden, at the edge of the photo, or too small"
+    }
+   ]
+  },
+  {
+   "kind": "edited",
+   "photos": [
+    "503-a",
+    "503-b-edited"
+   ],
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 227,
+    "slid": 62.58,
+    "depth": 0.96,
+    "colour": 0.7,
+    "overlap": 0.79,
+    "facing": 2.44
+   },
+   "findings": [
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in": "503-a",
+     "why": "partly hidden, at the edge of the photo, or too small"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "radiator",
+     "seen_in": "503-b-edited",
+     "why": "something else is there, not plain wall"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "door",
+     "seen_in": "503-b-edited",
+     "why": "partly hidden, at the edge of the photo, or too small"
+    }
+   ]
+  },
+  {
+   "kind": "edited",
+   "photos": [
+    "504-a",
+    "504-b-edited"
+   ],
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 155,
+    "slid": 44.75,
+    "depth": 0.99,
+    "colour": 0.67,
+    "overlap": 0.44,
+    "facing": 0.0
+   },
+   "findings": []
+  },
+  {
+   "kind": "edited",
+   "photos": [
+    "505-a",
+    "505-b-edited"
+   ],
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 588,
+    "slid": 149.67,
+    "depth": 0.99,
+    "colour": 0.71,
+    "overlap": 0.76,
+    "facing": 4.3
+   },
+   "findings": [
+    {
+     "state": "cant_tell",
+     "thing": "radiator",
+     "seen_in": "505-b-edited",
+     "why": "something else is there, not plain wall"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "door",
+     "seen_in": "505-b-edited",
+     "why": "partly hidden, at the edge of the photo, or too small"
+    }
+   ]
+  },
+  {
+   "kind": "edited",
+   "photos": [
+    "506-a",
+    "506-b-edited"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 35,
+    "slid": 1.17,
+    "depth": 0.86,
+    "colour": 0.9,
+    "overlap": 0.36,
+    "facing": 5.0
+   },
+   "findings": []
+  },
+  {
+   "kind": "edited",
+   "photos": [
+    "507-a",
+    "507-b-edited"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 175,
+    "slid": 53.17,
+    "depth": 0.86,
+    "colour": 0.63,
+    "overlap": 0.55,
+    "facing": 89.71
+   },
+   "findings": []
+  },
+  {
+   "kind": "edited",
+   "photos": [
+    "508-a",
+    "508-b-edited"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 193,
+    "slid": 65.67,
+    "depth": 0.95,
+    "colour": 0.45,
+    "overlap": 0.51,
+    "facing": 11.2
+   },
+   "findings": []
+  },
+  {
+   "kind": "edited",
+   "photos": [
+    "509-a",
+    "509-b-edited"
+   ],
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 51,
+    "slid": 6.33,
+    "depth": 0.94,
+    "colour": 0.74,
+    "overlap": 0.4,
+    "facing": 0.0
+   },
+   "findings": [
+    {
+     "state": "cant_tell",
+     "thing": "radiator",
+     "seen_in": "509-a",
+     "why": "partly hidden, at the edge of the photo, or too small"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in": "509-a",
+     "why": "partly hidden, at the edge of the photo, or too small"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "radiator",
+     "seen_in": "509-b-edited",
+     "why": "something else is there, not plain wall"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in": "509-b-edited",
+     "why": "something else is there, not plain wall"
+    }
+   ]
+  },
+  {
+   "kind": "edited",
+   "photos": [
+    "510-a",
+    "510-b-edited"
+   ],
+   "compared": true,
+   "caught": true,
+   "false_alarms": 0,
+   "agreed": 2,
+   "evidence": {
+    "lined_up": 328,
+    "slid": 72.33,
+    "depth": 0.97,
+    "colour": 0.75,
+    "overlap": 0.59,
+    "facing": 2.82
+   },
+   "findings": [
+    {
+     "state": "disagree",
+     "thing": "window",
+     "seen_in": "510-a",
+     "why": "the other photo shows plain wall there"
+    },
+    {
+     "state": "agree",
+     "thing": "radiator",
+     "seen_in": "510-a",
+     "why": "both photos show it"
+    },
+    {
+     "state": "agree",
+     "thing": "radiator",
+     "seen_in": "510-b-edited",
+     "why": "both photos show it"
+    }
+   ]
+  },
+  {
+   "kind": "edited",
+   "photos": [
+    "511-a",
+    "511-b-edited"
+   ],
+   "compared": true,
+   "caught": true,
+   "false_alarms": 0,
+   "agreed": 1,
+   "evidence": {
+    "lined_up": 147,
+    "slid": 43.0,
+    "depth": 0.94,
+    "colour": 0.73,
+    "overlap": 0.52,
+    "facing": 2.16
+   },
+   "findings": [
+    {
+     "state": "agree",
+     "thing": "radiator",
+     "seen_in": "511-a",
+     "why": "both photos show it"
+    },
+    {
+     "state": "disagree",
+     "thing": "window",
+     "seen_in": "511-a",
+     "why": "the other photo shows plain wall there"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "radiator",
+     "seen_in": "511-b-edited",
+     "why": "partly hidden, at the edge of the photo, or too small"
+    }
+   ]
+  },
+  {
+   "kind": "edited",
+   "photos": [
+    "512-a",
+    "512-b-edited"
+   ],
+   "compared": true,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 1,
+   "evidence": {
+    "lined_up": 209,
+    "slid": 59.08,
+    "depth": 1.0,
+    "colour": 0.8,
+    "overlap": 0.67,
+    "facing": 1.86
+   },
+   "findings": [
+    {
+     "state": "agree",
+     "thing": "radiator",
+     "seen_in": "512-a",
+     "why": "both photos show it"
+    },
+    {
+     "state": "cant_tell",
+     "thing": "window",
+     "seen_in": "512-a",
+     "why": "partly hidden, at the edge of the photo, or too small"
+    }
+   ]
+  },
+  {
+   "kind": "different_rooms",
+   "photos": [
+    "501-a",
+    "502-b"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 79,
+    "slid": 7.08,
+    "depth": 0.95,
+    "colour": 0.39,
+    "overlap": 0.07,
+    "facing": 24.73
+   },
+   "findings": []
+  },
+  {
+   "kind": "different_rooms",
+   "photos": [
+    "502-a",
+    "503-b"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 91,
+    "slid": 32.33,
+    "depth": 0.91,
+    "colour": 0.57,
+    "overlap": 0.55,
+    "facing": 16.23
+   },
+   "findings": []
+  },
+  {
+   "kind": "different_rooms",
+   "photos": [
+    "503-a",
+    "504-b"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 196,
+    "slid": 30.0,
+    "depth": 0.69,
+    "colour": 0.61,
+    "overlap": 0.48,
+    "facing": 55.43
+   },
+   "findings": []
+  },
+  {
+   "kind": "different_rooms",
+   "photos": [
+    "504-a",
+    "505-b"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 313,
+    "slid": 50.67,
+    "depth": 0.61,
+    "colour": 0.56,
+    "overlap": 0.44,
+    "facing": 28.55
+   },
+   "findings": []
+  },
+  {
+   "kind": "different_rooms",
+   "photos": [
+    "505-a",
+    "506-b"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 40,
+    "slid": 2.33,
+    "depth": 0.73,
+    "colour": 0.66,
+    "overlap": 0.44,
+    "facing": 9.76
+   },
+   "findings": []
+  },
+  {
+   "kind": "different_rooms",
+   "photos": [
+    "506-a",
+    "507-b"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 9,
+    "slid": 3.17,
+    "depth": 0.64,
+    "colour": 0.59,
+    "overlap": 0.41,
+    "facing": 36.96
+   },
+   "findings": []
+  },
+  {
+   "kind": "different_rooms",
+   "photos": [
+    "507-a",
+    "508-b"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 17,
+    "slid": 7.33,
+    "depth": 0.92,
+    "colour": 0.38,
+    "overlap": 0.35,
+    "facing": 93.08
+   },
+   "findings": []
+  },
+  {
+   "kind": "different_rooms",
+   "photos": [
+    "508-a",
+    "509-b"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 123,
+    "slid": 15.92,
+    "depth": 0.82,
+    "colour": 0.11,
+    "overlap": 0.39,
+    "facing": 84.77
+   },
+   "findings": []
+  },
+  {
+   "kind": "different_rooms",
+   "photos": [
+    "509-a",
+    "510-b"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 127,
+    "slid": 57.25,
+    "depth": 0.88,
+    "colour": 0.48,
+    "overlap": 0.72,
+    "facing": 156.54
+   },
+   "findings": []
+  },
+  {
+   "kind": "different_rooms",
+   "photos": [
+    "510-a",
+    "511-b"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 236,
+    "slid": 53.42,
+    "depth": 0.84,
+    "colour": 0.48,
+    "overlap": 0.5,
+    "facing": 171.01
+   },
+   "findings": []
+  },
+  {
+   "kind": "different_rooms",
+   "photos": [
+    "511-a",
+    "512-b"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 190,
+    "slid": 61.92,
+    "depth": 0.84,
+    "colour": 0.47,
+    "overlap": 0.74,
+    "facing": 159.44
+   },
+   "findings": []
+  },
+  {
+   "kind": "different_rooms",
+   "photos": [
+    "512-a",
+    "501-b"
+   ],
+   "compared": false,
+   "caught": false,
+   "false_alarms": 0,
+   "agreed": 0,
+   "evidence": {
+    "lined_up": 432,
+    "slid": 145.08,
+    "depth": 0.87,
+    "colour": 0.41,
+    "overlap": 0.48,
+    "facing": 128.47
+   },
+   "findings": []
+  }
+ ]
+}

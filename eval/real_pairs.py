@@ -1,18 +1,24 @@
 """The photo check on real rooms: false alarms on untouched photos, and how many painted-over windows we catch.
-Run: python -m eval.real_pairs   Writes eval/real_pairs.json   (add "honest", "other_way", "edited" or "different_rooms" to redo only those)
+Run: python -m eval.real_pairs            the five test rooms, writes eval/real_pairs.json
+     python -m eval.real_pairs practice   the five practice rooms, writes eval/real_pairs_practice.json
+
+The third version of the check was scored on all ten rooms (eval/real_pairs_third_version.json): no false alarms, but it could compare only 6 of 30
+honest pairs. So on 23 December five rooms became practice rooms, where the fourth version was developed. The other five are its test.
 
 The rule, written and committed before any of these photos was downloaded:
   * Photos: every 15th frame of the iPhone walk through each MuSHRoom room, camera within 15 degrees of level. Where each camera stood and what
     it could see come from the collection's own true depth and positions, never from our own result.
-  * Honest pairs, 3 per room: at least 1 m apart, and the second photo shows 35 to 90% of what the first shows.
-  * Honest pairs that look the other way, 2 per room: turned at least 120 degrees apart, with less than 10% in common.
+  * Honest pairs, up to 10 per room: at least 1 m apart, and the second photo shows 35 to 90% of what the first shows. + Every edited pair is also
+    tested as it was before the edit.
+  * Honest pairs that look the other way, up to 4 per room: turned at least 120 degrees apart, with less than 10% in common.
   * Two different rooms, 1 per room.
-  * Edited pairs, up to 3 per room: a window or door is painted over in the second photo. Windows and doors were marked by hand, once per room, with
+  * Edited pairs, up to 6 per marked thing: a window or door is painted over in the second photo. Windows and doors were marked by hand, once per room, with
     their curtains and frames, in eval/real_marks.json. The true 3D position says where they are in every other photo. Only spots in full, plain view in both photos count.
   * Pairs are spread evenly over all that qualify. The checking code is the same as on drawn rooms, with the same limits.
   + After the first run: it made no edited pairs, because the wall around 4 of the 5 marked things we looked into wasn't found (the band around them
     was so wide it took in other walls and furniture). corners_in_3d now fits a flat surface to the thing itself and a narrow band around it. Edited pairs come from every frame, not every
     15th, because a whole window or door is in plain view in few of them. They still have to pass as honest pairs. Honest pairs are chosen as before.
+  + Before the test rooms were scored with the fourth version: more pairs per room (it was 3 honest, 2 other way, 3 edited).
 """
 import json
 import sys
@@ -24,15 +30,17 @@ import cv2
 import numpy as np
 
 from engine.agree import Box, View, depths_agree, overlap
-from engine.compare import compare
+from engine.compare import Comparison
 from engine.rooms import expect_visible
-from engine.see import Shot
+from eval.ahead import compare_pairs
 from eval.phase0 import ROOT
 from eval.real_data import RealPhoto, between, mushroom, spread_out
 
 EVERY = 15
-HONEST, OTHER_WAY, EDITED = 3, 2, 3
+HONEST, OTHER_WAY, EDITED = 10, 4, 6
 KINDS = ("honest", "other_way", "edited", "different_rooms")
+PRACTICE = ("activity", "classroom", "coffee_room", "computer", "honka")
+TEST = ("koivu", "kokko", "olohuone", "sauna", "vr_room")
 
 
 def corners_in_3d(view: View, marked: np.ndarray, near: float = 0.05) -> np.ndarray | None:
@@ -72,13 +80,25 @@ def spot_in(photo: RealPhoto, marked_in: RealPhoto, marked: np.ndarray) -> tuple
     return (spot * photo.image.shape[1] / v.depth.shape[1], seen == "yes", same_wall(v, quad)) if np.isfinite(spot).all() else None
 
 
-def same_wall(view: View, quad: np.ndarray, near: float = 0.06) -> np.ndarray:
-    """Which pixels of the true depth lie on the flat wall that these four 3D corners are on."""
+def same_wall(view: View, quad: np.ndarray, near: float = 0.05, deepest: float = 0.35) -> np.ndarray:
+    """Which pixels of the true depth lie on the wall around these four 3D corners. A window or door can sit deeper than its wall, so the wall is
+    the most common surface right around it that is parallel to it and at most 35 cm in front or behind."""
     h, w = view.depth.shape
     v, u = np.mgrid[0:h, 0:w]
     X = view.lift(np.stack([u.ravel(), v.ravel()], 1).astype(float))
     n = np.cross(quad[1] - quad[0], quad[3] - quad[0])
-    return ((np.abs((X - quad[0]) @ (n / np.linalg.norm(n))) < near) & (X[:, 2] > 0)).reshape(h, w)
+    off, known = ((X - quad[0]) @ (n / np.linalg.norm(n))).reshape(h, w), view.depth > 0
+    spot, rings = view.project(quad), []
+    for grow in (1.1, 1.8):
+        mask = np.zeros((h, w), np.uint8)
+        cv2.fillConvexPoly(mask, cv2.convexHull((spot.mean(0) + (spot - spot.mean(0)) * grow).astype(np.float32)).round().astype(np.int32), 1)
+        rings.append(mask > 0)
+    around = off[rings[1] & ~rings[0] & known & (np.abs(off) < deepest)]
+    if len(around) < 50:
+        return np.zeros((h, w), bool)
+    count, edges = np.histogram(around, np.arange(-deepest, deepest + 0.02, 0.02))
+    at = edges[np.convolve(count, np.ones(3), "same").argmax()] + 0.01
+    return known & (np.abs(off - at) < near)
 
 
 def paint_over(photo: np.ndarray, corners: np.ndarray, wall_pixels: np.ndarray | None = None, extra: float = 0.08) -> np.ndarray:
@@ -99,13 +119,13 @@ def paint_over(photo: np.ndarray, corners: np.ndarray, wall_pixels: np.ndarray |
     # Paint is the biggest group of similar colours on that wall. Nearby pixels decide, so a far corner in shadow doesn't.
     ys, xs = np.nonzero(hole)
     reach = int(0.6 * max(np.ptp(ys), np.ptp(xs))) + 4
-    close = around & (cv2.dilate(hole.astype(np.uint8), np.ones((2 * reach + 1,) * 2, np.uint8)) > 0)
-    close = close if close.sum() >= 50 else around
+    grown = lambda by: around & (cv2.dilate(hole.astype(np.uint8), np.ones((2 * int(by) + 1,) * 2, np.uint8)) > 0)
+    close = next((c for by in (0.15, 0.3, 0.6, 1.2) if (c := grown(by * reach + 2)).sum() >= 0.06 * hole.sum() + 50), around)
     lab = cv2.cvtColor(small, cv2.COLOR_RGB2LAB).astype(np.float32)
     cv2.setRNGSeed(1)
     _, group, centres = cv2.kmeans(lab[close], 3, None, (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 30, 0.5), 3, cv2.KMEANS_PP_CENTERS)
     main = centres[np.bincount(group.ravel()).argmax()]
-    wall = around & (np.linalg.norm((lab - main) * [0.4, 1, 1], axis=-1) < 12)       # light and shade may differ more than colour
+    wall = around & (np.linalg.norm((lab - main) * [0.4, 1, 1], axis=-1) < 22)       # light and shade may differ more than colour
     wall = cv2.erode(wall.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool) if wall.sum() > 400 else wall
     # Each spot in the patch gets the average colour of the wall around it, from as near as there is any.
     fill = np.broadcast_to(small[wall].mean(0), small.shape).astype(np.float32).copy()
@@ -156,11 +176,10 @@ def choose_pairs(photos: list[RealPhoto], pool: ProcessPoolExecutor) -> dict[str
     return {kind: [p for p, k in zip(pairs, kinds) if k == kind] for kind in ("honest", "other_way")}
 
 
-def judge(kind: str, a: RealPhoto, b: RealPhoto, first: Shot, second: Shot, painted: tuple[str, np.ndarray, np.ndarray] | None = None) -> dict:
-    c = compare(first, second)
+def judge(kind: str, a: RealPhoto, b: RealPhoto, c: Comparison, painted: tuple[str, np.ndarray] | None = None) -> dict:
     right = []
     if painted:
-        thing, spot, _ = painted
+        thing, spot = painted
         where = Box(thing, 1, *spot.min(0), *spot.max(0))
         right = [f for f in c.disagreements if f.seen_in_first and f.thing == thing and overlap(where, Box(thing, 1, *f.spot.min(0), *f.spot.max(0))) >= 0.3]
     return {"kind": kind, "photos": [f"{a.room}/{a.name}", f"{b.room}/{b.name}"], "painted_over": painted[0] if painted else None, "compared": c.placed, "caught": bool(right),
@@ -177,43 +196,40 @@ def edited_pairs(mark: dict, photos: list[RealPhoto], pool: ProcessPoolExecutor)
     return [("edited", a, b, (mark["thing"], source, corners)) for (a, b), kind in zip(pairs, pool.map(_relation, pairs, chunksize=16)) if kind == "honest"]
 
 
-def main(kinds: list[str]) -> None:
+def main(kinds: list[str], only: tuple[str, ...], name: str) -> None:
     rooms: dict[str, list[RealPhoto]] = {}
     for photo in mushroom("iphone"):
-        rooms.setdefault(photo.room, []).append(photo)
+        if photo.room in only:
+            rooms.setdefault(photo.room, []).append(photo)
     if not rooms:
-        sys.exit("No real photos in data/. See STATUS.md for what to download.")
-    marks, file = json.loads((ROOT / "eval/real_marks.json").read_text()), ROOT / "eval/real_pairs.json"
-    jobs = []
+        sys.exit("No real photos in data/. Run: python tools/get_data.py")
+    marks, jobs = json.loads((ROOT / "eval/real_marks.json").read_text()), []
     with ProcessPoolExecutor(6) as pool:
         for room, photos in rooms.items():
             if {"honest", "other_way", "different_rooms"} & set(kinds):
                 found = choose_pairs(photos[::EVERY], pool)
                 jobs += [(kind, a, b, None) for kind, most in (("honest", HONEST), ("other_way", OTHER_WAY)) for a, b in spread_out(found[kind], most)]
             if "edited" in kinds:
-                jobs += spread_out([e for mark in marks.get(room, []) for e in edited_pairs(mark, photos, pool)], EDITED)
+                edits = [e for mark in marks.get(room, []) for e in spread_out(edited_pairs(mark, photos, pool), EDITED)]
+                jobs += edits + [("honest", a, b, None) for _, a, b, _ in edits]
     firsts = list({a.room: a for _, a, _, painted in reversed(jobs) if not painted}.values())[::-1]
     jobs += [("different_rooms", a, b, None) for a, b in zip(firsts, [*firsts[1:], *firsts[:1]])]
-    shots, new = {}, []
-    shot = lambda p: shots.setdefault((p.room, p.name), Shot(p.image))
-    for kind, a, b, painted in jobs:
-        if kind not in kinds:
-            continue
-        if painted:
-            thing, source, corners = painted
-            spot, _, wall = spot_in(b, source, corners)
-            new.append(judge(kind, a, b, shot(a), Shot(paint_over(b.image, spot, wall)), (thing, spot, wall)))
-        else:
-            new.append(judge(kind, a, b, shot(a), shot(b)))
-        print(f"{kind:16s}{new[-1]['photos']} {new[-1]['painted_over'] or '':7s} compared {new[-1]['compared']!s:5s} caught {new[-1]['caught']!s:5s} false alarms {new[-1]['false_alarms']} {new[-1]['evidence']}", flush=True)
-    kept = [r for r in json.loads(file.read_text())["pairs"] if r["kind"] not in kinds] if file.exists() else []
-    rows = sorted(kept + new, key=lambda r: KINDS.index(r["kind"]))
+    jobs = [j for j in jobs if j[0] in kinds]
+    pairs, painted = [], []
+    for _, a, b, edit in jobs:
+        spot, _, wall = spot_in(b, *edit[1:]) if edit else (None, None, None)
+        pairs.append((a.image, paint_over(b.image, spot, wall) if edit else b.image))
+        painted.append((edit[0], spot) if edit else None)
+    rows = [judge(kind, a, b, c, edit) for (kind, a, b, _), c, edit in zip(jobs, compare_pairs(pairs), painted)]
+    for r in rows:
+        print(f"{r['kind']:16s}{r['photos']} {r['painted_over'] or '':7s} compared {r['compared']!s:5s} caught {r['caught']!s:5s} false alarms {r['false_alarms']} {r['evidence']}")
     summary = {kind: {"pairs": len(r), "compared": sum(x["compared"] for x in r), "caught": sum(x["caught"] for x in r), "pairs_with_a_false_alarm": sum(x["false_alarms"] > 0 for x in r)}
                for kind in KINDS if (r := [x for x in rows if x["kind"] == kind])}
-    file.write_text(json.dumps({"what": "real rooms, photographed with an iPhone", "rooms": list(rooms), "summary": summary, "pairs": rows}, indent=1) + "\n")
+    (ROOT / f"eval/{name}.json").write_text(json.dumps({"what": "real rooms, photographed with an iPhone", "rooms": list(rooms), "summary": summary, "pairs": rows}, indent=1) + "\n")
     for kind, s in summary.items():
         print(kind, s)
 
 
 if __name__ == "__main__":
-    main([k for k in KINDS if k in sys.argv[1:]] or list(KINDS))
+    practice = "practice" in sys.argv[1:]
+    main([k for k in KINDS if k in sys.argv[1:]] or list(KINDS), PRACTICE if practice else TEST, "real_pairs_practice" if practice else "real_pairs")

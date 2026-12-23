@@ -32,10 +32,18 @@ class Walls:
     ceiling: float | None
     floor: float | None
     far: float | None
+    reach: tuple[float, float] | None = None     # how far left and right the far wall can be seen
 
     @property
     def width(self) -> float | None:
         return None if self.left is None or self.right is None else self.left + self.right
+
+    @property
+    def width_at_least(self) -> float | None:
+        """For photos that don't show both side walls: the room is at least as wide as the part of the far wall we can see."""
+        if self.reach is None:
+            return None
+        return sum(max(0.0, seen) if wall is None else wall for wall, seen in zip((self.left, self.right), self.reach))
 
     @property
     def height(self) -> float | None:
@@ -55,7 +63,11 @@ def seen_walls(raw: np.ndarray, focal: float, cx: float, cy: float) -> Walls:
     edges = {"left": np.s_[:, :strip_x], "right": np.s_[:, -strip_x:], "ceiling": np.s_[:strip_y], "floor": np.s_[-strip_y:], "far": None}
     found = {name: _outermost(sign * Q[..., axis], N[..., axis] > SQUARE_ON, edges[name], Q[..., 1] if axis == 0 else None)
              for name, axis, sign in (("left", 0, -1), ("right", 0, 1), ("ceiling", 1, -1), ("floor", 1, 1), ("far", 2, 1))}
-    return Walls(turn, **found)
+    reach = None
+    if found["far"] is not None:
+        on = (N[..., 2] > SQUARE_ON) & (np.abs(Q[..., 2] - found["far"]) < max(0.03, CLOSE * found["far"]))
+        reach = tuple(float(x) for x in np.quantile(Q[..., 0][on], [0.01, 0.99]) * [-1, 1])
+    return Walls(turn, **found, reach=reach)
 
 
 def _outermost(out: np.ndarray, facing: np.ndarray, edge, height: np.ndarray | None) -> float | None:

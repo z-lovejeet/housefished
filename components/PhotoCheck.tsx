@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { CopyQuestion } from "@/components/CopyQuestion";
 import { PencilRing } from "@/components/PencilRing";
 import type { Finding, Listing, PhotoPair } from "@/lib/room/types";
@@ -37,18 +38,18 @@ export function PhotoCheck({ listing, folder }: { listing: Listing; folder: stri
 function Problem({ finding, pair, alsoAgree, listing, folder }: { finding: Finding; pair: PhotoPair; alsoAgree: string[]; listing: Listing; folder: string }) {
   const { thing, shownIn, other } = finding, shared = [...new Set(alsoAgree)];
   return (
-    <div className="problem">
+    <div className="problem" data-upright={listing.shape[1] > listing.shape[0]} style={{ "--shape": listing.shape.join(" / ") } as CSSProperties}>
       <figure>
         <div className="shot">
           <img src={`${folder}/${listing.photos[shownIn]}`} alt={`Photo ${shownIn + 1}, with a ${thing} circled`} loading="lazy" />
-          <PencilRing corners={finding.here} />
+          <PencilRing corners={finding.here} shape={listing.shape} />
         </div>
         <figcaption>Photo {shownIn + 1} shows a {thing} here.</figcaption>
       </figure>
       <figure>
         <div className="shot">
           <img src={`${folder}/${listing.photos[other]}`} alt={`Photo ${other + 1}, with the same spot circled. It shows plain wall.`} loading="lazy" />
-          <PencilRing corners={finding.there!} delay={700} />
+          <PencilRing corners={finding.there!} shape={listing.shape} delay={700} />
         </div>
         <figcaption>Photo {other + 1} shows the same spot as plain wall.</figcaption>
       </figure>
@@ -56,6 +57,16 @@ function Problem({ finding, pair, alsoAgree, listing, folder }: { finding: Findi
         <h3>How we know it’s the same spot</h3>
         <p>We placed both photos in one 3D room, and {pair.linedUp} small details line up. Slide one photo a little, and only about {pair.slid} do. From there, nothing blocks the {thing} in photo {other + 1}, so it should be in plain view.
           {shared.length > 0 && <> The {list(shared)} {shared.length > 1 ? "do" : "does"} show up in both photos, right where expected.</>}</p>
+        {finding.straight && (
+          <div className="straight">
+            {finding.straight.map((name, i) => (
+              <figure key={name}>
+                <img src={`${folder}/${name}`} alt={i ? "The same spot in the other photo, seen straight on: plain wall" : `The ${thing}, seen straight on`} loading="lazy" />
+                <figcaption>Photo {(i ? other : shownIn) + 1}, straight on</figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
         <p>We can’t tell which photo is right, or why they differ.</p>
       </div>
       <div className="ask">

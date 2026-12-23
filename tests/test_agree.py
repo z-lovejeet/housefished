@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from engine.agree import Box, Pair, View, depths_agree, landing, overlap, stands_out
+from engine.agree import Box, Pair, View, depths_agree, landing, overlap, surroundings_fit
 
 H, W, F = 378, 504, 250.0
 WALL = 3.0                                                 # a flat wall 3 m in front of camera a
@@ -79,11 +79,18 @@ def test_overlap_forgives_half_hidden_things():
     assert overlap(WINDOW, Box("window", 1, 400, 120, 460, 200)) == 0
 
 
-def test_plain_wall_does_not_stand_out_but_a_window_does():
-    rng = np.random.default_rng(3)
-    shade = np.linspace(150, 200, W)[None, :, None] * np.array([1.0, 0.95, 0.9])      # light falling off across the wall
-    photo = np.clip(np.broadcast_to(shade, (H, W, 3)) + rng.normal(0, 6, (H, W, 3)), 0, 255).astype(np.uint8)
-    corners = WINDOW.corners()
-    assert stands_out(photo, corners) < 0.1
-    photo[120:200, 220:300] = 245
-    assert stands_out(photo, corners) > 0.8
+def test_a_painted_over_spot_that_fools_the_depth_map_still_counts_as_in_view():
+    p = pair()
+    spot = true_corners(p)
+    (x0, y0), (x1, y1) = spot.min(0).astype(int), spot.max(0).astype(int)
+    p.b.depth[y0:y1, x0:x1] *= 0.25                         # one flat colour looks like a board right in front of the camera
+    assert surroundings_fit(p, WINDOW) > 0.9
+    assert landing(p, WINDOW, np.random.default_rng(0)).visible == "yes"
+
+
+def test_a_cupboard_in_front_of_the_window_does_not_count_as_in_view():
+    p = pair()
+    spot = true_corners(p)
+    (x0, y0), (x1, _) = spot.min(0).astype(int), spot.max(0).astype(int)
+    p.b.depth[y0 - 10:, x0 - 12:x1 + 12] *= 0.6             # it stands on the floor and is a little wider than the window
+    assert landing(p, WINDOW, np.random.default_rng(0)).visible != "yes"

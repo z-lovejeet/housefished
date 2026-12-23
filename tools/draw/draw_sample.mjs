@@ -29,6 +29,6 @@ for (const id of process.argv[2] ? [process.argv[2]] : Object.keys(SAMPLES)) {
     writeFileSync(join(folder, `${i + 1}.jpg`), edited ? await editWindowOut(page, spec, view, honest) : honest);
   }
   await close();
-  const about = { id, ...words, drawn: true, truth: { width: spec.width, ceiling: spec.height }, lens_degrees: views[0].degrees, edited: views.map((v) => Boolean(v.edited)) };
+  const about = { id, ...words, drawn: true, note: "A computer-drawn room, not a real listing.", truth: { width: spec.width, ceiling: spec.height }, lens_degrees: views[0].degrees, edited: views.map((v) => Boolean(v.edited)) };
   writeFileSync(join(folder, "about.json"), JSON.stringify(about, null, 2) + "\n");
 }

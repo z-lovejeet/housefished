@@ -3,12 +3,13 @@ Nothing is typed in by hand: change a result by running its test again, never by
 import json
 from pathlib import Path
 
+import numpy as np
+
 HERE = Path(__file__).resolve().parent
 
 
-def load(name: str) -> dict | None:
-    path = HERE / f"{name}.json"
-    return json.loads(path.read_text()) if path.exists() else None
+def load(name: str) -> dict:
+    return json.loads((HERE / f"{name}.json").read_text())
 
 
 def table(head: list[str], rows: list[list]) -> str:
@@ -16,97 +17,164 @@ def table(head: list[str], rows: list[list]) -> str:
     return "\n".join([line(head), line(["---"] * len(head)), *map(line, rows)])
 
 
-def real_rooms() -> str:
-    result = load("phase0")
-    if not result:
-        return "**No real room has been measured yet.** `eval/phase0.py` holds the rule, written before any real photo was seen. Until this part is filled in, treat everything below as a lab test."
-    rows = [[room, f"{r['tape_m']['facing_wall']:.2f} m", f"{r['width_m']} m" if r["width_m"] else "can't tell", f"{r['width_error_pct']}%" if r["width_m"] else ""] for room, r in result["rooms"].items()]
-    return table(["Room", "Tape measure", "HouseFished", "Error"], rows) + f"\n\nResult of the go or stop rule: **{result['gate']['result']}**. {json.dumps(result['gate'])}"
+# Room sizes
+
+SIZES = {"side": "Distance to one side wall", "height": "Ceiling height", "width": "Wall to wall"}
+CAMERAS = {"iphone": "iPhone photos", "kinect": "wide Kinect photos", "dslr": "SLR photos"}
 
 
-def drawn_sizes() -> str:
-    d = load("drawn")
+def by_room(photos: list[dict]) -> dict[str, float]:
+    rooms: dict[str, list[float]] = {}
+    for p in photos:
+        if p["error_pct"] is not None:
+            rooms.setdefault(p["room"], []).append(p["error_pct"])
+    return {room: float(np.median(errors)) for room, errors in rooms.items()}
+
+
+def size_row(name: str, test: dict) -> list:
+    rooms = np.abs(list(by_room(test["photos"]).values()))
+    if not len(rooms):
+        return [name, 0, f"0 of {len(test['photos'])}", "", "", ""]
+    held = test["range"]
+    return [name, len(rooms), f"{test['all']['measured']} of {test['all']['photos']}", f"{np.median(rooms):.1f}%", f"{rooms.max():.1f}%",
+            f"{held['truth_inside_range']} of {held['photos']}" if "photos" in held else "too few rooms"]
+
+
+SIZE_HEAD = ["What", "Real rooms", "Photos it could measure", "Typical error (median room)", "Worst room", "Photos where the range held the truth"]
+
+
+def lens_rows(test: dict) -> list[list]:
     rows = []
-    for kind, name in (("facing", "Facing a wall"), ("corner", "From a corner")):
-        for part in ("width", "ceiling"):
-            s = d[kind][part]
-            rows.append([name, part.capitalize(), f"{s['photos']} of {d[kind]['photos_taken']}", f"{s['median_error_pct']}%", f"{s['worst_error_pct']}%", f"{s['average_lean_pct']:+}%"])
-    return table(["Photo", "Measured", "Photos where it could be measured", "Typical error (median)", "Worst error", "Average lean"], rows)
-
-
-def outcome(d: dict) -> list[list]:
-    names = {"honest": "Honest photos of one room", "other_way": "Honest, but the second photo looks the other way", "edited": "Window painted over in one photo", "different_rooms": "Photos of two different rooms"}
-    rows = []
-    for kind, name in names.items():
-        pairs = [p for p in d["pairs"] if p["kind"] == kind]
-        if not pairs:
-            continue
-        caught, wrong, skipped = sum(p["caught"] for p in pairs), sum(p["false_alarms"] > 0 for p in pairs), sum(not p["compared"] for p in pairs)
-        rows.append([name, len(pairs), caught if kind == "edited" else "", wrong, len(pairs) - skipped - sum(p["caught"] or p["false_alarms"] > 0 for p in pairs), skipped])
+    for name, trusted in (("The corners gave the lens away", True), ("The lens had to be guessed", False)):
+        rooms = np.abs(list(by_room([p for p in test["photos"] if p["trusted"] == trusted]).values()))
+        rows.append([name, len(rooms), f"{np.median(rooms):.1f}%", f"{rooms.max():.1f}%"])
     return rows
 
 
-def history(name: str, d: dict) -> list:
-    s = d["summary"]
-    return [name, f"{d['rooms'][0]} to {d['rooms'][1]}", f"{s['honest']['pairs_with_a_false_alarm']} of {s['honest']['pairs']}", f"{s['edited']['caught']} of {s['edited']['pairs']}",
-            f"{s['different_rooms']['compared']} of {s['different_rooms']['pairs']}"]
+def ceiling_known(test: dict) -> str:
+    known, without = test["with_ceiling_known"], test["same_photos_without"]
+    if known["measured"] < 5:
+        return ""
+    return (f"\nA visitor can type in the ceiling height if they know it. In the {known['measured']} photos where we could try that, the typical error of the side wall went from "
+            f"{without['median_error_pct']}% to {known['median_error_pct']}%, and the worst from {without['worst_error_pct']}% to {known['worst_error_pct']}%.\n")
 
+
+# Photos that don't agree
 
 HEAD = ["Pairs", "Number", "Edit caught", "Pairs with a false alarm", "Nothing found, or can't tell", "Not compared"]
+KINDS = {"honest": "Honest photos of one room", "other_way": "Honest, but the second photo looks the other way", "edited": "Window or door painted over in one photo", "different_rooms": "Photos of two different rooms"}
+
+
+def outcome(pairs: list[dict]) -> list[list]:
+    rows = []
+    for kind, name in KINDS.items():
+        mine = [p for p in pairs if p["kind"] == kind]
+        if mine:
+            caught, wrong, skipped = sum(p["caught"] for p in mine), sum(p["false_alarms"] > 0 for p in mine), sum(not p["compared"] for p in mine)
+            rows.append([name, len(mine), caught if kind == "edited" else "", wrong, len(mine) - skipped - sum(p["caught"] or p["false_alarms"] > 0 for p in mine), skipped])
+    return rows
+
+
+def history(version: str, rooms: str, d: dict) -> list:
+    s = d["summary"]
+    untouched = [s[k] for k in ("honest", "other_way", "different_rooms") if k in s]
+    edited = s.get("edited")
+    return [version, rooms, f"{sum(k['pairs_with_a_false_alarm'] for k in untouched)} of {sum(k['pairs'] for k in untouched)}", f"{s['honest']['compared']} of {s['honest']['pairs']}",
+            f"{edited['caught']} of {edited['pairs']}" if edited else "not tested"]
 
 
 def main() -> None:
-    final = load("agree")
-    practice = [load(f"agree_{rooms}") for rooms in ("201_212", "301_312", "401_412")]
-    joined = {"pairs": [p for d in practice for p in d["pairs"]]}
-    versions = [("1. One 3D model places the photos", load("agree_301_312_first_version")), ("2. Several methods, a fixed number of matching points", load("agree_401_412_second_version")), ("3. The slide test (now)", final)]
+    sizes, small, drawn = load("real_sizes"), load("real_sizes_small"), load("drawn")
+    real, final, practice = load("real_pairs"), load("agree"), load("real_pairs_practice")
+    drawn_rows = []
+    for kind, name in (("facing", "Facing a wall"), ("corner", "From a corner")):
+        for part in ("width", "ceiling"):
+            s = drawn[kind][part]
+            drawn_rows.append([name, part.capitalize(), f"{s['photos']} of {drawn[kind]['photos_taken']}", f"{s['median_error_pct']}%", f"{s['worst_error_pct']}%", f"{s['average_lean_pct']:+}%"])
+    rooms = [[room, *(f"{e:+.1f}%" if (e := by_room(sizes[what]["photos"]).get(room)) is not None else "" for what in SIZES)] for room in dict.fromkeys(p["room"] for what in SIZES for p in sizes[what]["photos"])]
+    old = [("1. One 3D model places the photos", "drawn 301 to 312", load("agree_301_312_first_version")), ("2. Several methods, a fixed number of matching points", "drawn 401 to 412", load("agree_401_412_second_version")),
+           ("3. The slide test", "drawn 501 to 512", load("agree_501_512_third_version")), ("3. The same, first time on real photos", "all ten real rooms", load("real_pairs_third_version")),
+           ("4. Two methods must agree, and the spot is compared straight on (now)", f"drawn {final['rooms'][0]} to {final['rooms'][1]}", final), ("4. The same", f"real: {', '.join(real['rooms'])}", real)]
     text = f"""# Results
 
 Written by `python -m eval.report` from the saved test results. Nothing here is typed by hand.
 
-## Real rooms
+The real rooms come from two public collections, measured by laser scanners and depth cameras: MuSHRoom (Tampere University) and iBims-1 (Technical University of Munich),
+both CC BY 4.0. Neither is on the list of collections that our depth model says it was trained on. The rules for choosing photos and scoring them were
+committed before we looked at our own results, and the few later changes are marked in the scripts.
 
-{real_rooms()}
+## Room sizes in real rooms
 
-## Room sizes, computer-drawn rooms
+{table(SIZE_HEAD, [size_row(name, sizes[what]) for what, name in SIZES.items()])}
 
-{load("drawn")["rooms"]} furnished rooms drawn with real light, so the true size is known exactly. **These are drawings, not real homes**, which are messier.
-A width counts only when the photo shows both side walls.
+A room's error is the middle one of its photos. A photo counts as "can't tell" when we don't find the wall, and that is not counted as an error.
 
-{drawn_sizes()}
+**Only one public photo truly shows both side walls**, so we test one side at a time. A room's width is two such distances added up, found by the same code in the same photo.
+The go or stop rule from the start of the project asked for a typical error under 20% and no room over 35%. For side walls: **{sizes['side']['gate']['result']}**.
 
-Make it again: `node tools/draw/draw_rooms.mjs 101 112 && python -m eval.drawn`
+The range is always tested on rooms it hasn't seen: each room's range is made only from the mistakes in the other rooms.
+
+### Finding the lens helps
+
+Listing photos don't say what lens was used. The right lens is the one that makes the room's corners square.
+
+{table(["Distance to one side wall", "Real rooms", "Typical error", "Worst room"], lens_rows(sizes["side"]))}
+
+### Every real room
+
+{table(["Room", "Side wall", "Ceiling", "Wall to wall"], rooms)}
+
+Make it again: `python tools/get_data.py && python -m eval.real_sizes`
+
+## The small model that runs in a visitor's browser
+
+A visitor's own photo is measured on their own device by a much smaller model. Its scale was set on other photos, and those rooms are left out here.
+
+{table(SIZE_HEAD, [size_row(name, small[what]) for what, name in SIZES.items()])}
+{ceiling_known(small["side"])}
+Make it again: `python -m eval.small_scale && python -m eval.real_sizes small`
+
+## Photos that don't agree, real rooms
+
+{len(real["pairs"])} pairs from {len(real["rooms"])} rooms the check had never been tuned on: {", ".join(real["rooms"])}. In the edited photos a window or door is painted over in the colours of its wall.
+
+{table(HEAD, outcome(real["pairs"]))}
+
+Make it again: `python -m eval.real_pairs`
 
 ## Photos that don't agree, computer-drawn rooms
 
-In the edited photos only the window is painted over, the way a photo editor would do it. Everything else stays the same, pixel for pixel.
+Rooms {final["rooms"][0]} to {final["rooms"][1]}, drawn after the rules were locked. Only the window is painted over, and everything else stays the same, pixel for pixel.
 
-### Final test: rooms {final["rooms"][0]} to {final["rooms"][1]}
+{table(HEAD, outcome(final["pairs"]))}
 
-The rules were committed before these photos were scored or looked at.
+Make it again: `node tools/draw/draw_pairs.mjs {final["rooms"][0]} {final["rooms"][1]} && python -m eval.agree`
 
-{table(HEAD, outcome(final))}
+## How we got here
 
-Make it again: `node tools/draw/draw_pairs.mjs 501 512 && python -m eval.agree`
+Each version was locked, then tested on rooms it had never seen. When a version did badly, those rooms became practice rooms and the next version got fresh ones.
+We never went back to pick the best score.
 
-### How we got here
+{table(["Version", "Unseen rooms", "Untouched pairs with a false alarm", "Honest pairs it could compare", "Edits caught"], [history(*row) for row in old])}
 
-Each version was locked, then tested on rooms it had never seen. When a version did badly, those rooms became practice rooms and the next version got fresh ones. We never went back to pick the best score.
+The third version never raised a false alarm, but on real photos it could compare very few pairs. So five of the ten real rooms became practice rooms for the fourth one:
+{", ".join(practice["rooms"])}. This is its score there. Those rooms were used to choose the rules, so it flatters us:
 
-The first form of version 3 was locked too, but never scored. Our own sample listing showed a false alarm that the tests had missed: an honest photo that looks the other way in the same room. We fixed that, and since then every test includes such photos.
+{table(HEAD, outcome(practice["pairs"]))}
 
-{table(["Version", "Unseen rooms", "Honest pairs with a false alarm", "Edits caught", "Different rooms compared by mistake"], [history(name, d) for name, d in versions])}
+## Room sizes, computer-drawn rooms
 
-### Practice rooms: 201 to 212, 301 to 312 and 401 to 412
+{drawn["rooms"]} furnished rooms drawn with real light, so the true size is known exactly.
 
-These rooms were used to choose the rules, so this score flatters us.
+{table(["Photo", "Measured", "Photos where it could be measured", "Typical error (median)", "Worst error", "Average lean"], drawn_rows)}
 
-{table(HEAD, outcome(joined))}
+Make it again: `node tools/draw/draw_rooms.mjs 101 112 && python -m eval.drawn`
 
 ## What these tests can't tell you
 
-- How it does on real photos: mirrors, clutter, open doors, heavy filters.
-- How it does on other edits. Only removed windows were tested. A moved wall, a bigger room or new furniture were not.
+- How it does on real listings. The real rooms are mostly offices, meeting rooms and a holiday flat, photographed by researchers.
+- Whole widths. We could check almost none of them directly, only one side at a time.
+- How it does on other edits. Only removed windows and doors were tested, not moved walls, bigger rooms or new furniture.
 - "Nothing found" doesn't mean the photos are unedited.
 """
     (HERE / "RESULTS.md").write_text(text)

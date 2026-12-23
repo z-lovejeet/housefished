@@ -1,10 +1,21 @@
 import { Accuracy } from "@/components/Accuracy";
 import { PhotoCheck } from "@/components/PhotoCheck";
-import { RoomTest } from "@/components/RoomTest";
+import { Rooms } from "@/components/Rooms";
+import small from "@/eval/real_sizes_small.json";
+import { errorsByRoom } from "@/lib/room/doubt";
 import type { Listing } from "@/lib/room/types";
-import sample from "@/public/samples/small-double/listing.json";
+import bedroom from "@/public/samples/empty-bedroom/listing.json";
+import drawn from "@/public/samples/small-double/listing.json";
 
-const listing = sample as unknown as Listing, folder = `/samples/${listing.id}`;
+const at = (listing: unknown) => ({ listing: listing as Listing, folder: `/samples/${(listing as Listing).id}` });
+const ROOMS = [{ tab: "Real empty bedroom", ...at(bedroom) }, { tab: "Drawn bedroom", ...at(drawn) }];
+const CHECKED = at(drawn);
+/** How wrong the small model was on real rooms. A visitor's own photo gets its ranges from this. */
+const DOUBT = {
+  width: errorsByRoom(small.side.photos, (p) => p.error_pct),
+  ceiling: errorsByRoom(small.height.photos, (p) => p.error_pct),
+  widthWithCeiling: errorsByRoom(small.side.photos, (p) => p.error_with_ceiling_pct),
+};
 
 export default function Home() {
   return (
@@ -22,8 +33,8 @@ export default function Home() {
           <h1>The flat looked huge online.</h1>
           <p>HouseFished works out how big a room really is, puts a real bed in it, and checks if the listing’s photos agree with each other.</p>
         </section>
-        <RoomTest listing={listing} folder={folder} />
-        <PhotoCheck listing={listing} folder={folder} />
+        <Rooms samples={ROOMS} doubt={DOUBT} />
+        <PhotoCheck {...CHECKED} />
         <section className="how" id="how">
           <h2>How a photo becomes a room you can measure</h2>
           <ol>
@@ -33,7 +44,7 @@ export default function Home() {
             </li>
             <li>
               <h3>Find the walls</h3>
-              <p>Our geometry code finds the floor, ceiling and walls, then measures between them. You get a range, never one number, based on the mistakes we made on rooms we already knew.</p>
+              <p>Our geometry code finds the floor, ceiling and walls, then measures between them. You get a range, never one number, based on the mistakes we made on real rooms whose sizes were known.</p>
             </li>
             <li>
               <h3>Compare the photos</h3>

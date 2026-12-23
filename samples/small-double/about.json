@@ -3,6 +3,7 @@
   "name": "“Spacious double bedroom”",
   "rooms": "Bedroom",
   "drawn": true,
+  "note": "A computer-drawn room, not a real listing.",
   "truth": {
     "width": 2.3,
     "ceiling": 2.4

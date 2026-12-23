@@ -1,5 +1,9 @@
 """The three things we ask models about photos: where is each fixed thing, which points match, and where did both cameras stand?"""
+import hashlib
+import pickle
+from collections.abc import Callable
 from functools import cached_property, lru_cache
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -11,6 +15,27 @@ from engine.place import Details, Evidence, choose, from_points, from_walls, roo
 MODELS = ROOT / "models"
 MOST_DETAILS, MATCHED = 4096, 2048                        # details found per photo, and how many of the clearest go to the matcher
 THINGS = ("window", "door", "radiator", "fireplace")      # built in, so they can't move between two photos
+KEEP: Path | None = None     # tests set a folder here. Then the models' answers are kept, and a repeated test only reruns our own rules
+ONLY_KEPT = False            # helper processes of a test set this, so that they never load a model themselves
+
+
+class NotKept(Exception):
+    """A helper process needs an answer that a model hasn't given yet."""
+
+
+def kept(what: str, photos: list[np.ndarray], ask: Callable, needs_model: bool = True):
+    """The answer to ask(), or the one it gave last time for exactly these photos."""
+    if KEEP is None:
+        return ask()
+    file = KEEP / f"{what}-{hashlib.sha1(b'|'.join(p.tobytes() + str(p.shape).encode() for p in photos)).hexdigest()}"
+    if not file.exists():
+        if ONLY_KEPT and needs_model:
+            raise NotKept(what)
+        KEEP.mkdir(parents=True, exist_ok=True)
+        part = file.with_name(f"{file.name}.{id(photos)}.part")
+        part.write_bytes(pickle.dumps(ask()))
+        part.replace(file)
+    return pickle.loads(file.read_bytes())
 
 
 @lru_cache(maxsize=1)
@@ -57,16 +82,18 @@ class Shot:
 
     @cached_property
     def things(self) -> list[Box]:
-        return find_things(self.image, 0.25)
+        return kept("things", [self.image], lambda: find_things(self.image, 0.25))
 
     @cached_property
     def raw(self) -> np.ndarray:
-        return predict(self.small).raw
+        return kept("raw", [self.image], lambda: predict(self.small).raw)
 
     @cached_property
     def points(self) -> dict:
-        with torch.inference_mode():
-            return _matcher()[0].extract(torch.from_numpy(self.image.copy()).permute(2, 0, 1).float() / 255)
+        def ask():
+            with torch.inference_mode():
+                return _matcher()[0].extract(torch.from_numpy(self.image.copy()).permute(2, 0, 1).float() / 255)
+        return kept("points", [self.image], ask)
 
     @cached_property
     def details(self) -> Details:
@@ -84,18 +111,22 @@ class Shot:
 
 def match_points(a: Shot, b: Shot) -> np.ndarray:
     """N x 4: the same spot in photo a (x, y) and photo b (x, y), in pixels of the small copies the 3D model sees."""
-    chosen = {name: {**s.points, **{k: s.points[k][:, torch.from_numpy(s.clearest)] for k in ("keypoints", "descriptors", "keypoint_scores")}} for name, s in (("image0", a), ("image1", b))}
-    with torch.inference_mode():
-        pairs = _matcher()[1](chosen)["matches"][0].numpy()
+    def ask():
+        chosen = {name: {**s.points, **{k: s.points[k][:, torch.from_numpy(s.clearest)] for k in ("keypoints", "descriptors", "keypoint_scores")}} for name, s in (("image0", a), ("image1", b))}
+        with torch.inference_mode():
+            return _matcher()[1](chosen)["matches"][0].numpy()
+    pairs = kept("matches", [a.image, b.image], ask)
     return np.concatenate([s.details.points[s.clearest[pairs[:, k]]] for k, s in enumerate((a, b))], 1)
 
 
 def together(a: Shot, b: Shot) -> Pair:
     """Both photos through DA3-BASE at once. It gives shape but not size, so the size comes from DA3 Metric on photo a."""
-    x = torch.from_numpy(np.stack([((s.small / 255 - MEAN) / STD).transpose(2, 0, 1) for s in (a, b)])).float()[None].to(best_device())
-    with torch.inference_mode():
-        out = load_model("da3-base", best_device())(x)
-    depth, lens, pose = (out[k][0].float().cpu().numpy().astype(float) for k in ("depth", "intrinsics", "extrinsics"))
+    def ask():
+        x = torch.from_numpy(np.stack([((s.small / 255 - MEAN) / STD).transpose(2, 0, 1) for s in (a, b)])).float()[None].to(best_device())
+        with torch.inference_mode():
+            out = load_model("da3-base", best_device())(x)
+        return [out[k][0].float().cpu().numpy() for k in ("depth", "intrinsics", "extrinsics")]
+    depth, lens, pose = (part.astype(float) for part in kept("together", [a.image, b.image], ask))
     turn, move = pose[:, :3, :3], pose[:, :3, 3]
     R = turn[1] @ turn[0].T
     metres = float(np.median(lens[0, 0, 0] * a.raw / 300 / depth[0]))
@@ -103,12 +134,18 @@ def together(a: Shot, b: Shot) -> Pair:
     return Pair(*views, R, (move[1] - R @ move[0]) * metres)
 
 
+def proposals_for(a: Shot, b: Shot) -> tuple[list[tuple[str, Pair]], np.ndarray, np.ndarray]:
+    """(what each method proposes, the big model's turn, the matched points)"""
+    matches, joint = match_points(a, b), together(a, b)
+    rooms = [room_of(s.raw, v.focal) for s, v in ((a, joint.a), (b, joint.b))]
+    plain = [View(v.focal * s.raw / 300, v.focal, v.cx, v.cy) for s, v in ((a, joint.a), (b, joint.b))]
+    details = [*from_points(*plain, matches), *(p.flipped() for p in from_points(plain[1], plain[0], matches[:, [2, 3, 0, 1]]))]
+    return [("model", joint), *(("walls", p) for p in from_walls(*rooms)), *(("details", p) for p in details)], joint.R, matches
+
+
 def place(a: Shot, b: Shot) -> tuple[Pair | None, Evidence]:
     """Where both cameras stood, or None if the photos can't be placed together with confidence."""
     if a.small.shape != b.small.shape:
         return choose([], np.eye(3), np.zeros((0, 4)), (a.small, b.small), (a.details, b.details))
-    matches, joint = match_points(a, b), together(a, b)
-    rooms = [room_of(s.raw, v.focal) for s, v in ((a, joint.a), (b, joint.b))]
-    plain = [View(v.focal * s.raw / 300, v.focal, v.cx, v.cy) for s, v in ((a, joint.a), (b, joint.b))]
-    proposals = [joint, *from_walls(*rooms), *from_points(*plain, matches), *(p.flipped() for p in from_points(plain[1], plain[0], matches[:, [2, 3, 0, 1]]))]
-    return choose(proposals, joint.R, matches, (a.small, b.small), (a.details, b.details))
+    proposals, turn, matches = proposals_for(a, b)
+    return choose(proposals, turn, matches, (a.small, b.small), (a.details, b.details))
