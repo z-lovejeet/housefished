@@ -71,25 +71,51 @@ async function room(browser) {
 
 async function photoCheck(browser) {
   const { page, problems } = await open(browser, DESKTOP), section = page.locator("#photos");
-  await page.locator(".warn").click();
+  await page.getByRole("link", { name: "Photo check" }).click();
   await page.waitForFunction(() => document.querySelectorAll('.ring[data-seen="true"]').length === 2, null, { timeout: 8000 }).catch(() => {});
   await page.waitForTimeout(1800);
   await picture(section, "desktop-photos");
   check("both spots get circled", (await page.locator('.ring[data-seen="true"]').count()) === 2);
-  check("the page says we made the edit ourselves", /We painted over the window in photo 2 ourselves/.test(await section.textContent()));
+  check("the page says we made the edit ourselves", /We painted over the door in photo 2 ourselves/.test(await section.textContent()));
+  check("the spot is shown straight on from both photos", (await page.locator(".straight img").evaluateAll((all) => all.filter((i) => i.naturalWidth > 100).length)) === 2);
+  check("the photographers are credited", (await page.locator('a[href*="polyhaven.com"]').count()) > 0 && (await page.locator('a[href*="MuSHRoom"]').count()) > 0);
   check("the photo that can't be compared is shown, with the reason", /couldn’t compare photo 3/.test(await section.textContent()) && await page.locator(".skipped img").isVisible());
   await page.getByRole("button", { name: "Copy question" }).click();
   check("the question is copied", (await page.evaluate(() => navigator.clipboard.readText())) === (await page.locator("blockquote").textContent()));
   check("nobody is accused", !/\b(fake|fraud|lied|lying|scam)\b/i.test(await page.locator("body").innerText()));
 
   // The numbers on the page must be the ones the tests saved. An old copy once slipped through on the preview server.
-  const words = (await page.locator("#accuracy").innerText()).replace(/\s+/g, " "), { pairs } = saved("agree"), sizes = saved("drawn").facing.width;
-  const honest = pairs.filter((p) => ["honest", "other_way"].includes(p.kind)), edited = pairs.filter((p) => p.kind === "edited"), alarms = honest.filter((p) => p.false_alarms > 0).length;
-  const expected = [`tested ${pairs.length} pairs`, alarms ? `${alarms} false alarm` : "no false alarms", `on ${honest.length} honest pairs`,
-    `caught ${edited.filter((p) => p.caught).length} of ${edited.length} missing windows`, `within ${sizes.median_error_pct}%`, `worst was ${sizes.worst_error_pct}%`];
+  const words = (await page.locator("#accuracy").innerText()).replace(/\s+/g, " "), real = saved("real_pairs"), drawn = saved("agree"), sizes = saved("real_sizes"), small = saved("real_sizes_small");
+  const pairs = [...real.pairs, ...drawn.pairs], untouched = pairs.filter((p) => p.kind !== "edited"), alarms = untouched.filter((p) => p.false_alarms > 0).length;
+  const caught = (d) => `${d.pairs.filter((p) => p.kind === "edited" && p.caught).length} of ${d.pairs.filter((p) => p.kind === "edited").length}`;
+  const expected = [`tested ${real.pairs.length} pairs of photos from ${real.rooms.length} real rooms and ${drawn.pairs.length} pairs from 12 drawn rooms`, alarms ? `${alarms} false alarm` : "no false alarms", `on ${untouched.length} untouched pairs`,
+    `caught ${caught(real)} doors`, `${caught(drawn)} windows`, `half of the ${Object.keys(sizes.side.room_errors_pct).length} rooms`, `within ${sizes.side.gate.median_error_pct}% of the truth. The worst was ${sizes.side.gate.worst_error_pct}% off`,
+    `within ${sizes.height.gate.median_error_pct}%, the worst ${sizes.height.gate.worst_error_pct}% off`, `in ${sizes.side.range.truth_inside_range} of ${sizes.side.range.photos} photos`, `within ${small.side.gate.median_error_pct}% and the worst was ${small.side.gate.worst_error_pct}% off`];
   check("the numbers match the saved test results", expected.every((e) => words.includes(e)), `missing: ${expected.filter((e) => !words.includes(e)).join(", ")}`);
   await picture(page.locator("#accuracy"), "desktop-accuracy");
   check("photo check: no errors", !problems.length, problems.join(" | "));
+}
+
+/** A visitor's own photo. The model runs in the page, and the photo must never be sent anywhere. */
+async function ownPhoto(browser, how) {
+  const { page, problems } = await open(browser, DESKTOP), sent = [];
+  page.on("request", (r) => { if (r.method() !== "GET" || (new URL(r.url()).origin !== new URL(url).origin && !/^(blob|data):/.test(r.url()))) sent.push(`${r.method()} ${r.url().slice(0, 80)}`); });
+  await page.getByRole("button", { name: "Your own photo" }).click();
+  await page.locator("input.file").setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("not a photo") });
+  check(`own photo (${how}): a file that isn't a photo gets a helpful message`, /isn’t a photo/.test(await page.locator('.own [role="alert"]').textContent()));
+  const start = Date.now();
+  await page.getByRole("button", { name: "Try it on a hotel room" }).click();
+  await page.waitForSelector('.stage[data-state="ready"]', { timeout: 120_000 });
+  console.log(`     own photo (${how}): ${((Date.now() - start) / 1000).toFixed(1)} s from click to 3D room, model included`);
+  check(`own photo (${how}): the hotel room gets a size range`, /^\d\.\d to \d\.\d m/.test(await page.locator(".size").textContent()), await page.locator(".block").innerText());
+  await page.waitForTimeout(5000);
+  await picture(page, `desktop-own-${how}`);
+  const first = await page.locator(".size").textContent();
+  await page.locator("input.file").setInputFiles(join(root, "samples/empty-bedroom/1.jpg"));
+  await page.waitForFunction(() => /wasn’t sent anywhere/.test(document.querySelector(".block")?.textContent ?? ""), null, { timeout: 60_000 });
+  check(`own photo (${how}): a second photo replaces the first`, (await page.locator(".block").innerText()).length > 50 && (await page.locator(".size").textContent().catch(() => "")) !== first);
+  check(`own photo (${how}): nothing was sent anywhere`, !sent.length, sent.join(", "));
+  check(`own photo (${how}): no errors`, !problems.filter((p) => !/onnxruntime|execution provider|node assignments/i.test(p)).length, problems.join(" | "));
 }
 
 async function phone(browser) {
@@ -122,11 +148,15 @@ async function no3d(browser) {
 
 const browser = await chromium.launch({ channel: "chrome", args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] });
 const blind = await chromium.launch({ channel: "chrome", args: ["--disable-gpu", "--disable-3d-apis"] });
+const slow = await chromium.launch({ channel: "chrome", args: ["--use-angle=metal", "--ignore-gpu-blocklist", "--disable-features=WebGPU"] });
 try {
   await Promise.all([room(browser), photoCheck(browser), phone(browser), lessMotion(browser), no3d(blind)]);
+  await ownPhoto(browser, "graphics chip");
+  await ownPhoto(slow, "processor only");
 } finally {
   await browser.close();
   await blind.close();
+  await slow.close();
 }
 console.log(`${results.filter(Boolean).length} of ${results.length} passed`);
 process.exit(results.length && results.every(Boolean) ? 0 : 1);

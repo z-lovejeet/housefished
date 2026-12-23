@@ -11,7 +11,7 @@ import type { Listing } from "../../lib/room/types.ts";
 const FOLDER = join(import.meta.dirname, "../../public/samples");
 const BANNED = /\b(fake|fraud|lied|lying|scam)\b/i;
 
-for (const id of readdirSync(FOLDER)) {
+for (const id of readdirSync(FOLDER).filter((name) => existsSync(join(FOLDER, name, "listing.json")))) {
   const folder = join(FOLDER, id), text = readFileSync(join(folder, "listing.json"), "utf8"), listing = JSON.parse(text) as Listing;
 
   test(`${id}: every file it names is there`, () => {

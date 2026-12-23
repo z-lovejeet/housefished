@@ -22,6 +22,9 @@ const VERDICT: Record<BedTest["fit"], string> = {
   cant_tell: "The bed is drawn at its true size. We can’t tell how much room is left beside it, because the photo doesn’t show both side walls.",
 };
 
+/** "At least 0.9 m wide" helps nobody, so smaller than this many metres we only say that we can't tell. */
+const WORTH_SAYING = 2;
+
 /** A prepared sample's files are in its folder. A visitor's own photo has no folder: its files are links in the browser's memory. */
 const file = (folder: string, name: string) => (folder ? `${folder}/${name}` : name);
 
@@ -48,7 +51,6 @@ export function RoomTest({ listing, folder, action }: { listing: Listing; folder
   const [view, setView] = useState<ViewName>("photo");
   const [bedId, setBedId] = useState(BEDS[0]!.id);
   const [at, setAt] = useState(0.5);
-  const problems = listing.pairs.flatMap((p) => p.findings).filter((f) => f.state === "disagree").length;
   const bed = BEDS.find((b) => b.id === bedId)!, result = testBed(bed, room.width);
 
   useEffect(() => {
@@ -120,12 +122,11 @@ export function RoomTest({ listing, folder, action }: { listing: Listing; folder
           <h2>{listing.name}</h2>
           <p>{listing.source.note}{listing.source.credit && <> <a href={listing.source.credit.link}>Photo: {listing.source.credit.text}</a></>}</p>
           {action}
-          {problems > 0 && <p><a className="warn" href="#photos">{problems === 1 ? "Two of its photos don’t agree" : "Some of its photos don’t agree"}</a></p>}
         </div>
         <div className="cell">
           <h3>Wall to wall</h3>
           {room.width ? <p className="size">{metres(room.width)} <small>{feet(room.width)}</small></p>
-            : room.widthAtLeast ? <><p className="size">at least {(Math.floor(room.widthAtLeast * 10) / 10).toFixed(1)} m</p><p>The photo doesn’t show both side walls, so it could be wider.</p></>
+            : room.widthAtLeast && room.widthAtLeast >= WORTH_SAYING ? <><p className="size">at least {(Math.floor(room.widthAtLeast * 10) / 10).toFixed(1)} m</p><p>The photo doesn’t show both side walls, so it could be wider.</p></>
             : <p>Can’t tell. The photo doesn’t show both side walls.</p>}
           {listing.truth && <p>The true width is {listing.truth.width.toFixed(2)} m. We know it exactly because we drew this room.</p>}
           {listing.source.credit && <p>We don’t know this room’s true size, so we can’t check this one. The range comes from rooms we could check.</p>}

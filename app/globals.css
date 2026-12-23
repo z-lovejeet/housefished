@@ -64,6 +64,8 @@ progress::-webkit-progress-value { background: var(--ink); }
 progress::-moz-progress-bar { background: var(--ink); }
 progress:indeterminate { background: repeating-linear-gradient(-45deg, var(--ink) 0 0.5rem, var(--sheet) 0.5rem 1rem); background-size: 200% 100%; animation: slide 1.6s linear infinite; }
 @keyframes slide { to { background-position: -1.4142rem 0; } }
+.choices { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+.choices .again { margin: 0; }
 .again { margin-top: 0.8rem; background: none; border: 2px solid var(--ink); padding: 0.5rem 0.9rem; min-height: 2.75rem; font-weight: 600; }
 .again:hover { background: #eef2ec; }
 

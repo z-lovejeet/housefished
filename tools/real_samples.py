@@ -95,7 +95,15 @@ def check(name: str) -> None:
     })
 
 
+def photo_to_try() -> None:
+    """A real hotel room for visitors who have no photo at hand. It is only a photo: the browser measures it live."""
+    whole = np.asarray(Image.open(ROOT / "data/polyhaven/lythwood_room.jpg").convert("RGB"))
+    Image.fromarray(cut(whole, 218, 95, (1400, 1050))).save(ROOT / "public/samples/hotel-room.jpg", quality=86, optimize=True, progressive=True)
+    print("hotel-room.jpg, by Greg Zaal, Poly Haven")
+
+
 if __name__ == "__main__":
+    photo_to_try()
     for name in EMPTY_ROOMS:
         empty_room(name)
     for name in CHECKS:
