@@ -8,12 +8,19 @@ Full brief: `../../slay-hacks-2026/05-decision/build-files/HOUSEFISHED.md` (outs
 **The website works on this Mac** (not online yet): room size, 3D room with a true-size bed, and the check for photos that don't agree.
 It runs on one computer-drawn listing with three photos, labelled as drawn on the page. We painted over the window in photo 2 ourselves, and the page says so.
 All scores are in `eval/RESULTS.md`, written by `python -m eval.report`.
-**Phase 0 still waits for the builder's photos and tape measurements.** No real photo has been tested, so there is no real accuracy number.
-The builder asked on 22 December to start the website before phase 0. The gate still stands: if real rooms fail it, stop and show the numbers.
+**The builder can't photograph or measure rooms (said on 23 December).** So phase 0 now uses real rooms that others measured with lasers:
+- MuSHRoom (Tampere University, CC BY 4.0): ten real rooms, iPhone photos with true depth and camera positions, checked against a Faro laser scanner.
+- iBims-1 (Technical University of Munich, CC BY 4.0): 100 real photos with laser-scanner depth.
+- Poly Haven (CC0): real bedrooms and empty rooms, for samples we may show and edit.
+None of them is in the list of collections Depth Anything 3 was trained on (table 1 and the metric section of its paper).
+
+**The rules for these tests were committed before anything was downloaded.** They are in the first lines of `eval/real_sizes.py` and `eval/real_pairs.py`. Don't change them after seeing results.
+Waiting for the builder's yes to the downloads. They go in `data/` (not in git): `data/mushroom/`, `data/ibims/`, `data/polyhaven/`.
+After downloading MuSHRoom: mark each room's windows and doors by hand in `eval/real_marks.json`, as {"room": [{"photo", "thing", "corners"}]}, before running `eval.real_pairs`.
 
 Needed from the builder:
-- Three rooms measured and photographed, see `photos/HOW-TO-MEASURE.md`. Put the numbers in `eval/rooms.csv`, the photos in `photos/room1` to `room3`, and run `python -m eval.phase0`.
-- New Groq and Gemini keys, typed into `.env.local` by the builder. The first pair was pasted into a chat, so it must be deleted. It was never used or saved.
+- A yes to the download list.
+- Delete the Groq and Gemini keys pasted into the chat. They were never used or saved. New ones aren't needed yet.
 
 ## Phase 0 gate
 Median width error under 20% and no room over 35%: go on.
@@ -22,7 +29,8 @@ Over 30%: stop, show the numbers, recommend FullTape (already built and live).
 
 ## Commands
 Use `.venv/bin/python`. `uv sync` rebuilds the environment.
-- `-m pytest -q`: 46 tests, about 10 seconds
+- `-m pytest -q`: 56 tests, about 10 seconds
+- `-m eval.real_sizes` and `-m eval.real_pairs`: the real-room tests. They need the files in `data/`
 - `-m eval.simulate`: 960 simulated photos, about 50 seconds, writes `eval/simulation.json`
 - `npm run dev`, `npm run build`: the site
 - `npm run typecheck` and `npm test`: the web code, 32 tests, under a second
@@ -92,8 +100,8 @@ Two mistakes in my own test photos were fixed on the way: "edited" rooms had cha
 - `samples/` may hold drawn photos only. Original photos are never committed. Remove GPS data from any photo before it becomes a sample.
 
 ## Next
-1. Phase 0 on the real photos, as soon as they arrive. Then compare the four photos of each real room with each other: every pair is honest, so any alarm is a false one.
-2. Paint over the window in a few real photos and see how many are caught. Real photos have more detail than the drawn ones, so this may go better. Not known yet.
+1. Run `eval.real_sizes` on the real rooms. The gate still stands: if it fails, stop and show the numbers.
+2. Run `eval.real_pairs`. Every untouched pair is honest, so any alarm there is a false one.
 3. Use doors to correct the size. Decide the rule on drawn rooms, then test it on real ones.
 4. When the new keys are in `.env.local`: use `lib/vision` as a second opinion before an alarm. Try it on drawn photos first.
 5. Ask before putting it online on Vercel, and before pushing to GitHub. The builder picks a licence for the repo.

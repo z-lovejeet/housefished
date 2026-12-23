@@ -21,3 +21,5 @@ next-env.d.ts
 # Written by "next dev", not by us
 /AGENTS.md
 /CLAUDE.md
+# Other people's photo collections. Downloaded again from the addresses in eval/real_data.py
+/data/
