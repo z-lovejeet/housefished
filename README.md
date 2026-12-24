@@ -88,3 +88,7 @@ npm run test:site                  # the site in real Chrome, desktop and phone
 **Photos:** [MuSHRoom](https://github.com/TUTvision/MuSHRoom) (Tampere University, CC BY 4.0), [iBims-1](https://mediatum.ub.tum.de/1455541) (Technical University of Munich, CC BY 4.0) and [Poly Haven](https://polyhaven.com) (CC0, by Sergej Majboroda and Greg Zaal). We painted over the door in one MuSHRoom photo, and the site says so. One example picture was made with Google's Gemini, and the site says that too.
 
 A coding agent (Claude Code) helped write the code.
+
+## Licence
+
+Our code is under the [MIT licence](LICENSE). The models, photos and included code keep their own licences, named above.

@@ -5,7 +5,7 @@ Updated: 24 December 2026, 9 pm (IST). Submit on the evening of 24 December. Har
 Full brief: `HOUSEFISHED.md` in this folder (kept out of git). Read sections 1, 5 and 16 first.
 
 **The project lives on the builder's Seagate SSD**, in `Projects/Hackathon Projects/housefished`. The drive has to be plugged in to work on it.
-The SSD holds the only copy until the repo is on GitHub.
+The code is also on GitHub: https://github.com/z-lovejeet/housefished. Test photos, big models and notes are only on the SSD.
 
 ## Where we are
 **The website is finished and tested on this Mac. It isn't online yet.** On 23 December the builder tried it on a picture of a small room seen from the doorway (made with Gemini). It lost the
@@ -23,12 +23,11 @@ left wall, drew torn shards and missed the AI star. That led to version 2:
 All results are in `eval/RESULTS.md`. **The gate from the brief passed.**
 
 ## Needed from the builder
-1. A yes to publishing: a public GitHub repo (MIT licence) and Vercel. Nothing has been pushed or deployed. `docs/deploy.md` explains the hosting.
+1. A yes to putting the site online. `docs/deploy.md` explains the hosting.
 2. Record the video (`docs/video.md` is the script), fill in Devpost (`docs/devpost.md` is the text, put the live link in), and press Submit.
-3. Delete the Groq and Gemini keys that were pasted into the chat. They were never used or saved. The site needs no keys.
-4. Is it fine that `public/samples/made-by-gemini.jpg` (the builder's own Gemini picture) is an example on the site? The page says what it is.
 
 ## Rules to keep
+- Commit messages carry no co-author lines. The builder is the only contributor.
 - **Never tune on test rooms.** Lock a version in a commit, then score it once. Real test rooms: koivu, kokko, olohuone, sauna, vr_room, and iBims-1. Practice: the other five MuSHRoom rooms and Poly Haven.
   Drawn rooms 601 to 612 are used up. The next fresh ones are 701 to 712.
 - If a result changes, run `-m eval.report`. It rewrites `eval/RESULTS.md` and the tables in README and `docs/devpost.md`. `tests/test_docs.py` says which sentence is out of date.
