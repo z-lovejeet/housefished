@@ -24,6 +24,8 @@ and their TRUE depth, but before looking at any result of ours on that point, be
     Poly Haven and on five of the ten MuSHRoom rooms. Those five no longer count here. The first version's results are in eval/real_sizes_first_version.json.
   * ++ The small model was scored twice with the second version. The new lens reader made it worse (side walls 13.7% off instead of 9.9%), because it draws every
     room as if through the same lens. Practice rooms showed which one, so now that lens is always used for it. This is its second and last score.
+  * ++ Third version of the wall rule, 24 December. A photo with a deep arched window showed that a window niche could hide its whole wall. Now an opening with wall
+    around it belongs to that wall. Developed on simulated rooms and on the same practice photos, and scored once.
   * ++ Two more things are tested: the distance to the far wall, in photos whose true depth shows one 1 to 8 m away. And a tape measure: 20 random
     pairs of points in each photo, 0.5 to 4 m apart, not on the rim of something. For the tape every iBims-1 photo is used too.
   * ++ And we test what happens if somebody tells us one true length in the photo, such as the height of a door. For that we take the first random upright line

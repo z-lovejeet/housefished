@@ -38,7 +38,7 @@ const WORTH_SAYING = 2;
 /** A prepared sample's files are in its folder. A visitor's own photo has no folder: its files are links in the browser's memory. */
 const file = (folder: string, name: string) => (folder ? `${folder}/${name}` : name);
 
-/** From this share of the photo on, it's worth saying that the furniture was taken out. */
+/** From this share of the photo on, it's worth saying that something was taken out. */
 const FURNISHED = 0.04;
 
 /** How long the plain listing photo stays before the room opens up. */
@@ -97,7 +97,7 @@ export function RoomTest({ listing: asMeasured, folder, doubt, words, onWords, a
       const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const made = new Stage(canvas.current!, room, shell, texture, still, place);
       stage.current = made;
-      setFurnished(shell.indices.length - shell.furnitureFrom > FURNISHED * shell.indices.length);
+      setFurnished(shell.indices.length - shell.looseFrom > FURNISHED * shell.indices.length);
       made.setBed(now.current.bed, now.current.at);
       if (now.current.view === "bed" || now.current.view === "eyes") made.setView(now.current.view);
       setState("ready");
@@ -124,7 +124,7 @@ export function RoomTest({ listing: asMeasured, folder, doubt, words, onWords, a
       ? `The photo as listed. The room itself tells us that the lens is about ${Math.round(lens.degrees)}° wide${listing.trueLens ? ` (it’s really ${listing.trueLens}°)` : ""}. Wide lenses make rooms look bigger. That’s normal in listings, not a trick.`
       : "The photo as listed.",
     eyes: "The same photo from the same spot, through a normal 60° lens. This is closer to what you’d see standing there.",
-    bed: `A ${bed.name} at its true size, ${Math.round(bed.width * 100)} × ${Math.round(bed.length * 100)} cm. ${furnished ? "The furniture in the photo is taken out. " : ""}Hatching marks floor the photo doesn’t show. Drag sideways to turn the room.`,
+    bed: `A ${bed.name} at its true size, ${Math.round(bed.width * 100)} × ${Math.round(bed.length * 100)} cm. ${furnished ? "Low furniture and hanging things are taken out. " : ""}Plain walls and hatched floor aren’t in the photo. Drag sideways to turn the room.`,
     tape: told ? "This is the length you told us. Drag the two ends, or tap a spot, to measure something else." : `Drag the two ends, or tap a spot. ${aboutTape(taped, room.tapeReach)}`,
   }[view];
 

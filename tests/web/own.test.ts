@@ -13,7 +13,7 @@ import { tape } from "../../lib/room/tape.ts";
 
 const measured: Measured = {
   model: "careful", raw: new Float32Array([300, 600]), sky: new Uint8Array(2), width: 2, height: 1, focal: 1, lensFrom: "corners",
-  walls: { turn: [1, 0, 0, 0, 1, 0, 0, 0, 1], left: 1, right: 2, ceiling: 1, floor: 1.4, far: 3, reach: [1, 2] },
+  walls: { turn: [1, 0, 0, 0, 1, 0, 0, 0, 1], left: 1, right: 2, ceiling: 1, floor: 1.4, far: 3, reach: [1, 2], drawn: { left: 1, right: 2, ceiling: 1, floor: 1.4, far: 3 } },
 };
 const twelve = Array.from({ length: 12 }, (_, i) => (i % 2 ? i : -i)), all = { file: twelve, corners: twelve, guess: twelve, length: twelve.map((e) => e / 2) };
 const doubt = { width: all, ceiling: all, toFarWall: all, tape: { file: 0.1, corners: 0.2, guess: 0.3, length: 0.05 } }, doubts = { quick: doubt, careful: doubt }, none = { star: null, ai: null, software: null };
@@ -55,6 +55,7 @@ test("a photo without both side walls says at least how wide the room is", () =>
   const room = asListing("x", { ...measured, walls: { ...measured.walls, left: null } }, "p", "d", none, doubts).rooms[0]!;
   assert.equal(room.width, null);
   assert.ok(room.widthAtLeast! < 3 && room.widthAtLeast! > 2.5);
+  assert.equal(room.view.walls.left, -1); // not sure enough to measure, but still drawn
 });
 
 test("the tape measures a straight line, and says when an end lies on a rim", () => {

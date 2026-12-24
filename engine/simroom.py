@@ -37,9 +37,10 @@ def smooth_noise(rng: np.random.Generator, amount: float, blur: float = 40) -> n
 
 
 def make_photo(rng: np.random.Generator, corner: bool, size_error: float = 0.08, fov: float | None = None,
-               pixel_noise: float = 0.0, wave: float = 0.0, doorway: bool = False) -> SimPhoto:
+               pixel_noise: float = 0.0, wave: float = 0.0, doorway: bool = False, window: bool = False) -> SimPhoto:
     """One photo of a random room. World axes: x across, y down with the floor at 0, z along the room.
-    With `doorway` it is taken from the door, the way small rooms usually are, so the door frame covers a part of the picture."""
+    With `doorway` it is taken from the door, the way small rooms usually are, so the door frame covers a part of the picture.
+    With `window` the right wall has a big window in a niche 30 cm deep."""
     width, length, height = rng.uniform(2.4, 5.5), rng.uniform(2.4, 5.5), rng.uniform(2.3, 2.9)
     room = np.array([[0, -height, 0], [width, 0, length]])
     boxes = []
@@ -73,7 +74,15 @@ def make_photo(rng: np.random.Generator, corner: bool, size_error: float = 0.08,
     cy, sy, cp, sp, cr, sr = np.cos(yaw), np.sin(yaw), np.cos(pitch), np.sin(pitch), np.cos(roll), np.sin(roll)
     turn = np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]) @ np.array([[1, 0, 0], [0, cp, -sp], [0, sp, cp]])
     turn = turn @ np.array([[cr, -sr, 0], [sr, cr, 0], [0, 0, 1]])
-    depth = _cast(origin, rays @ turn.T, room, boxes)  # rays have z = 1, so distance along the ray is depth
+    rays = rays @ turn.T
+    depth = _cast(origin, rays, room, boxes)  # rays have z = 1 before they are turned, so distance along the ray is depth
+    if window:
+        niche = np.array([[width - 1e-6, -2.1, 0.3 * length], [width + 0.3, -0.1, 0.75 * length]])
+        hit = origin + rays * depth[..., None]
+        through = np.all((hit >= niche[0]) & (hit <= niche[1]), -1)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            back = np.nanmin(np.maximum((niche[0] - origin) / rays, (niche[1] - origin) / rays), -1)
+        depth = np.where(through, back, depth)
     raw = depth * 300 / focal * np.exp(rng.normal(0, size_error))
     raw = raw * (1 + rng.normal(0, pixel_noise, IMAGE) if pixel_noise else 1) * (1 + smooth_noise(rng, wave) if wave else 1)
     across, into = (width, length) if abs(cy) >= abs(sy) else (length, width)

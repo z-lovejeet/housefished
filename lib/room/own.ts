@@ -19,7 +19,7 @@ export function millimetres({ raw, sky, focal }: Measured): Uint16Array {
 
 /** A visitor's own photo in the same shape as a prepared sample, so the page treats both alike. */
 export function asListing(id: string, m: Measured, photo: string, depth: string, marks: Marks, doubts: Record<Model, Doubt>): Listing {
-  const { left, right, ceiling, floor, far, turn } = m.walls, doubt = doubts[m.model], kind = m.lensFrom;
+  const { left, right, ceiling, floor, far, turn, drawn } = m.walls, doubt = doubts[m.model], kind = m.lensFrom;
   const outwards = (at: number | null) => (at === null ? null : -at), width = left === null || right === null ? null : left + right, least = width === null ? widthAtLeast(m.walls) : null;
   // The quick model can't tell how wide a lens is, so with it the page never claims to know.
   const knowsLens = m.model === "careful" && kind !== "guess";
@@ -45,7 +45,7 @@ export function asListing(id: string, m: Measured, photo: string, depth: string,
         photo, depth, depthSize: [m.width, m.height], focal: m.focal,
         lens: { degrees: (Math.atan(m.width / 2 / m.focal) * 360) / Math.PI, trusted: knowsLens },
         rotation: turn,
-        walls: { left: outwards(left), right, ceiling: outwards(ceiling), floor, far },
+        walls: { left: outwards(drawn.left), right: drawn.right, ceiling: outwards(drawn.ceiling), floor: drawn.floor, far: drawn.far },
       },
     }],
   };

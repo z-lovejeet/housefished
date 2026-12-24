@@ -5,7 +5,7 @@ pass three more tests:
   1. It runs off the edge of the photo. You stand inside the room, so a side wall always carries on past the picture, towards and behind you.
      The same goes for the floor at the bottom edge and the ceiling at the top. Something may stand in front of that end of the wall: the frame
      of the door you are photographing from, or a chair.
-  2. Almost nothing lies beyond it, except what shows through windows and doors.
+  2. Almost nothing lies beyond it, except what shows through windows and doors. Those have wall on both sides.
   3. A side wall is tall: what we see of it covers a good part of the way from floor to ceiling.
 Anything less, and the honest answer is that the photo doesn't show that wall.
 """
@@ -23,6 +23,8 @@ ON_EDGE, BEYOND_EDGE = 0.15, 0.12        # of that strip: at least this much is 
 BEYOND = 0.35                # points beyond the wall, compared with points on it
 TALL = 1.2                   # metres of height that must be seen of a side wall
 SPAN = (0.03, 0.97)          # heights and lengths are measured between these shares, so stray points don't count
+BOTH_SIDES = 3               # this many points of wall on either side make a gap in it a window or a door
+NICHE = 0.6                  # metres: windows sit up to this deep in the wall. So a surface that is framed by one a little nearer isn't the wall itself
 # Small rooms are photographed from the doorway. Then the door frame and a bit of hallway cover the edges of the picture. Metres:
 DOORWAY = 1.0                # only what is nearer than this can be the doorway you stand in
 BESIDE = 0.3                 # what is much further out than a wall can't be the doorway beside it
@@ -81,6 +83,15 @@ def seen_walls(raw: np.ndarray, focal: float, cx: float, cy: float) -> Walls:
     return Walls(turn, **found, reach=reach)
 
 
+def _openings(on: np.ndarray) -> np.ndarray:
+    """Windows, doors and niches: places that have the wall on both sides, or above and below."""
+    out = np.zeros_like(on)
+    for axis in (0, 1):
+        seen = np.cumsum(on, axis=axis)
+        out |= (seen >= BOTH_SIDES) & (seen.take([-1], axis=axis) - seen >= BOTH_SIDES)
+    return out
+
+
 def _reaches_edge(on: np.ndarray, beyond: np.ndarray, out: np.ndarray, facing: np.ndarray, into: np.ndarray, at: float, strip: int) -> bool:
     """Does the wall run off the photo's edge, with almost nothing beyond it? If not, look again without the doorway you may be standing in, and then
     without whatever stands in front of the end of the wall."""
@@ -110,10 +121,19 @@ def _outermost(out: np.ndarray, facing: np.ndarray, into: np.ndarray, strip: int
     count = np.histogram(flat, steps)[0]
     count = np.convolve(count, np.ones(5), "same")
     peaks = [i for i in range(len(count)) if count[i] >= FEWEST * out.size and count[i] == count[max(0, i - 5):i + 6].max()]
+    surfaces = []
     for i in reversed(peaks):
         at = float(np.median(flat[np.abs(flat / steps[i] - 1) < 0.03]))
         near = max(0.03, CLOSE * at)
-        on, beyond = facing & (np.abs(out - at) < near), out > at + 3 * near
+        on = facing & (np.abs(out - at) < near)
+        if on.any():                     # if not, it fell between two surfaces
+            surfaces.append((at, near, on))
+    for k, (at, near, on) in enumerate(surfaces):
+        # The glass of a window, deep in a side wall, isn't that wall.
+        frames = (_openings(other) for nearer, _, other in surfaces[k + 1:] if at - NICHE < nearer < at - 3 * near and other.sum() >= on.sum() / 2)
+        if height is not None and any((frame & on).sum() >= on.sum() / 2 for frame in frames):
+            continue
+        beyond = (out > at + 3 * near) & ~_openings(on)
         if not (_reaches_edge(on, beyond, out, facing, into, at, strip) if strip else beyond.sum() <= BEYOND * on.sum()):
             continue
         if height is not None and np.ptp(np.quantile(height[on], SPAN)) < TALL:

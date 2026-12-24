@@ -66,16 +66,34 @@ test("the door frame you look through and loose scraps are left out, furniture s
   assert.equal(cut(2000, () => false).length, whole);
   const frame = cut(500, (x) => x < 6), chair = cut(1500, (x, y) => x > 10 && x < 20 && y > 10 && y < 20), scrap = cut(1500, (x, y) => x === 10 && (y === 10 || y === 11));
   assert.ok(!frame.some((i) => i % 40 < 6), "the frame is gone");
-  assert.ok(chair.some((i) => i === 15 * 40 + 15), "the chair stays");
+  assert.ok(chair.some((i) => i === 15 * 40 + 15), "the chair is still part of the surface");
   assert.ok(!scrap.some((i) => i === 10 * 40 + 10), "the scrap is gone");
 });
 
-test("furniture is kept apart from the room, so it can be taken out", () => {
-  const view = { ...VIEW, depthSize: [40, 40] as [number, number], focal: 20 }, of = (depth: number) => buildShell(view, Uint16Array.from({ length: 1600 }, (_, i) => (i % 40 > 10 && i % 40 < 20 && i > 400 && i < 800 ? depth : 2000)));
-  assert.equal(of(2000).furnitureFrom, of(2000).indices.length);
-  const { indices, furnitureFrom } = of(1500), chair = 15 * 40 + 15;
-  assert.ok(!indices.subarray(0, furnitureFrom).includes(chair) && indices.subarray(furnitureFrom).includes(chair));
-  assert.equal(of(1930).furnitureFrom, of(1930).indices.length, "a picture on the wall belongs to the wall");
+/** A bigger room in front of the camera: 40 x 40 points, everything 2 m away unless said otherwise. */
+const BIG: RoomView = { ...VIEW, depthSize: [40, 40], focal: 20 }, column = (i: number) => i % 40, row = (i: number) => Math.floor(i / 40);
+const depths = (at: (column: number, row: number) => number) => Uint16Array.from({ length: 1600 }, (_, i) => at(column(i), row(i)));
+const removable = ({ indices, looseFrom }: { indices: Uint32Array; looseFrom: number }, i: number) => indices.subarray(looseFrom).includes(i) && !indices.subarray(0, looseFrom).includes(i);
+
+test("low furniture and things that hang from the ceiling can be taken out", () => {
+  const empty = buildShell(BIG, depths(() => 2000));
+  assert.equal(empty.looseFrom, empty.indices.length);
+  const chair = depths((x, y) => (x > 10 && x < 20 && y > 27 && y < 36 ? 1500 : 2000)), lamp = depths((x, y) => (x > 10 && x < 20 && y > 4 && y < 12 ? 1500 : 2000));
+  assert.ok(removable(buildShell(BIG, chair), 31 * 40 + 15));
+  assert.ok(removable(buildShell(BIG, lamp), 8 * 40 + 15));
+  const picture = depths((x, y) => (x > 10 && x < 20 && y > 10 && y < 20 ? 1930 : 2000));
+  assert.ok(!removable(buildShell(BIG, picture), 15 * 40 + 15), "a picture on the wall belongs to the wall");
+});
+
+test("a wall that wasn't recognised is never taken out as furniture, and its foot isn't smeared over the floor", () => {
+  // The right wall runs away from the camera, 1 m beside it. Nobody told us about it.
+  const side = depths((x) => { const across = (x + 0.5 - 20) / 20; return Math.round(1000 * Math.min(2, across > 0.5 ? 1 / across : 2)); });
+  const shell = buildShell({ ...BIG, walls: { left: null, right: null, ceiling: null, floor: 1.4, far: 2 } }, side);
+  for (let i = 0; i < 1600; i++) {
+    if (column(i) < 33 || column(i) > 38 || row(i) < 3 || row(i) > 36) continue;
+    assert.ok(!removable(shell, i), `point ${column(i)}, ${row(i)} was taken out`);
+    assert.ok(Math.abs(shell.positions[i * 3]! - 1) < 0.06, `point ${column(i)}, ${row(i)} moved to ${shell.positions[i * 3]}`);
+  }
 });
 
 test("the view through a window is pulled back to the wall, along the camera's line of sight", () => {

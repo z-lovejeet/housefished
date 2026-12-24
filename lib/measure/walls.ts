@@ -16,6 +16,11 @@ export interface Walls {
   far: number | null;
   /** How far left and right the far wall can be seen. */
   reach: [number, number] | null;
+  /**
+   * For drawing only, never for sizes: the same walls, and where a photo doesn't show one clearly enough, the biggest of the outer surfaces on that side.
+   * The Python code doesn't draw, so it doesn't have this.
+   */
+  drawn: Record<"left" | "right" | "ceiling" | "floor" | "far", number | null>;
 }
 
 /** For photos that don't show both side walls: the room is at least as wide as the part of the far wall we can see. */
@@ -26,7 +31,7 @@ export function widthAtLeast({ left, right, reach }: Walls): number | null {
 type Vec = [number, number, number];
 
 const SQUARE_ON = 0.85, CLOSE = 0.03, FEWEST = 0.01, EDGE = 0.04, ON_EDGE = 0.15, BEYOND_EDGE = 0.12, BEYOND = 0.35, TALL = 1.2, SPAN = [0.03, 0.97] as const;
-const DOORWAY = 1, BESIDE = 0.3, DOOR = 0.8, LONG = 0.4, BEGINS = 0.05, OTHER_WALL = 0.3;
+const DOORWAY = 1, BESIDE = 0.3, DOOR = 0.8, LONG = 0.4, BEGINS = 0.05, OTHER_WALL = 0.3, BOTH_SIDES = 3, NICHE = 0.6, OUTER = 0.7;
 
 const dot = (a: Vec, b: Vec) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a: Vec, b: Vec): Vec => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -117,26 +122,53 @@ export function seenWalls(raw: ArrayLike<number>, focal: number, w: number, h: n
   const stripX = Math.max(2, Math.round(EDGE * width)), stripY = Math.max(2, Math.round(EDGE * height));
   // Each side is a set of lines that run inwards from its edge of the photo, so all four can be treated alike.
   const sides: Record<"left" | "right" | "ceiling" | "floor", Side> = {
-    left: { lines: height, steps: width, strip: stripX, cell: (line, step) => line * width + step },
-    right: { lines: height, steps: width, strip: stripX, cell: (line, step) => line * width + width - 1 - step },
-    ceiling: { lines: width, steps: height, strip: stripY, cell: (line, step) => step * width + line },
-    floor: { lines: width, steps: height, strip: stripY, cell: (line, step) => (height - 1 - step) * width + line },
+    left: { across: width, lines: height, steps: width, strip: stripX, cell: (line, step) => line * width + step },
+    right: { across: width, lines: height, steps: width, strip: stripX, cell: (line, step) => line * width + width - 1 - step },
+    ceiling: { across: width, lines: width, steps: height, strip: stripY, cell: (line, step) => step * width + line },
+    floor: { across: width, lines: width, steps: height, strip: stripY, cell: (line, step) => (height - 1 - step) * width + line },
   };
-  const find = (axis: number, sign: number, side?: Side) => outermost(at[axis]!, sign, facing[axis]!, at[2]!, side, axis === 0 ? at[1]! : undefined);
-  const far = find(2, 1), seen: number[] = [];
+  const find = (axis: number, sign: number, side: Side) => outermost(at[axis]!, sign, facing[axis]!, at[2]!, side, axis === 0 ? at[1]! : undefined);
+  const wholePhoto: Side = { across: width, lines: height, steps: width, strip: 0, cell: (line, step) => line * width + step };
+  const far = find(2, 1, wholePhoto), seen: number[] = [];
   if (far !== null) for (let i = 0; i < size; i++) if (facing[2]![i] && Math.abs(at[2]![i]! - far) < Math.max(0.03, CLOSE * far)) seen.push(at[0]![i]!);
+  const left = find(0, -1, sides.left), right = find(0, 1, sides.right), ceiling = find(1, -1, sides.ceiling), floor = find(1, 1, sides.floor), outer = (axis: number, sign: number) => outerSurface(at[axis]!, sign, facing[axis]!);
   return {
     turn: rows.flat() as Turn,
-    left: find(0, -1, sides.left),
-    right: find(0, 1, sides.right),
-    ceiling: find(1, -1, sides.ceiling),
-    floor: find(1, 1, sides.floor),
-    far,
+    left, right, ceiling, floor, far,
+    drawn: { left: left ?? outer(0, -1), right: right ?? outer(0, 1), ceiling: ceiling ?? outer(1, -1), floor: floor ?? outer(1, 1), far: far ?? outer(2, 1) },
     reach: far === null ? null : [-quantile(seen, 0.01), quantile(seen, 0.99)],
   };
 }
 
-interface Side { lines: number; steps: number; strip: number; cell: (line: number, step: number) => number }
+/** A set of lines that run inwards from one edge of the photo. `strip` is how many steps count as the edge. 0 for the far wall, which has none. */
+interface Side { lines: number; steps: number; strip: number; cell: (line: number, step: number) => number; /** Points in one row of the photo. */ across: number }
+
+/** The biggest flat surface among the outer ones on one side. Not the very last one, because that is often the glass of a window, deep in its niche. */
+function outerSurface(along: Float64Array, sign: number, facing: Uint8Array): number | null {
+  const end = quantile(Array.from(along, (x) => sign * x), 0.995), outer = Array.from(along, (x) => sign * x).filter((x, i) => facing[i] && x > OUTER * end && x > 0.05);
+  if (outer.length < FEWEST * along.length) return null;
+  const bins = new Map<number, number>(), bin = (x: number) => Math.round(Math.log(x) / 0.03);
+  for (const x of outer) bins.set(bin(x), (bins.get(bin(x)) ?? 0) + 1);
+  const around = (k: number) => (bins.get(k - 1) ?? 0) + (bins.get(k) ?? 0) + (bins.get(k + 1) ?? 0), biggest = [...bins.keys()].reduce((x, y) => (around(y) > around(x) ? y : x));
+  return quantile(outer.filter((x) => Math.abs(bin(x) - biggest) <= 1), 0.5);
+}
+
+/** Windows, doors and niches: places that have the wall on both sides, or above and below. */
+function openings(on: Uint8Array, width: number): Uint8Array {
+  const found = new Uint8Array(on.length), height = on.length / width;
+  for (const [lines, steps, cell] of [[height, width, (line: number, step: number) => line * width + step], [width, height, (line: number, step: number) => step * width + line]] as const) {
+    for (let line = 0; line < lines; line++) {
+      let all = 0, seen = 0;
+      for (let step = 0; step < steps; step++) all += on[cell(line, step)]!;
+      for (let step = 0; step < steps; step++) {
+        const i = cell(line, step);
+        seen += on[i]!;
+        if (seen >= BOTH_SIDES && all - seen >= BOTH_SIDES) found[i] = 1;
+      }
+    }
+  }
+  return found;
+}
 
 const span = (values: number[]) => quantile(values, SPAN[1]) - quantile(values, SPAN[0]);
 
@@ -169,7 +201,7 @@ function reachesEdge(on: Uint8Array, beyond: Uint8Array, out: (i: number) => num
 }
 
 /** The furthest flat surface on one side that passes every test. */
-function outermost(along: Float64Array, sign: number, facing: Uint8Array, into: Float64Array, side?: Side, down?: Float64Array): number | null {
+function outermost(along: Float64Array, sign: number, facing: Uint8Array, into: Float64Array, side: Side, down?: Float64Array): number | null {
   const size = along.length, few = FEWEST * size, flat: number[] = [];
   for (let i = 0; i < size; i++) if (facing[i] && sign * along[i]! > 0.05) flat.push(sign * along[i]!);
   if (flat.length < few) return null;
@@ -184,18 +216,24 @@ function outermost(along: Float64Array, sign: number, facing: Uint8Array, into: 
     if (bin < single.length) single[bin]!++;
   }
   const count = single.map((_, i) => single[i - 2]! || 0).map((v, i) => v + (single[i - 1] ?? 0) + single[i]! + (single[i + 1] ?? 0) + (single[i + 2] ?? 0));
+  const surfaces: { here: number; near: number; on: Uint8Array; points: number }[] = [];
   for (let i = count.length - 1; i >= 0; i--) {
     if (count[i]! < few || count[i]! !== Math.max(...count.subarray(Math.max(0, i - 5), i + 6))) continue;
-    const here = quantile(flat.filter((x) => Math.abs(x / steps[i]! - 1) < 0.03), 0.5), near = Math.max(0.03, CLOSE * here);
-    const on = new Uint8Array(size), beyond = new Uint8Array(size), heights: number[] = [];
-    let onCount = 0, beyondCount = 0;
-    for (let k = 0; k < size; k++) {
-      const x = sign * along[k]!;
-      if (facing[k] === 1 && Math.abs(x - here) < near) { on[k] = 1; onCount++; if (down) heights.push(down[k]!); }
-      if (x > here + 3 * near) { beyond[k] = 1; beyondCount++; }
-    }
-    if (side ? !reachesEdge(on, beyond, (k) => sign * along[k]!, facing, into, here, side) : beyondCount > BEYOND * onCount) continue;
-    if (down && span(heights) < TALL) continue;
+    const here = quantile(flat.filter((x) => Math.abs(x / steps[i]! - 1) < 0.03), 0.5), near = Math.max(0.03, CLOSE * here), on = Uint8Array.from({ length: size }, (_, k) => (facing[k] === 1 && Math.abs(sign * along[k]! - here) < near ? 1 : 0)), points = on.reduce((a, b) => a + b, 0);
+    if (points) surfaces.push({ here, near, on, points }); // if not, it fell between two surfaces
+  }
+  const width = side.across;
+  for (const [k, { here, near, on, points }] of surfaces.entries()) {
+    // The glass of a window, deep in a side wall, isn't that wall.
+    const framed = down && surfaces.slice(k + 1).some((other) => {
+      if (other.here <= here - NICHE || other.here >= here - 3 * near || other.points < points / 2) return false;
+      const frame = openings(other.on, width);
+      return on.reduce((sum, is, i) => sum + (is && frame[i]!), 0) >= points / 2;
+    });
+    if (framed) continue;
+    const gaps = openings(on, width), beyond = Uint8Array.from({ length: size }, (_, i) => (sign * along[i]! > here + 3 * near && !gaps[i] ? 1 : 0));
+    if (side.strip ? !reachesEdge(on, beyond, (i) => sign * along[i]!, facing, into, here, side) : beyond.reduce((a, b) => a + b, 0) > BEYOND * points) continue;
+    if (down && span(Array.from(down).filter((_, i) => on[i])) < TALL) continue;
     return here;
   }
   return null;

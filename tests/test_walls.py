@@ -23,9 +23,9 @@ def answers(raw: np.ndarray) -> dict:
 
 def cases() -> list[dict]:
     out = []
-    for seed in range(14):
+    for seed in range(18):
         rng = np.random.default_rng(seed)
-        photo = make_photo(rng, corner=seed % 2 == 1 and seed < 8, wave=0.01, fov=(95, 80, 100, 90)[seed % 4], doorway=seed >= 8)
+        photo = make_photo(rng, corner=seed % 2 == 1 and seed < 8, wave=0.01, fov=(95, 80, 100, 90)[seed % 4], doorway=8 <= seed < 14, window=seed >= 14)
         raw = photo.raw[::SMALLER, ::SMALLER].astype("<f4")
         out.append({"rows": raw.shape[0], "columns": raw.shape[1], "raw": base64.b64encode(raw.tobytes()).decode(), "answers": answers(raw.astype(float))})
     return out
@@ -56,6 +56,19 @@ def test_the_door_frame_you_stand_in_is_not_a_room():
             claimed += 1
             assert abs(walls.width / photo.width - 1) < 0.03, seed
     assert claimed >= 30     # 25 before the doorway was skipped
+
+
+def test_a_window_in_a_deep_niche_does_not_hide_its_wall():
+    """If almost only the window can be seen, its glass may still be taken for the wall. Then the room comes out as much too wide as the niche is deep."""
+    right = 0
+    for seed in range(40):
+        photo = make_photo(np.random.default_rng(700 + seed), corner=False, size_error=0, fov=100, window=True)
+        h, w = photo.raw.shape
+        walls = seen_walls(photo.raw, photo.focal, w / 2, h / 2)
+        if walls.width:
+            assert -0.1 < walls.width - photo.width < 0.35, seed
+            right += abs(walls.width / photo.width - 1) < 0.03
+    assert right >= 10       # 3 before openings in a wall counted as part of it
 
 
 def test_at_least_is_never_more_than_the_room():
