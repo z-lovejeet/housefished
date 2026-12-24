@@ -1,6 +1,6 @@
 # STATUS
 
-Updated: 24 December 2026, night (IST). Submit on the evening of 24 December. Hard deadline: 26 December, 3:30 am IST.
+Updated: 24 December 2026, 9 pm (IST). Submit on the evening of 24 December. Hard deadline: 26 December, 3:30 am IST.
 
 Full brief: `HOUSEFISHED.md` in this folder (kept out of git). Read sections 1, 5 and 16 first.
 
@@ -17,6 +17,8 @@ left wall, drew torn shards and missed the AI star. That led to version 2:
 - **Checks on every photo:** what the lens does, Gemini's star, AI labels inside the file, the size in the listing, and a message to the agent.
 - The furniture is taken out of the bed view, four bed sizes, best estimate first and then the range.
 - The photo check (two photos that don't agree) is still on prepared photos only.
+- On 24 December a photo with an arched window lost its right wall in the 3D view. Now window niches belong to their wall, only low furniture and hanging things are taken out, walls that
+  aren't sure enough to measure are still drawn (`drawn` in `lib/measure/walls.ts`), and plain walls fill what the photo doesn't show. Checked by eye on 17 different room photos.
 
 All results are in `eval/RESULTS.md`. **The gate from the brief passed.**
 
@@ -65,6 +67,8 @@ Run one model job at a time: two don't fit in 16 GB and everything crawls.
 - The third version of the photo check could compare only 6 of 30 real pairs. The fourth asks for two independent methods to agree and compares the spot straight on. That was the big step.
 - A painted-over patch fools the depth model: it looks like a board right in front of the camera. So the check trusts what's around the spot.
 - Its weak spot is rooms that look alike: 3 of 12 pairs of different drawn rooms were compared by mistake. No alarm came of it.
+
+- In the 3D view, "not a known wall" must never mean "furniture". Very crowded rooms still leave some untidy pieces behind.
 
 ## If there's time
 1. Two photos that a visitor brings. A vision API could compare them (`GROQ_API_KEY` in `.env.local`), but only if it raises no false alarms on our 81 real pairs. Untested.

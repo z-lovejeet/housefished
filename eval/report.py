@@ -199,7 +199,8 @@ lens away, and there it was typically {np.median(lens):.1f}% off, in the worst t
 
 A photo taken from a doorway showed us on 23 December that the first version of our rules lost the side walls there and often read the lens badly. The second version was developed on five
 of MuSHRoom's ten rooms, on simulated rooms and on Poly Haven's 360 degree photos. Those five rooms are left out here, for every row. The rules were locked before the other rooms were scored.
-The rules decide which photos truly show a wall, so the two versions were scored on slightly different photos.
+A photo with a deep arched window led to a small third change on 24 December: an opening with wall around it belongs to that wall. It was developed on the same practice photos and scored once.
+The rules decide which photos truly show a wall, so the versions were scored on slightly different photos.
 
 {table(["", "Side wall", "Ceiling", "Far wall"], model_rows())}
 

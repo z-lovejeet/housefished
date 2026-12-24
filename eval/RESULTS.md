@@ -12,9 +12,9 @@ This is the accurate model exactly as it runs in a visitor's browser, on real ph
 
 | What | Real rooms | Photos it could measure | Typical error (median room) | Worst room | Photos where the range held the truth |
 | --- | --- | --- | --- | --- | --- |
-| Distance to one side wall | 23 | 40 of 49 | 8.1% | 23.7% | 37 of 40 |
+| Distance to one side wall | 23 | 41 of 48 | 8.1% | 23.7% | 39 of 41 |
 | Ceiling height | 13 | 25 of 26 | 3.2% | 11.4% | 22 of 25 |
-| Camera to far wall | 71 | 93 of 95 | 13.8% | 64.1% | 84 of 93 |
+| Camera to far wall | 72 | 94 of 96 | 13.7% | 64.1% | 83 of 94 |
 | Wall to wall | 1 | 1 of 1 | 2.4% | 2.4% | too few rooms |
 
 A room's error is the middle one of its photos. A photo counts as "can't tell" when we don't find the wall, and that is not counted as an error.
@@ -27,14 +27,14 @@ lens was found the same way.
 
 ### The tape measure
 
-170 photos, 20 random pairs of points in each, 0.5 to 4 m apart, not on the rim of something. The range is made from the other rooms only.
+167 photos, 20 random pairs of points in each, 0.5 to 4 m apart, not on the rim of something. The range is made from the other rooms only.
 
 | How we know the lens | Real rooms | Distances | Typical error | The range adds and takes away | Distances inside the range |
 | --- | --- | --- | --- | --- | --- |
-| The photo file says which lens it was | 105 | 3400 | 5.9% | 20% | 3078 of 3400 |
-| The room gave the lens away | 79 | 2560 | 6.7% | 22% | 2306 of 2560 |
-| The lens had to be guessed | 31 | 840 | 8.1% | 36% | 789 of 840 |
-| Somebody told us one true length | 89 | 3000 | 3.9% | 22% | 2730 of 3000 |
+| The photo file says which lens it was | 105 | 3340 | 5.9% | 20% | 3023 of 3340 |
+| The room gave the lens away | 79 | 2520 | 6.6% | 22% | 2270 of 2520 |
+| The lens had to be guessed | 31 | 820 | 8.9% | 36% | 767 of 820 |
+| Somebody told us one true length | 89 | 2940 | 4.0% | 22% | 2667 of 2940 |
 
 ### One known length
 
@@ -43,44 +43,45 @@ made on that line. The 80% was chosen on the practice rooms. Errors here are cou
 
 | What | Real rooms | Photos | Typical error without it | Typical error with it | Photos where the range held the truth |
 | --- | --- | --- | --- | --- | --- |
-| Distance to one side wall | 23 | 40 | 9.7%, worst 30.7% | 6.9%, worst 28.7% | 36 of 40 |
+| Distance to one side wall | 23 | 41 | 10.1%, worst 25.2% | 6.8%, worst 21.2% | 39 of 41 |
 | Ceiling height | 13 | 25 | 3.3%, worst 16.2% | 1.9%, worst 10.7% | 21 of 25 |
-| Camera to far wall | 71 | 89 | 13.8%, worst 64.1% | 14.6%, worst 80.2% | 80 of 89 |
+| Camera to far wall | 72 | 90 | 14.1%, worst 69.0% | 15.2%, worst 80.2% | 81 of 90 |
 
 The far wall doesn't gain from it, because its mistakes come from the lens.
 
 ### Finding the lens
 
-Listing photos don't say what lens was used. The right lens is the one that makes floor, walls and ceiling square to each other. In 113 of 149 photos the room gave its
-lens away, and there it was typically 8.8% off, in the worst tenth 25% or more. In the others we say that we can't tell.
+Listing photos don't say what lens was used. The right lens is the one that makes floor, walls and ceiling square to each other. In 110 of 144 photos the room gave its
+lens away, and there it was typically 8.8% off, in the worst tenth 24% or more. In the others we say that we can't tell.
 
 | Distance to one side wall | Real rooms | Typical error | Worst room |
 | --- | --- | --- | --- |
 | The room gave the lens away | 22 | 8.4% | 23.7% |
-| The lens had to be guessed | 2 | 7.2% | 14.2% |
+| The lens had to be guessed | 2 | 1.2% | 2.2% |
 
 ### Models and versions
 
 A photo taken from a doorway showed us on 23 December that the first version of our rules lost the side walls there and often read the lens badly. The second version was developed on five
 of MuSHRoom's ten rooms, on simulated rooms and on Poly Haven's 360 degree photos. Those five rooms are left out here, for every row. The rules were locked before the other rooms were scored.
-The rules decide which photos truly show a wall, so the two versions were scored on slightly different photos.
+A photo with a deep arched window led to a small third change on 24 December: an opening with wall around it belongs to that wall. It was developed on the same practice photos and scored once.
+The rules decide which photos truly show a wall, so the versions were scored on slightly different photos.
 
 |  | Side wall | Ceiling | Far wall |
 | --- | --- | --- | --- |
-| Accurate model in the browser, 201 MB (now) | 8.1%, worst 23.7% (23 rooms, 40 of 49 photos) | 3.2%, worst 11.4% (13 rooms, 25 of 26 photos) | 13.8%, worst 64.1% (71 rooms, 93 of 95 photos) |
-| The same model before we squeezed it, 1.3 GB | 8.5%, worst 29.8% (24 rooms, 42 of 49 photos) | 3.5%, worst 11.0% (14 rooms, 25 of 26 photos) | 12.5%, worst 64.9% (72 rooms, 94 of 95 photos) |
+| Accurate model in the browser, 201 MB (now) | 8.1%, worst 23.7% (23 rooms, 41 of 48 photos) | 3.2%, worst 11.4% (13 rooms, 25 of 26 photos) | 13.7%, worst 64.1% (72 rooms, 94 of 96 photos) |
+| The same model before we squeezed it, 1.3 GB | 8.3%, worst 23.5% (23 rooms, 41 of 48 photos) | 3.5%, worst 11.0% (14 rooms, 25 of 26 photos) | 12.5%, worst 64.9% (73 rooms, 95 of 96 photos) |
 | The same, with the first version of our rules | 10.2%, worst 30.0% (24 rooms, 42 of 49 photos) | 3.3%, worst 10.9% (12 rooms, 23 of 24 photos) | not tested |
-| Small model for the quick look, 27 MB (now) | 11.7%, worst 34.7% (15 rooms, 26 of 49 photos) | 5.5%, worst 28.0% (12 rooms, 22 of 26 photos) | 19.2%, worst 62.5% (62 rooms, 82 of 95 photos) |
+| Small model for the quick look, 27 MB (now) | 8.4%, worst 22.0% (14 rooms, 24 of 48 photos) | 5.5%, worst 28.0% (12 rooms, 22 of 26 photos) | 19.4%, worst 62.5% (63 rooms, 83 of 96 photos) |
 | The same, with the first version of our rules | 9.9%, worst 35.8% (13 rooms, 22 of 49 photos) | 6.3%, worst 27.4% (9 rooms, 18 of 24 photos) | not tested |
 
 ### Every real room
 
 | Room | Distance to one side wall | Ceiling height | Camera to far wall | Wall to wall |
 | --- | --- | --- | --- | --- |
-| koivu | +13.1% | +11.4% | +3.2% |  |
-| kokko | +0.5% | +2.4% | +3.5% |  |
-| olohuone | -7.4% | +0.8% | -23.1% |  |
-| sauna | +2.0% | +3.1% | +1.1% |  |
+| koivu | +13.1% | +11.4% | +11.2% |  |
+| kokko | -5.6% | +2.4% | +3.5% |  |
+| olohuone | -7.4% | +0.8% | -48.4% |  |
+| sauna | +6.0% | +3.1% | +1.1% |  |
 | vr_room | +7.7% | +11.0% | +8.1% |  |
 | corridor_01 | +0.2% |  |  | -2.4% |
 | corridor_08 | -23.7% |  |  |  |
@@ -91,7 +92,6 @@ The rules decide which photos truly show a wall, so the two versions were scored
 | lab_10 | +8.1% |  | -2.7% |  |
 | lectureroom_01 | -10.1% |  |  |  |
 | lectureroom_02 | -21.3% |  | -10.0% |  |
-| lectureroom_08 | can't tell |  |  |  |
 | livingroom_02 | -19.2% |  | -10.4% |  |
 | livingroom_03 | +7.0% |  | -8.9% |  |
 | livingroom_06 | -19.6% |  | -20.8% |  |
@@ -108,7 +108,7 @@ The rules decide which photos truly show a wall, so the two versions were scored
 | factory_02 |  | +2.1% |  |  |
 | factory_03 |  | -5.5% |  |  |
 | kitchen_07 |  | -3.3% | -37.3% |  |
-| lab_05 |  | can't tell |  |  |
+| lab_05 |  | can't tell | -13.6% |  |
 | livingroom_08 |  | +3.4% | -23.2% |  |
 | restaurant_02 |  | +0.7% | -1.0% |  |
 | restaurant_04 |  | +3.5% |  |  |

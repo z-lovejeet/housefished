@@ -28,10 +28,10 @@ It's for anyone renting in a city they can't visit first.
 <!-- results: written by eval/report.py -->
 | What was tested | Result |
 | --- | --- |
-| Distance to a side wall, 23 real rooms | typically 8.1% off, worst 23.7%. The range held the truth in 37 of 40 photos |
+| Distance to a side wall, 23 real rooms | typically 8.1% off, worst 23.7%. The range held the truth in 39 of 41 photos |
 | Ceiling height, 13 real rooms | typically 3.2% off, worst 11.4%. The range held the truth in 22 of 25 photos |
-| Tape measure between two spots, 79 real rooms | typically 6.7% off. The range held the truth for 2306 of 2560 random distances |
-| The same, once you type in one true length, such as a door | typical error of a photo: side wall 9.7% down to 6.9%, ceiling 3.3% down to 1.9% |
+| Tape measure between two spots, 79 real rooms | typically 6.6% off. The range held the truth for 2270 of 2520 random distances |
+| The same, once you type in one true length, such as a door | typical error of a photo: side wall 10.1% down to 6.8%, ceiling 3.3% down to 1.9% |
 | False alarms on untouched pairs of photos | 0 of 71 in real rooms, 0 of 36 in drawn rooms |
 | Painted-over doors and windows caught | 6 of 10 in real rooms, 7 of 12 in drawn rooms |
 | Gemini's star in the corner | 0 false alarms on 777 real photos. Found 726 of 777 stars that we pasted in |
