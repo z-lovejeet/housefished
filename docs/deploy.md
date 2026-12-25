@@ -1,5 +1,7 @@
 # Putting the site online for free
 
+**Our site runs on Vercel: https://housefished.vercel.app.** Every push to `main` on GitHub updates it by itself.
+
 **The heavy part stays at home.** The project folder is 18 GB, but nearly all of that is test photos and models that only our own tests use. They aren't in the
 repo. What goes online is a folder of plain files: about 50 MB, plus the accurate model of 201 MB. Somebody who only looks around downloads a few MB. There is no server, no database and no key. The AI runs in the
 visitor's own browser.
@@ -20,7 +22,7 @@ Checked on 23 December 2026: [Vercel limits](https://vercel.com/docs/limits), [V
 1. Put the repo on GitHub. The accurate model is cut into parts of 24 MB, because GitHub refuses files over 100 MB.
 2. On [vercel.com/new](https://vercel.com/new), sign in with GitHub and import the repo.
 3. Change nothing. Vercel sees that it's Next.js. Press Deploy.
-4. Open the link in a private window and on a phone. Then run `npm run test:site -- https://the-link`.
+4. Open the link in a private window and on a phone. Then run `npm run test:site -- https://housefished.vercel.app`.
 
 ## Any other host
 

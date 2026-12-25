@@ -1,6 +1,6 @@
 # STATUS
 
-Updated: 24 December 2026, 9 pm (IST). Submit on the evening of 24 December. Hard deadline: 26 December, 3:30 am IST.
+Updated: 25 December 2026, 4 pm (IST). Hard deadline: 26 December, 3:30 am IST.
 
 Full brief: `HOUSEFISHED.md` in this folder (kept out of git). Read sections 1, 5 and 16 first.
 
@@ -8,7 +8,7 @@ Full brief: `HOUSEFISHED.md` in this folder (kept out of git). Read sections 1, 
 The code is also on GitHub: https://github.com/z-lovejeet/housefished. Test photos, big models and notes are only on the SSD.
 
 ## Where we are
-**The website is finished and tested on this Mac. It isn't online yet.** On 23 December the builder tried it on a picture of a small room seen from the doorway (made with Gemini). It lost the
+**The website is online: https://housefished.vercel.app** (Vercel, free Hobby plan, since 25 December). Every push to `main` on GitHub updates it by itself. On 23 December the builder tried it on a picture of a small room seen from the doorway (made with Gemini). It lost the
 left wall, drew torn shards and missed the AI star. That led to version 2:
 - **The accurate model runs in the browser** (Depth Anything 3 Metric Large, squeezed from 1.3 GB to 201 MB in 9 parts). A small one (27 MB) gives a quick look first. It starts by itself on
   computers with a graphics chip, and by a click on phones and others.
@@ -23,8 +23,8 @@ left wall, drew torn shards and missed the AI star. That led to version 2:
 All results are in `eval/RESULTS.md`. **The gate from the brief passed.**
 
 ## Needed from the builder
-1. A yes to putting the site online. `docs/deploy.md` explains the hosting.
-2. Record the video (`docs/video.md` is the script), fill in Devpost (`docs/devpost.md` is the text, put the live link in), and press Submit.
+1. Record the video. `docs/video.md` is the script.
+2. Fill in Devpost with the text from `docs/devpost.md`, and press Submit.
 
 ## Rules to keep
 - Commit messages carry no co-author lines. The builder is the only contributor.
@@ -33,7 +33,7 @@ All results are in `eval/RESULTS.md`. **The gate from the brief passed.**
 - If a result changes, run `-m eval.report`. It rewrites `eval/RESULTS.md` and the tables in README and `docs/devpost.md`. `tests/test_docs.py` says which sentence is out of date.
 - `engine/lens.py`, `engine/walls.py` and `engine/star.py` have twins in `lib/measure/`. After a change run `python -m tests.test_walls`, then `npm test`.
 - Wording: "these photos don't agree". Never "fake" or "fraud". A test checks the page for that.
-- After 26 December don't change the live site unless it's broken.
+- After 26 December don't change the live site unless it's broken. A push to `main` changes it, so don't push either.
 
 ## Commands
 Use `.venv/bin/python`. `uv sync` rebuilds the environment.

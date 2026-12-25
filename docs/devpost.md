@@ -4,7 +4,9 @@
 
 Give HouseFished a photo from a rental listing. It works out how big the room really is, puts your bed in it, and shows what the photo does to look better than the room. Then it writes the message to the agent for you. It's for anyone who has to choose a home in a city they can't visit first.
 
-**Try it:** [LIVE LINK]. No login. The first room opens by itself. Press "Check your own photo" to try any room photo. It never leaves your device.
+**Try it:** [housefished.vercel.app](https://housefished.vercel.app). No login. The first room opens by itself. Press "Check your own photo" to try any room photo. It never leaves your device.
+
+**Code:** [github.com/z-lovejeet/housefished](https://github.com/z-lovejeet/housefished), MIT licence.
 
 [PICTURE: docs/own.jpg, "One photo, checked: size, bed, lens, AI mark, and the message to send"]
 
@@ -98,7 +100,7 @@ I found no tool that measures where listing photos contradict each other.
 
 ## Challenges and what I learned
 
-**It broke on the first photo I tried myself.** The evening before submitting I gave it a small room seen from the doorway. It lost the left wall, filled the 3D view with torn pieces of door frame, and didn't notice that the picture was made by AI, although Gemini's star was in the corner. I found out why, taught the wall finder about doorways, and built the lens and star checks that same night. Now that picture is one of the examples on the site.
+**It broke on the first photo I tried myself.** Two days before submitting I gave it a small room seen from the doorway. It lost the left wall, filled the 3D view with torn pieces of door frame, and didn't notice that the picture was made by AI, although Gemini's star was in the corner. I found out why, taught the wall finder about doorways, and built the lens and star checks that same night. Now that picture is one of the examples on the site.
 
 **My first photo comparison was perfect in the lab and useless on real photos.** On rooms I drew on the computer it never raised a false alarm. On real photos it also never raised one, because it could compare only 6 of 30 pairs. I kept five of the ten rooms aside, rebuilt the check on the other five, and then scored it once on the ones I'd kept.
 
