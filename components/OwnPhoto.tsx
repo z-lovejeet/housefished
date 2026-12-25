@@ -3,13 +3,14 @@
 import { type DragEvent, useCallback, useEffect, useRef, useState } from "react";
 import { RoomTest } from "@/components/RoomTest";
 import { canStartCareful, carefulIsReady, measurePhoto, type OpenPhoto, openPhoto, type Progress } from "@/lib/measure/client";
+import { DownloadBroke } from "@/lib/measure/download";
 import large from "@/lib/measure/large.json";
 import type { Model } from "@/lib/measure/messages";
 import { asListing, type Doubt, millimetres } from "@/lib/room/own";
 import type { Listing } from "@/lib/room/types";
 
-/** After the quick look: the accurate model waits for a click, is on its way, or couldn't run here. */
-type Upgrade = { step: "offered" } | Progress | { step: "failed" };
+/** After the quick look: the accurate model waits for a click, is on its way, broke off on the way, or couldn't run here. */
+type Upgrade = { step: "offered" } | Progress | { step: "broken" } | { step: "failed" };
 type State =
   | { step: "waiting"; problem?: string }
   | { step: "working"; picture: string; progress: Progress | null }
@@ -55,7 +56,7 @@ export function OwnPhoto({ doubts }: { doubts: Record<Model, Doubt> }) {
       const upgrade = (step: Upgrade) => setState((s) => (s.step === "done" ? { ...s, upgrade: step } : s));
       again.current = async () => {
         upgrade({ step: "downloading", share: 0 });
-        await look("careful", upgrade, null).catch(() => current() && upgrade({ step: "failed" }));
+        await look("careful", upgrade, null).catch((error) => current() && upgrade({ step: error instanceof DownloadBroke ? "broken" : "failed" }));
       };
       if (await canStartCareful() && current()) await again.current();
     } catch (error) {
@@ -123,6 +124,7 @@ function Better({ upgrade, start }: { upgrade: Upgrade; start: () => void }) {
   return (
     <div className="better" role="status">
       {upgrade.step === "offered" ? <><p>This is a quick look.</p><button type="button" className="copy" onClick={start}>Measure more exactly ({SIZE}, once)</button></>
+        : upgrade.step === "broken" ? <><p>This is a quick look. The download of the accurate model broke off.</p><button type="button" className="copy" onClick={start}>Carry on where it stopped</button></>
         : upgrade.step === "failed" ? <p>This is the quick look. The accurate model couldn’t run on this device.</p>
         : <><p>{upgrade.step === "measuring" ? "Quick look. Measuring more exactly now…" : `Quick look. The accurate model is on its way: ${Math.floor(upgrade.share * 100)}% of ${SIZE}, only once.`}</p>
           <progress max={1} value={upgrade.step === "downloading" ? upgrade.share : undefined} aria-label="Download of the accurate model" /></>}

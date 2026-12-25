@@ -33,5 +33,6 @@ export type FromWorker = { id: number } & (
   | { kind: "downloading"; share: number }
   | { kind: "measuring" }
   | { kind: "done"; measured: Measured }
-  | { kind: "failed"; why: string }
+  /** `download`: the model didn't arrive. Otherwise it couldn't run here. */
+  | { kind: "failed"; why: string; download: boolean }
 );

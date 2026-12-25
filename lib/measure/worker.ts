@@ -4,46 +4,23 @@
  */
 import * as ort from "onnxruntime-web/webgpu";
 import { colours, EXTRA, mix, modelSize, PATCH, skyToFar, toRaw } from "./depth.ts";
-import large from "./large.json" with { type: "json" };
+import { download, DownloadBroke, FILES } from "./download.ts";
 import type { FromWorker, LensFrom, Measured, Model, ToWorker } from "./messages.ts";
 import { FILM_DIAGONAL, readLens } from "./lens.ts";
 import { seenWalls } from "./walls.ts";
 
-const FILES: Record<Model, { parts: string[]; bytes: number }> = {
-  quick: { parts: ["/models/small-depth.onnx"], bytes: 27_057_914 },
-  careful: { parts: Array.from({ length: large.parts }, (_, i) => `/models/large-depth/${i + 1}.bin?v=${large.version}`), bytes: large.bytes },
-};
 /** Whatever lens a photo was taken with, the quick model draws the room as if it was about this one, in millimetres. See engine/small_depth.py. */
 const SEES_THROUGH = 26;
 const scope = self as unknown as { onmessage: ((event: MessageEvent<ToWorker>) => void) | null; postMessage(message: FromWorker, move?: Transferable[]): void };
 const sessions = new Map<Model, Promise<ort.InferenceSession>>();
+/** Whoever asked last for a model hears how its download is coming along. */
+const asking = new Map<Model, number>();
 /** The graphics chip failed once, so everything runs on the processor from then on. Slower, but it works everywhere. */
 let processorOnly = false;
 
-/** Fetches all parts side by side. A part that breaks off gets a second try. */
-async function download(id: number, { parts, bytes }: { parts: string[]; bytes: number }): Promise<Uint8Array> {
-  const loaded = parts.map(() => 0);
-  const get = async (url: string, i: number): Promise<Uint8Array[]> => {
-    const reply = await fetch(url);
-    if (!reply.ok || !reply.body) throw new Error(`the depth model didn't download (${reply.status})`);
-    const reader = reply.body.getReader(), chunks: Uint8Array[] = [];
-    loaded[i] = 0;
-    for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
-      chunks.push(chunk.value);
-      loaded[i]! += chunk.value.length;
-      scope.postMessage({ id, kind: "downloading", share: Math.min(1, loaded.reduce((a, b) => a + b) / bytes) });
-    }
-    return chunks;
-  };
-  const chunks = (await Promise.all(parts.map((url, i) => get(url, i).catch(() => get(url, i))))).flat(), whole = new Uint8Array(chunks.reduce((n, c) => n + c.length, 0));
-  let at = 0;
-  for (const chunk of chunks) { whole.set(chunk, at); at += chunk.length; }
-  return whole;
-}
-
-async function start(id: number, model: Model): Promise<ort.InferenceSession> {
-  const file = await download(id, FILES[model]);
-  scope.postMessage({ id, kind: "measuring" });
+async function start(model: Model): Promise<ort.InferenceSession> {
+  const file = await download(FILES[model], (share) => scope.postMessage({ id: asking.get(model)!, kind: "downloading", share }));
+  scope.postMessage({ id: asking.get(model)!, kind: "measuring" });
   ort.env.logLevel = "error";
   const graphics = (navigator as { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
   if (!processorOnly && await graphics?.requestAdapter().catch(() => null)) {
@@ -62,7 +39,8 @@ function useProcessor(why: unknown): void {
 }
 
 function ready(id: number, model: Model): Promise<ort.InferenceSession> {
-  if (!sessions.has(model)) sessions.set(model, start(id, model).catch((error: unknown) => { sessions.delete(model); throw error; }));
+  asking.set(model, id);
+  if (!sessions.has(model)) sessions.set(model, start(model).catch((error: unknown) => { sessions.delete(model); throw error; }));
   return sessions.get(model)!;
 }
 
@@ -119,5 +97,5 @@ function lensOf(model: Model, raw: Float32Array, width: number, height: number, 
 }
 
 scope.onmessage = ({ data }) => {
-  measure(data).catch((error: unknown) => scope.postMessage({ id: data.id, kind: "failed", why: error instanceof Error ? error.message : String(error) }));
+  measure(data).catch((error: unknown) => scope.postMessage({ id: data.id, kind: "failed", why: error instanceof Error ? error.message : String(error), download: error instanceof DownloadBroke }));
 };

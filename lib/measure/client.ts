@@ -1,4 +1,5 @@
 import type { Marks } from "../room/types.ts";
+import { DownloadBroke } from "./download.ts";
 import type { FromWorker, Measured, Model, ToWorker } from "./messages.ts";
 import { readNotes } from "./notes.ts";
 import { findStar, STAR_SIDE } from "./star.ts";
@@ -62,7 +63,7 @@ export async function measurePhoto({ photo, lens }: OpenPhoto, model: Model, tel
       if (data.kind === "downloading") tell({ step: "downloading", share: data.share });
       else if (data.kind === "measuring") tell({ step: "measuring" });
       else if (data.kind === "done") { finish(); careful ||= model === "careful"; done(data.measured); }
-      else { finish(); console.error(data.why); fail(new Error("Your browser couldn’t run the depth model on this photo.")); }
+      else { finish(); console.error(data.why); fail(data.download ? new DownloadBroke("The download broke off. Check your connection and try again. It carries on where it stopped.") : new Error("Your browser couldn’t run the depth model on this photo.")); }
     };
     here.addEventListener("message", hear);
     here.addEventListener("error", broke);

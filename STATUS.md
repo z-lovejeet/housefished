@@ -19,6 +19,8 @@ left wall, drew torn shards and missed the AI star. That led to version 2:
 - The photo check (two photos that don't agree) is still on prepared photos only.
 - On 24 December a photo with an arched window lost its right wall in the 3D view. Now window niches belong to their wall, only low furniture and hanging things are taken out, walls that
   aren't sure enough to measure are still drawn (`drawn` in `lib/measure/walls.ts`), and plain walls fill what the photo doesn't show. Checked by eye on 17 different room photos.
+- On 25 December the download of the accurate model broke off twice on the live site, over a shaky connection. The old code started from zero, then gave up and blamed the device. Now
+  every part carries on where it stopped (`lib/measure/download.ts`), and if the line stays dead, a button carries on later. `tests/web/download.test.ts` and "bad line" in the site test check it.
 
 All results are in `eval/RESULTS.md`. **The gate from the brief passed.**
 
@@ -39,7 +41,7 @@ All results are in `eval/RESULTS.md`. **The gate from the brief passed.**
 Use `.venv/bin/python`. `uv sync` rebuilds the environment.
 - `-m pytest -q`, `npm test`, `npm run typecheck`
 - `npm run dev`, `npm run build`. `npm run build:files` writes the whole site to `out/` as plain files
-- `npm run test:site`: the site in real Chrome, desktop and phone, about a minute. Needs the site on port 3210, or give it an address
+- `npm run test:site`: the site in real Chrome, desktop and phone, a minute and a half. Needs the site on port 3210, or give it an address. The bad line is only tried on this Mac
 - `tools/get_data.py`: downloads the photo collections to `data/` (about 7 GB, checks fingerprints, safe to run again)
 - `-m eval.real_sizes [browser|full|small]`: sizes in real rooms. The accurate model takes 10 minutes the first time, then seconds (answers are kept in `data/kept_sizes/`)
 - `-m eval.marks`: the star finder, half a minute

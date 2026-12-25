@@ -3,7 +3,9 @@
  * Run: npm run test:site                                  checks http://localhost:3210
  *      npm run test:site -- http://localhost:3000 shots   checks another address and saves screenshots in the folder "shots"
  */
+import { once } from "node:events";
 import { mkdirSync, readFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { join, resolve } from "node:path";
 import { chromium, devices } from "playwright-core";
 
@@ -197,6 +199,62 @@ async function ownPhoto(browser, how) {
   check(`own photo (${how}): no errors`, !problems.filter((p) => !/onnxruntime|execution provider|node assignments|WebGPU Context Provider/i.test(p)).length, problems.join(" | "));
 }
 
+/**
+ * Bad Wi-Fi. A stand-in for the site cuts the line every few megabytes, then it's dead for a while, then it comes back.
+ * The big download has to survive that without fetching anything twice, and the page has to say what is going on.
+ */
+async function badLine(browser) {
+  let line = "shaky", big = 0;
+  const all = JSON.parse(readFileSync(join(root, "lib/measure/large.json"), "utf8")).bytes;
+  const middle = createServer(async (ask, reply) => {
+    const heavy = ask.url.includes("/large-depth/"), cut = () => reply.socket?.resetAndDestroy();
+    if (heavy && line === "dead") return cut();
+    const answer = await fetch(new URL(ask.url, url), { headers: { "accept-encoding": "identity", ...(ask.headers.range && { range: ask.headers.range }) } });
+    reply.writeHead(answer.status, Object.fromEntries([...answer.headers].filter(([name]) => !/^(connection|keep-alive|transfer-encoding)$/.test(name))));
+    reply.setMaxListeners(0); // the pauses below add one each
+    let left = heavy ? 9_000_000 : Infinity;
+    for await (const chunk of answer.body ?? []) {
+      if (heavy && line === "dead") return cut();
+      const bit = chunk.subarray(0, left);
+      left -= bit.length;
+      if (heavy) big += bit.length;
+      if (!reply.write(bit)) await Promise.race([once(reply, "drain"), once(reply, "close")]);
+      if (left <= 0) return setTimeout(cut, 30);
+      if (reply.destroyed) return;
+    }
+    reply.end();
+  });
+  middle.listen(0);
+  await once(middle, "listening");
+  const page = await (await browser.newContext(DESKTOP)).newPage(), share = () => page.evaluate(() => document.querySelector(".better progress")?.value ?? 0);
+  const reaches = (value) => page.waitForFunction((v) => (document.querySelector(".better progress")?.value ?? 0) >= v, value, { timeout: 60_000 });
+  await page.goto(`http://localhost:${middle.address().port}`);
+  await page.getByRole("button", { name: "Check your own photo" }).click();
+  await page.getByRole("button", { name: "Try a picture made by AI" }).click();
+  await reaches(0.1);
+  await page.locator("input.file").setInputFiles(join(root, "samples/empty-bedroom/1.jpg"));
+  await page.waitForFunction(() => document.querySelector('.stage[data-state="ready"]') && document.querySelector(".better progress") && !/made this picture/.test(document.querySelector(".test").textContent), null, { timeout: 60_000 });
+  await reaches(0.1).catch(() => {});
+  check("bad line: a second photo doesn't start the big download again", (await share()) >= 0.1, String(await share()));
+  await reaches(0.4);
+  line = "dead";
+  await page.waitForFunction(() => /broke off/.test(document.querySelector(".better")?.textContent ?? ""), null, { timeout: 90_000 }).catch(() => {});
+  const said = await page.locator(".better").innerText();
+  check("bad line: the page says that the download broke off, not that the device can't do it", /download of the accurate model broke off/.test(said) && !/device/.test(said), said);
+  await picture(page.locator(".test"), "desktop-own-broken");
+  line = "shaky";
+  await page.getByRole("button", { name: "Carry on where it stopped" }).click();
+  await reaches(0.3).catch(() => {});
+  check("bad line: it carries on where it stopped", (await share()) >= 0.3, String(await share()));
+  await page.waitForFunction(() => !document.querySelector(".better") && document.querySelector('.stage[data-state="ready"]'), null, { timeout: 120_000 });
+  check("bad line: the accurate result still arrives", /About \d\.\d m/.test(await page.locator(".test").innerText()));
+  check("bad line: almost nothing is downloaded twice", big < all * 1.3, `${Math.round(big / 1e6)} MB sent for ${Math.round(all / 1e6)} MB`);
+  console.log(`     bad line: ${Math.round(big / 1e6)} MB sent for a model of ${Math.round(all / 1e6)} MB`);
+  await page.context().close();
+  middle.close();
+  middle.closeAllConnections();
+}
+
 async function phone(browser) {
   const { page, problems } = await open(browser, PHONE);
   await bedLanded(page);
@@ -233,6 +291,7 @@ try {
   await Promise.all([room(browser), photoCheck(browser), phone(browser), lessMotion(browser), no3d(blind)]);
   await ownPhoto(browser, "graphics chip");
   await ownPhoto(slow, "processor only");
+  if (/^https?:\/\/(localhost|127\.)/.test(url)) await badLine(browser);
 } finally {
   await browser.close();
   await blind.close();
